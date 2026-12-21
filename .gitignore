@@ -1,0 +1,11 @@
+.godot/
+.superpowers/
+dist/
+logs/
+.agent_out/
+__pycache__/
+*.log
+saves/
+test_runs/
+export_credentials.cfg
+
