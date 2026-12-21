@@ -21,6 +21,7 @@ def port():
 class Probe:
     def __init__(self, group, role, scenario="basic"):
         self.role = role
+        self.scenario = scenario
         self.q = queue.Queue()
         self.events = []
         self.errors = []
@@ -44,6 +45,9 @@ class Probe:
                 print(self.role, item, flush=True)
                 self.q.put(item)
             elif "ERROR" in line or "WARNING" in line:
+                if self.scenario == "bind" and line.strip() == "ERROR: Couldn't create an ENet host.":
+                    print("EXPECTED bind refusal")
+                    continue
                 self.errors.append(line.strip())
                 print(line, flush=True)
         self.q.put(None)
@@ -92,8 +96,15 @@ def scenario(g):
         conflict = Probe(g, "host", "bind")
         conflict.wait("failed", reason="BIND")
         conflict.proc.wait(3)
-    h = Probe(g, "host")
-    h.wait("ready")
+    for attempt in range(3):
+        h = Probe(g, "host")
+        try:
+            h.wait("ready")
+            break
+        except RuntimeError:
+            if attempt == 2 or {"event":"failed","reason":"BIND"} not in h.events:
+                raise
+            g.port = port()
     silent = Probe(g, "client", "silent")
     silent.wait("expired")
     silent.stop()
@@ -113,6 +124,7 @@ def scenario(g):
     extra = Probe(g, "client", "extra")
     extra.wait("failed")
     extra.proc.wait(3)
+    g.aborted = c
     c.proc.kill()
     c.proc.wait(3)
     h.wait("disconnected", lease="", rev=3)
@@ -141,6 +153,10 @@ def run(godot):
         g = Group(godot, base)
         try:
             scenario(g)
+            for job in g.jobs:
+                job.thread.join(2)
+                if job.errors or (job.proc.returncode and job is not g.aborted):
+                    raise RuntimeError((job.role,job.errors,job.proc.returncode))
         finally:
             g.clean()
     print("PASS ENet")

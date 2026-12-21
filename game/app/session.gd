@@ -204,13 +204,25 @@ func welcome(sid: String, secret: String, data: Dictionary) -> void:
 	local.collision_layer = 0
 	show_avatar(view.players.p1.display_name,view.players.p1.position)
 	room.set_switch_visual(view.switch_on)
-	var f := FileAccess.open(token_path,FileAccess.WRITE)
-	if f:
-		f.store_string(secret)
-		f.close()
+	var stored := store_key(token_path,secret)
 	connected.emit()
-	if not f:
+	if not stored:
 		result.emit({"ok":false,"code":"TOKEN"})
+
+func store_key(path: String, secret: String) -> bool:
+	if FileAccess.file_exists(path):
+		return FileAccess.get_file_as_string(path)==secret
+	var tmp := path+".tmp"
+	var file := FileAccess.open(tmp,FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_string(secret)
+	file.flush()
+	file.close()
+	if FileAccess.get_file_as_string(tmp)!=secret or DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(path))!=OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		return false
+	return true
 
 func show_avatar(label: String, pos: Vector3) -> void:
 	avatar = Avatar.instantiate()
@@ -240,6 +252,7 @@ func shutdown() -> void:
 		if friend:
 			denied.rpc_id(friend,"DISCONNECTED")
 		net.peer.host.flush()
+	if net:
 		net.close()
 
 func allow(key: String, limit: int) -> bool:

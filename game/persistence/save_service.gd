@@ -31,6 +31,8 @@ func read(path: String) -> Dictionary:
 	if json.parse(f.get_as_text())!=OK or not json.data is Dictionary:
 		return error("CORRUPT")
 	var decoded := WorldState.from_dto(json.data)
+	if decoded.ok and not WorldState.valid_token(decoded.state.world_id):
+		return error("CORRUPT")
 	if decoded.ok and decoded.state.players.has("p1"):
 		return decoded
 	return error(decoded.code if not decoded.ok else "CORRUPT")

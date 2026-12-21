@@ -15,15 +15,15 @@ func _ready() -> void:
 		item.add_theme_constant_override("outline_size",6)
 		item.add_theme_color_override("font_outline_color",Color("10202bf0"))
 		item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		item.set_anchors_preset(PRESET_CENTER)
+		item.set_anchors_and_offsets_preset(PRESET_HCENTER_WIDE)
 		item.grow_horizontal = GROW_DIRECTION_BOTH
-	info.set_anchors_preset(PRESET_TOP_LEFT)
+	info.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
 	info.grow_horizontal = GROW_DIRECTION_END
 	info.position = Vector2(26,22)
 	prompt.offset_top = 50
 	notice.offset_top = 100
 	notice.modulate = Color("ffcd73")
-	footer.set_anchors_preset(PRESET_CENTER_BOTTOM)
+	footer.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	footer.offset_top = -48
 
 func flash(message: String) -> void:
@@ -37,4 +37,5 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	draw_circle(size/2,5,Color("19252e"))
 	draw_circle(size/2,3,Color.WHITE)
+
 

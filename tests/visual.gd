@@ -51,6 +51,10 @@ func run() -> void:
 			await physics_frame
 		if cycles==0:
 			await shot("play")
+			if main.hud.prompt.get_global_rect().position.x<0 or absf(main.hud.footer.get_global_rect().get_center().x-640)>2:
+				print("FAIL HUD outside center")
+				quit(1)
+				return
 		var rev: int = s.world.revision
 		Input.action_press("interact")
 		await physics_frame
