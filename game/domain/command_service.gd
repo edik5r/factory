@@ -65,12 +65,15 @@ func apply_action(kind: String, id: String, pos: Vector3) -> Dictionary:
 	world.revision += 1
 	return result("OK")
 
+func advance(disconnected: String="") -> bool:
+	if WorldState.Shop.Bench.advance(world.shop.biz,world.tick,disconnected):
+		world.revision += 1
+		return true
+	return false
+
 func release_disconnected(id: String) -> void:
+	advance(id)
 	last.erase(id)
 	if id != "" and world.lease_owner == id:
 		world.lease_owner = ""
 		world.revision += 1
-
-
-
-

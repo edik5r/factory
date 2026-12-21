@@ -96,6 +96,8 @@ func step(dt: float) -> void:
 	while elapsed >= 0.1-0.000001:
 		elapsed -= 0.1
 		world.tick += 1
+		if service.advance():
+			refresh()
 		if store_service and world.tick-last_saved>=600:
 			var reply := save()
 			if not reply.ok:
@@ -352,5 +354,3 @@ func _physics_process(dt: float) -> void:
 	if friend and world.tick!=tick:
 		view = Rep.snapshot(world,{"p1":local,"p2":remote})
 		poses.rpc_id(friend,view)
-
-

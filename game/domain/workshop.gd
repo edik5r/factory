@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Bench = preload("res://game/domain/bench.gd")
 const Grid = preload("res://game/domain/grid.gd")
 const Catalog = preload("res://game/domain/catalog.gd")
 const TERMINAL := Vector3(1.2,1,-2.65)
@@ -11,7 +12,7 @@ static func slots(count: int) -> Array:
 	return result
 
 static func initial() -> Dictionary:
-	return {"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
+	return {"biz":Bench.initial(),"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
 		"store":slots(Catalog.setting("crate_slots")),"bags":{},"placed":{},"links":[]}
 
 static func near_store(state: Dictionary, pos: Vector3) -> bool:
@@ -21,6 +22,10 @@ static func near_store(state: Dictionary, pos: Vector3) -> bool:
 	return pos.distance_to(DELIVERY)<=3 or pos.distance_to(TERMINAL)<=3
 
 static func apply(state: Dictionary, kind: String, data: Dictionary, actor: String, pos: Vector3, tick: int, players: Dictionary) -> String:
+	if kind in Bench.COMMANDS:
+		return Bench.apply(state,kind,data,actor,pos,tick)
+	if kind=="remove_entity" and state.biz.tables.has(data.get("item")):
+		return "BUSY"
 	match kind:
 		"buy":
 			if pos.distance_to(TERMINAL)>3:
@@ -96,4 +101,3 @@ static func move_item(state: Dictionary, d: Dictionary, actor: String, pos: Vect
 	if stack.qty==0:
 		src[d.from] = null
 	return "OK"
-
