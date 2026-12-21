@@ -17,8 +17,10 @@ func run(t: SceneTree) -> bool:
 	t.check(api.valid(snapshot,{}),"baseline")
 	t.check(not api.valid(snapshot.merged({"revision":1},true),snapshot),"stale")
 	t.check(api.valid(snapshot.merged({"revision":9},true),snapshot),"gap via complete snapshot")
+	t.check(api.has_method("projection"),"missing filtered M1 snapshot")
 	p.token = "secret"
 	t.check(not api.valid(snapshot,{}),"private field")
 	return true
+
 
 

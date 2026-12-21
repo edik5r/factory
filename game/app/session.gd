@@ -24,7 +24,9 @@ var avatar: Node3D
 var friend := 0
 var rejected := 0
 var auth := ""
-var protocol := 1
+var protocol := 2
+var stock := {}
+signal stock_changed
 var nickname := ""
 var endpoint := ""
 var token_path := ""
@@ -69,13 +71,14 @@ func refresh() -> void:
 	if remote:
 		bodies.p2 = remote
 	view = Rep.snapshot(world,bodies)
+	update_stock(Rep.projection(world,my_id))
 	if remote:
-		snapshot.rpc_id(friend,view)
+		snapshot.rpc_id(friend,Rep.bundle(world,view))
 	room.set_switch_visual(view.switch_on)
 
 func submit_command(kind: String, payload: Dictionary) -> void:
 	serial += 1
-	var cmd := {"protocol":1,"command_id":serial,"kind":kind,"payload":payload}
+	var cmd := {"protocol":protocol,"command_id":serial,"kind":kind,"payload":payload}
 	if mode == "client":
 		command.rpc_id(1,session_id,cmd)
 		return
@@ -145,7 +148,7 @@ func invite(id: String) -> void:
 	var secret := ""
 	if FileAccess.file_exists(token_path):
 		secret = FileAccess.get_file_as_string(token_path)
-	hello.rpc_id(1,protocol,"m0-v1",nickname,secret)
+	hello.rpc_id(1,protocol,"m1-workshop-1",nickname,secret)
 
 @rpc("any_peer","call_remote","reliable")
 func hello(version: Variant, build: Variant, display_name: Variant, secret: Variant) -> void:
@@ -157,7 +160,7 @@ func hello(version: Variant, build: Variant, display_name: Variant, secret: Vari
 		return
 	if id!=net.pending or friend:
 		return
-	if not version is int or version!=1 or not build is String or build!="m0-v1":
+	if not version is int or version!=2 or not build is String or build!="m1-workshop-1":
 		reject(id,"VERSION_MISMATCH")
 		return
 	if not WorldState.valid_name(display_name) or not secret is String or secret.length()>32:
@@ -179,7 +182,7 @@ func hello(version: Variant, build: Variant, display_name: Variant, secret: Vari
 	remote.position = Vector3(p.position[0],p.position[1],p.position[2])
 	show_avatar(p.display_name,remote.position)
 	view = Rep.snapshot(world,{"p1":local,"p2":remote})
-	welcome.rpc_id(id,auth,p.token,view)
+	welcome.rpc_id(id,auth,p.token,Rep.bundle(world,view))
 
 func reject(id: int, reason: String) -> void:
 	rejected = id
@@ -194,11 +197,10 @@ func denied(reason: String) -> void:
 
 @rpc("authority","call_remote","reliable")
 func welcome(sid: String, secret: String, data: Dictionary) -> void:
-	if mode!="client" or local or not Rep.valid(data,{}) or not WorldState.valid_token(sid) or not WorldState.valid_token(secret):
+	if mode!="client" or local or not receive_bundle(data) or not WorldState.valid_token(sid) or not WorldState.valid_token(secret):
 		return
 	net.deadline = 0
 	session_id = sid
-	view = data
 	var pos: Vector3 = view.players.p2.position
 	spawn([pos.x,pos.y,pos.z])
 	local.collision_layer = 0
@@ -293,15 +295,30 @@ func movement(data: Variant) -> void:
 		remote_input = packet
 		last_input = Time.get_ticks_msec()
 
+func update_stock(value: Dictionary) -> void:
+	stock = value
+	stock_changed.emit()
+
+func receive_bundle(data: Dictionary) -> bool:
+	if data.size()!=2 or var_to_bytes(data).size()>131072 or not data.get("frame") is Dictionary or not Rep.valid(data.frame,view):
+		return false
+	var decoded := WorldState.Codec.decode(data.get("stock"),[my_id],data.frame.tick)
+	if decoded.is_empty():
+		return false
+	view = data.frame
+	update_stock(decoded)
+	room.set_switch_visual(view.switch_on)
+	return true
+
 @rpc("authority","call_remote","reliable")
 func snapshot(data: Dictionary) -> void:
-	if local and mode=="client" and Rep.valid(data,view):
-		view = data
-		room.set_switch_visual(view.switch_on)
+	if local and mode=="client":
+		receive_bundle(data)
 
 @rpc("authority","call_remote","unreliable_ordered",2)
 func poses(data: Dictionary) -> void:
-	snapshot(data)
+	if local and mode=="client" and Rep.valid(data,view) and data.revision==view.revision:
+		view = data
 
 func _physics_process(dt: float) -> void:
 	if not local:

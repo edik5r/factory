@@ -15,7 +15,7 @@ func reset() -> void:
 func send(kind: String, data: Dictionary, actor: String="p1", repeat: bool=false) -> Dictionary:
 	if not repeat:
 		seq += 1
-	return service.execute({"protocol":1,"command_id":seq,"kind":kind,"payload":data},
+	return service.execute({"protocol":2,"command_id":seq,"kind":kind,"payload":data},
 		{"authenticated":true,"player_id":actor,"session_id":actor,"position":pos})
 
 func buy(id: String, qty: Variant, actor: String="p1") -> Dictionary:
@@ -56,4 +56,5 @@ func run(t: SceneTree) -> bool:
 	old = w.shop.duplicate(true)
 	t.check(not buy("fasteners",2).ok and w.shop==old,"partial capacity rollback")
 	return true
+
 

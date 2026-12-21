@@ -1,7 +1,7 @@
 extends RefCounted
 
 func cmd(id: Variant, kind: String = "toggle_switch") -> Dictionary:
-	return {"protocol":1,"command_id":id,"kind":kind,"payload":{}}
+	return {"protocol":2,"command_id":id,"kind":kind,"payload":{}}
 
 func run(t: SceneTree) -> bool:
 	var path := "res://game/domain/command_service.gd"
@@ -22,7 +22,7 @@ func run(t: SceneTree) -> bool:
 	var prior: Dictionary = w.to_dto()
 	for bad: Variant in [0,-1,1.0,"3",null,true]:
 		t.check(service.execute(cmd(bad),a).code == "INVALID","id type")
-	for bad: Dictionary in [{},{"protocol":2},{"payload":{"player_id":"p2"}},{"kind":"no"},{"position":Vector3.ZERO}]:
+	for bad: Dictionary in [{},{"protocol":1},{"payload":{"player_id":"p2"}},{"kind":"no"},{"position":Vector3.ZERO}]:
 		t.check(not service.execute({} if bad.is_empty() else cmd(3).merged(bad,true),a).ok,"invalid command")
 	for bad: Dictionary in [{"authenticated":false},{"position":Vector3.INF},{"player_id":"wrong"},{"session_id":""}]:
 		t.check(not service.execute(cmd(4),a.merged(bad,true)).ok,"bad context")
@@ -39,4 +39,5 @@ func run(t: SceneTree) -> bool:
 	service.release_disconnected("p2")
 	t.check(w.lease_owner == "" and w.revision == 4,"release once")
 	return true
+
 

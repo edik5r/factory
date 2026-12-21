@@ -59,7 +59,7 @@ func begin() -> void:
 		event("ready",{"tick":s.world.tick})
 	else:
 		if scenario == "wrong":
-			s.protocol = 2
+			s.protocol = 1
 		if scenario=="silent":
 			s.setup_network()
 			s.net.joined.connect(func() -> void:
@@ -72,6 +72,8 @@ func begin() -> void:
 func connected() -> void:
 	event("connected",{"id":s.my_id,"rev":s.view.revision,"value":s.view.switch_on})
 	if scenario=="restore":
+		stage = 20
+		s.submit_command("buy",{"def_id":"rack_frame","qty":1})
 		return
 	if scenario == "reconnect":
 		var old := FileAccess.get_file_as_string(base+"/prior")
@@ -79,7 +81,7 @@ func connected() -> void:
 			finish(1)
 			return
 		stage = 6
-		s.command.rpc_id(1,old,{"protocol":1,"command_id":9,"kind":"toggle_switch","payload":{}})
+		s.command.rpc_id(1,old,{"protocol":2,"command_id":9,"kind":"toggle_switch","payload":{}})
 		return
 	if scenario != "basic":
 		finish(1)
@@ -91,12 +93,25 @@ func connected() -> void:
 
 func reply(r: Dictionary) -> void:
 	event("command_result",{"code":r.code,"rev":r.revision,"value":r.switch_on})
+	if scenario=="restore":
+		if not r.ok:
+			finish(1)
+			return
+		stage += 1
+		match stage:
+			21:
+				s.command.rpc_id(1,s.session_id,{"protocol":2,"command_id":1,"kind":"buy","payload":{"def_id":"rack_frame","qty":1}})
+			22:
+				s.submit_command("move_item",{"src":"store","from":0,"dst":"bag","to":0,"qty":1,"item":"e1"})
+			23:
+				s.submit_command("place_entity",{"slot":0,"item":"e1","x":11,"z":9,"rotation":90})
+		return
 	if r.code == "OUT_OF_RANGE" and stage == 0:
 		stage = 1
 		Input.action_press("move_forward")
 	elif stage == 2 and r.ok:
 		stage = 3
-		s.command.rpc_id(1,s.session_id,{"protocol":1,"command_id":2,"kind":"toggle_switch","payload":{}})
+		s.command.rpc_id(1,s.session_id,{"protocol":2,"command_id":2,"kind":"toggle_switch","payload":{}})
 	elif stage == 3 and r.ok:
 		stage = 4
 		s.submit_command("claim_lease",{})
@@ -105,7 +120,7 @@ func reply(r: Dictionary) -> void:
 		s.submit_command("toggle_switch",{"player_id":"p1"})
 	elif stage == 6 and r.code=="UNAUTHORIZED":
 		stage = 7
-		s.hello.rpc_id(1,1,"m0-v1","Friend","")
+		s.hello.rpc_id(1,2,"m1-workshop-1","Friend","")
 
 func _process(_dt: float) -> bool:
 	if not s or done:
@@ -119,6 +134,9 @@ func _process(_dt: float) -> bool:
 	if s.view and s.view.revision != previous:
 		previous = s.view.revision
 		event("snapshot",{"rev":previous,"value":s.view.switch_on})
+	if scenario=="restore" and previous==6 and "stock" in s and s.stock.placed.has("e1"):
+		event("built",{"cash":s.stock.cash,"private":s.stock.bags.size()==1,"yaw":s.stock.placed.e1.rotation})
+		scenario = "verified"
 	if role == "client" and stage == 1 and s.local.position.z < -1.32:
 		Input.action_release("move_forward")
 		stage = 2
