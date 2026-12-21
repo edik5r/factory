@@ -1,3 +1,37 @@
+# Silicon Factory — M0 / сетевой 3D-прототип
+
+Windows x64 · Godot 4.7.2 stable · Compatibility · один хост и один клиент. Тестируется мастерская с общим переключателем и сохранением. M1 не начат.
+
+## Запуск
+- Локальная сборка — [SiliconFactory.exe](dist/SiliconFactory_M0_Windows_x64/SiliconFactory.exe). Для второго компьютера распакуйте [весь ZIP](dist/SiliconFactory_M0_Windows_x64.zip). Артефакты dist не хранятся в Git.
+- [Инструкция для игроков](docs/RUN_GAME.md) · [Результаты и ограничения](PROGRESS.md) · [Кадры 720p и 1080p](docs/m0/screens.png).
+- Быстрый старт — «Играть одному», подойти к жёлтому переключателю, навести прицел и нажать E. Для двоих выберите «Создать сервер», на втором ПК «Подключиться» с IP хоста и таким же UDP-портом (24567).
+
+## PowerShell из корня проекта
+```powershell
+$g = 'Godot_v4.7.2-stable_win64_console.exe'
+$py = "$HOME\AppData\Local\Programs\Python\Python312\python.exe"
+& $g --version
+& $g --headless --path . --editor --import --quit
+& $g --path .
+& $py tools/test_all.py --godot $g
+& $g --headless --path . -s res://tests/run_tests.gd -- --filter world
+& $py tools/run_network_smoke.py --godot $g
+New-Item -ItemType Directory -Force logs,dist/SiliconFactory_M0_Windows_x64 | Out-Null
+& $py tools/window_pair.py $g
+& $g --resolution 1280x720 --max-fps 60 -s res://tests/visual.gd
+& $g --resolution 1920x1080 --max-fps 60 -s res://tests/visual.gd
+& $g --headless --log-file logs/soak.log -s res://tests/visual.gd -- soak
+& $g --headless --path . --export-debug "Windows Desktop" dist/SiliconFactory_M0_Windows_x64/SiliconFactory.exe
+Copy-Item docs/RUN_GAME.md dist/SiliconFactory_M0_Windows_x64/README.txt
+Compress-Archive -Path dist/SiliconFactory_M0_Windows_x64/* -DestinationPath dist/SiliconFactory_M0_Windows_x64.zip -Force
+```
+
+Используйте фактический путь к Python 3 и Godot console. Импорт обязателен для нового клона. Для экспорта нужны шаблоны 4.7.2.stable. Сводные логи в logs/test_runs. Проверка данных отдельно — `& $py design_data/validate_seed.py`.
+
+## Исходный пакет разработки от 21.12.2026
+Ниже сохранён исходный контекст спецификации до начала разработки M0.
+
 # Silicon Factory — пакет разработки для Codex
 **Версия спецификации:** 1.0 / 21.12.2026  
 **Назначение:** передать Codex цельную концепцию, архитектуру и проверяемые этапы. Это не готовая игра и не репозиторий с исходниками игры.
@@ -39,3 +73,4 @@
 
 ## Критерий успеха
 Два игрока запускают одну компанию, собирают и тестируют ПК, выполняют заказы, строят серверную, ведут электричество/сеть/охлаждение, расширяют производство и автоматизируют его. Сохранение устойчиво к перезапуску; нельзя удвоить ресурсы или деньги через гонку действий, а поздняя игра остаётся задачей на инженерную оптимизацию.
+

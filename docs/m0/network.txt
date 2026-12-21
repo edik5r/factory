@@ -1,0 +1,34 @@
+EXPECTED bind refusal
+host {'event': 'failed', 'reason': 'BIND'}
+host {'event': 'ready', 'tick': 0}
+host {'event': 'snapshot', 'rev': 0, 'value': False}
+client {'event': 'expired'}
+client {'event': 'failed', 'reason': 'VERSION_MISMATCH'}
+client {'event': 'connected', 'id': 'p2', 'rev': 0, 'value': False}
+client {'event': 'snapshot', 'rev': 0, 'value': False}
+client {'code': 'OUT_OF_RANGE', 'event': 'command_result', 'rev': 0, 'value': False}
+client {'code': 'OK', 'event': 'command_result', 'rev': 1, 'value': True}
+host {'event': 'snapshot', 'rev': 1, 'value': True}
+client {'event': 'snapshot', 'rev': 1, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 1, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 2, 'value': True}
+host {'event': 'snapshot', 'rev': 2, 'value': True}
+client {'event': 'snapshot', 'rev': 2, 'value': True}
+client {'code': 'INVALID', 'event': 'command_result', 'rev': 2, 'value': True}
+client {'event': 'failed', 'reason': 'TIMEOUT'}
+host {'event': 'disconnected', 'lease': '', 'rev': 3}
+host {'event': 'snapshot', 'rev': 3, 'value': True}
+client {'event': 'failed', 'reason': 'UNAUTHORIZED'}
+client {'event': 'connected', 'id': 'p2', 'rev': 3, 'value': True}
+client {'event': 'snapshot', 'rev': 3, 'value': True}
+client {'code': 'UNAUTHORIZED', 'event': 'command_result', 'rev': 3, 'value': True}
+client {'event': 'failed', 'reason': 'INVALID'}
+host {'event': 'disconnected', 'lease': '', 'rev': 3}
+host {'event': 'saved', 'tick': 200}
+host {'event': 'ready', 'tick': 200}
+host {'event': 'snapshot', 'rev': 3, 'value': True}
+client {'event': 'connected', 'id': 'p2', 'rev': 3, 'value': True}
+client {'event': 'snapshot', 'rev': 3, 'value': True}
+host {'event': 'saved', 'tick': 207}
+client {'event': 'failed', 'reason': 'DISCONNECTED'}
+PASS ENet
