@@ -57,8 +57,7 @@ func _process(_dt: float) -> void:
 	if deadline and Time.get_ticks_msec() >= deadline:
 		deadline = 0
 		if server:
-			peer.disconnect_peer(pending,true)
-			on_drop(pending)
+			peer.disconnect_peer(pending)
 		else:
 			join_failed.emit("TIMEOUT")
 

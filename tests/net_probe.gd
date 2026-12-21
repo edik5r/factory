@@ -38,6 +38,10 @@ func begin() -> void:
 	s.name = "Session"
 	root.add_child(s)
 	s.failed.connect(func(reason: String) -> void:
+		if scenario=="silent":
+			event("expired")
+			finish()
+			return
 		event("failed",{"reason":reason})
 		finish())
 	s.connected.connect(connected)
@@ -53,10 +57,30 @@ func begin() -> void:
 	else:
 		if scenario == "wrong":
 			s.protocol = 2
-		s.join("127.0.0.1",port,"Friend",base)
+		if scenario=="silent":
+			s.setup_network()
+			s.net.joined.connect(func() -> void:
+				s.net.peer.get_peer(1).set_timeout(8,1500,3000)
+				s.command.rpc_id(1,"fake",{}))
+			s.net.join("127.0.0.1",port)
+			return
+		s.join("127.0.0.1",port,"Friend",base+"/absent" if scenario=="absent" else base)
 
 func connected() -> void:
 	event("connected",{"id":s.my_id,"rev":s.view.revision,"value":s.view.switch_on})
+	if scenario == "reconnect":
+		var old := FileAccess.get_file_as_string(base+"/prior")
+		if old == s.session_id or s.view.lease_owner != "":
+			finish(1)
+			return
+		stage = 6
+		s.command.rpc_id(1,old,{"protocol":1,"command_id":9,"kind":"toggle_switch","payload":{}})
+		return
+	if scenario != "basic":
+		finish(1)
+		return
+	FileAccess.open(base+"/prior",FileAccess.WRITE).store_string(s.session_id)
+	s.movement.rpc_id(1,{"position":[0,1,-2]})
 	s.controls = true
 	s.submit_command("toggle_switch",{})
 
@@ -67,6 +91,16 @@ func reply(r: Dictionary) -> void:
 		Input.action_press("move_forward")
 	elif stage == 2 and r.ok:
 		stage = 3
+		s.command.rpc_id(1,s.session_id,{"protocol":1,"command_id":2,"kind":"toggle_switch","payload":{}})
+	elif stage == 3 and r.ok:
+		stage = 4
+		s.submit_command("claim_lease",{})
+	elif stage == 4 and r.ok:
+		stage = 5
+		s.submit_command("toggle_switch",{"player_id":"p1"})
+	elif stage == 6 and r.code=="UNAUTHORIZED":
+		stage = 7
+		s.hello.rpc_id(1,1,"m0-v1","Friend","")
 
 func _process(_dt: float) -> bool:
 	if not s or done:
@@ -74,6 +108,9 @@ func _process(_dt: float) -> bool:
 	if Time.get_ticks_msec()>deadline:
 		event("failed",{"reason":"probe deadline"})
 		finish(1)
+	if scenario=="silent" and s.net and s.net.peer.get_connection_status()==MultiplayerPeer.CONNECTION_DISCONNECTED:
+		event("expired")
+		finish()
 	if s.view and s.view.revision != previous:
 		previous = s.view.revision
 		event("snapshot",{"rev":previous,"value":s.view.switch_on})

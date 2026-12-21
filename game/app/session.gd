@@ -22,6 +22,7 @@ var net: Transport
 var remote: CharacterBody3D
 var avatar: Node3D
 var friend := 0
+var rejected := 0
 var auth := ""
 var protocol := 1
 var nickname := ""
@@ -131,7 +132,12 @@ func invite(id: String) -> void:
 @rpc("any_peer","call_remote","reliable")
 func hello(version: Variant, build: Variant, display_name: Variant, secret: Variant) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if mode!="server" or id!=net.pending or friend:
+	if mode!="server" or id==rejected:
+		return
+	if id==friend:
+		reject(id,"INVALID")
+		return
+	if id!=net.pending or friend:
 		return
 	if not version is int or version!=1 or not build is String or build!="m0-v1":
 		reject(id,"VERSION_MISMATCH")
@@ -158,6 +164,7 @@ func hello(version: Variant, build: Variant, display_name: Variant, secret: Vari
 	welcome.rpc_id(id,auth,p.token,view)
 
 func reject(id: int, reason: String) -> void:
+	rejected = id
 	denied.rpc_id(id,reason)
 	net.deadline = Time.get_ticks_msec()+400
 	net.pending = id
@@ -194,6 +201,8 @@ func show_avatar(label: String, pos: Vector3) -> void:
 	avatar.tag.text = label
 
 func drop(id: int) -> void:
+	if id == rejected:
+		rejected = 0
 	if friend == id and friend:
 		service.release_disconnected("p2")
 		friend = 0
@@ -228,7 +237,7 @@ func allow(key: String, limit: int) -> bool:
 
 @rpc("any_peer","call_remote","reliable")
 func command(sid: Variant, cmd: Variant) -> void:
-	if not friend or multiplayer.get_remote_sender_id()!=friend or not allow("cmd",20):
+	if rejected or not friend or multiplayer.get_remote_sender_id()!=friend or not allow("cmd",20):
 		return
 	if not sid is String or sid!=auth or not cmd is Dictionary or var_to_bytes(cmd).size()>1024:
 		answer.rpc_id(friend,service.result("UNAUTHORIZED"))
@@ -244,7 +253,7 @@ func answer(reply: Dictionary) -> void:
 
 @rpc("any_peer","call_remote","unreliable_ordered",1)
 func movement(data: Variant) -> void:
-	if not friend or multiplayer.get_remote_sender_id()!=friend or not allow("move",30) or not data is Dictionary:
+	if rejected or not friend or multiplayer.get_remote_sender_id()!=friend or not allow("move",30) or not data is Dictionary:
 		return
 	var packet := Rep.intent(data,seq)
 	if packet:
