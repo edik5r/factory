@@ -101,7 +101,7 @@ static func errors(p: Dictionary, post: bool) -> Array:
 			result.append("BAYS")
 	if gpu and (gpu.length_mm>shell.gpu_clearance_mm or gpu.slots>board.gpu_slots):
 		result.append("CLEARANCE")
-	if post and cpu and not cpu.igpu and not gpu:
+	if post and not shell.get("headless",false) and cpu and not cpu.igpu and not gpu:
 		result.append("DISPLAY")
 	if psu and psu.form_factor not in shell.psu_form_factors:
 		result.append("PSU_FORM")

@@ -3,9 +3,11 @@ extends RefCounted
 const TARGET := Vector3(0,1.1,-3)
 var world: WorldState
 var last := {}
+var live := {}
 
 func _init(state: WorldState) -> void:
 	world = state
+	live = WorldState.Shop.DC.Flow.solve(world.shop)
 
 func result(code: String) -> Dictionary:
 	return {"ok":code=="OK","code":code,"revision":world.revision,"switch_on":world.switch_on,"lease_owner":world.lease_owner}
@@ -41,6 +43,8 @@ func execute_checked(c: Dictionary, ctx: Dictionary) -> Dictionary:
 	var code := WorldState.Shop.apply(draft,c.kind,c.payload,ctx.player_id,ctx.position,world.tick,world.players)
 	if code=="OK":
 		world.shop = draft
+		if c.kind in WorldState.Shop.DC.COMMANDS or c.kind in ["place_entity","remove_entity"]:
+			live = WorldState.Shop.DC.Flow.solve(draft)
 		world.revision += 1
 	return result(code)
 
@@ -66,7 +70,8 @@ func apply_action(kind: String, id: String, pos: Vector3) -> Dictionary:
 	return result("OK")
 
 func advance(disconnected: String="") -> bool:
-	if WorldState.Shop.Bench.advance(world.shop.biz,world.tick,disconnected):
+	var paid := disconnected=="" and WorldState.Shop.DC.advance(world.shop,live,world.tick)
+	if WorldState.Shop.Bench.advance(world.shop.biz,world.tick,disconnected) or paid:
 		world.revision += 1
 		return true
 	return false

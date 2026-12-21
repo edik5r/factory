@@ -93,6 +93,8 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 			if slot<0:
 				return "NO_SPACE"
 			var shell: Dictionary = b.parts.case
+			if shell.def_id=="server_case_2u" and b.due!=-1:
+				return "NOT_READY"
 			s.bags[actor][slot] = shell
 			b.parts.erase("case")
 			if b.parts:
@@ -120,7 +122,7 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 			if not b.order or b.due!=-1 or b.fault:
 				return "NOT_READY"
 			var o := order(b.order)
-			if H.unmet(H.definitions(b.parts),o):
+			if b.parts.case.def_id=="server_case_2u" or H.unmet(H.definitions(b.parts),o):
 				return "INCOMPATIBLE"
 			if not biz.jobs.has(b.order):
 				biz.rp += o.first_rp

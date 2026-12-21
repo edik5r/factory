@@ -9,6 +9,7 @@
     "crate_slots": 48,
     "bench_test_duration_s": 10,
     "repair_fee_cents": 7500,
+    "dc_unlock_cents": 50000,
     "grid_tariff_cents_kwh": 20,
     "psu_headroom_factor": 1.2,
     "rescue_grant_cents": 20000

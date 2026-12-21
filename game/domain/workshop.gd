@@ -1,5 +1,6 @@
 extends RefCounted
 
+const DC = preload("res://game/domain/datacenter.gd")
 const Bench = preload("res://game/domain/bench.gd")
 const Grid = preload("res://game/domain/grid.gd")
 const Catalog = preload("res://game/domain/catalog.gd")
@@ -12,7 +13,7 @@ static func slots(count: int) -> Array:
 	return result
 
 static func initial() -> Dictionary:
-	return {"biz":Bench.initial(),"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
+	return {"dc":DC.initial(),"biz":Bench.initial(),"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
 		"store":slots(Catalog.setting("crate_slots")),"bags":{},"placed":{},"links":[]}
 
 static func near_store(state: Dictionary, pos: Vector3) -> bool:
@@ -22,6 +23,24 @@ static func near_store(state: Dictionary, pos: Vector3) -> bool:
 	return pos.distance_to(DELIVERY)<=3 or pos.distance_to(TERMINAL)<=3
 
 static func apply(state: Dictionary, kind: String, data: Dictionary, actor: String, pos: Vector3, tick: int, players: Dictionary) -> String:
+	if kind in DC.COMMANDS:
+		return DC.apply(state,kind,data,actor,pos,tick)
+	if kind=="remove_entity" and data.get("item") is String and DC.protected(state,data.item):
+		return "BUSY"
+	if kind in ["connect_ports","disconnect_ports"]:
+		for key: String in ["a","b"]:
+			if state.placed.get(data.get(key),{}).get("def_id") in DC.INFRA:
+				return "dc_use_panel"
+	if kind in ["buy_server","buy_infra"]:
+		if not state.dc.open or data:
+			return "dc_locked"
+		if pos.distance_to(TERMINAL)>3:
+			return "OUT_OF_RANGE"
+		for id: String in (DC.kit() if kind=="buy_server" else DC.INFRA):
+			var result := buy(state,{"def_id":id,"qty":1},actor,tick)
+			if result!="OK":
+				return result
+		return "OK"
 	if kind in Bench.COMMANDS:
 		return Bench.apply(state,kind,data,actor,pos,tick)
 	if kind=="remove_entity" and state.biz.tables.has(data.get("item")):
@@ -51,7 +70,7 @@ static func quantity(n: Variant) -> bool:
 static func buy(state: Dictionary, data: Dictionary, actor: String, tick: int) -> String:
 	if data.size()!=2 or not data.get("def_id") is String or not quantity(data.get("qty")):
 		return "INVALID"
-	if not Catalog.available(data.def_id):
+	if not Catalog.available(data.def_id) and not (state.dc.open and data.def_id in Catalog.DC_ITEMS):
 		return "UNKNOWN_ENTITY"
 	var item := Catalog.get_def(data.def_id)
 	var price: int = item.buy_cents*data.qty
