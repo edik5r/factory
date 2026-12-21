@@ -1,0 +1,109 @@
+extends RefCounted
+
+const PATH := "res://game/data/catalog.json"
+const VERSION := "workshop-1"
+const KINDS := ["case","cooler","cooling","cpu","extractor","fixture","gpu","logistics","machine","material","motherboard","network","power","psu","rack","ram","storage"]
+static var _items := {}
+static var _constants := {}
+
+static func whole(value: Variant, low: int, high: int) -> bool:
+	return (value is int or value is float) and is_finite(value) and value>=low and value<=high and int(value)==value
+
+static func valid(data: Dictionary) -> bool:
+	if not whole(data.get("schema_version"),1,1) or not data.get("catalog_version") is String or data.catalog_version!=VERSION:
+		return false
+	var constants: Variant = data.get("game_constants")
+	if not constants is Dictionary or not whole(constants.get("starting_cash_cents"),1,1000000000) or not whole(constants.get("crate_slots"),48,48) or not whole(constants.get("player_inventory_slots"),24,24):
+		return false
+	var index := {}
+	var pattern := RegEx.create_from_string("^[a-z][a-z0-9_]{0,79}$")
+	for group: String in ["items","recipes","pc_contracts","deposits","workloads"]:
+		if not data.get(group) is Array or data[group].is_empty():
+			return false
+		var seen := {}
+		for row: Variant in data[group]:
+			if not row is Dictionary or not row.get("id") is String or not pattern.search(row.id) or seen.has(row.id):
+				return false
+			seen[row.id] = true
+			match group:
+				"items":
+					if not valid_item(row):
+						return false
+					index[row.id] = row
+				"recipes":
+					if not valid_recipe(row,index):
+						return false
+				"pc_contracts":
+					if not row.get("reference_build") is Array or row.reference_build.is_empty():
+						return false
+					for id: Variant in row.reference_build:
+						if not index.has(id):
+							return false
+				"deposits":
+					if not index.has(row.get("resource_id")) or not whole(row.get("reserve_units"),1,1000000000):
+						return false
+	return true
+
+static func valid_item(row: Dictionary) -> bool:
+	for field: String in ["name_ru","name_en","kind","title_key"]:
+		if not row.get(field) is String or row[field].strip_edges().is_empty():
+			return false
+	if row.kind not in KINDS or not row.get("stats") is Dictionary or not row.get("sellable") is bool:
+		return false
+	if not whole(row.get("tier"),1,5) or not whole(row.get("buy_cents"),0,1000000000) or not whole(row.get("stack_limit"),1,99 if row.kind=="material" else 1):
+		return false
+	for value: Variant in row.stats.values():
+		if (value is float or value is int) and (not is_finite(value) or value<0):
+			return false
+	if row.has("port"):
+		var size: Variant = row.stats.get("footprint")
+		if not size is Array or size.size()!=2 or not whole(size[0],1,16) or not whole(size[1],1,16) or row.port not in ["power","network"]:
+			return false
+	return true
+
+static func valid_recipe(row: Dictionary, index: Dictionary) -> bool:
+	var machine: Dictionary = index.get(row.get("machine_id"),{})
+	if machine.get("kind")!="machine" or not whole(row.get("tier"),1,5) or machine.tier>row.tier:
+		return false
+	for field: String in ["duration_s","power_w"]:
+		var n: Variant = row.get(field)
+		if not (n is float or n is int) or not is_finite(n) or n<=0:
+			return false
+	if not whole(machine.stats.get("peak_w"),1,1000000000) or row.power_w>machine.stats.peak_w:
+		return false
+	for field: String in ["inputs","outputs"]:
+		if not row.get(field) is Dictionary or row[field].is_empty():
+			return false
+		for id: Variant in row[field]:
+			if not index.has(id) or index[id].tier>row.tier or not whole(row[field][id],1,1000000):
+				return false
+	return true
+
+static func ready() -> bool:
+	if not _items.is_empty():
+		return true
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if not data is Dictionary or not valid(data):
+		return false
+	_constants = data.game_constants
+	for row: Dictionary in data.items:
+		for key: String in ["tier","stack_limit","buy_cents"]:
+			row[key] = int(row[key])
+		_items[row.id] = row
+	return true
+
+static func setting(key: String) -> int:
+	return int(_constants[key]) if ready() else 0
+
+static func get_def(id: String) -> Dictionary:
+	return _items.get(id,{}).duplicate(true) if ready() else {}
+
+static func available(id: String) -> bool:
+	return ready() and _items.has(id) and _items[id].tier==1
+
+static func sale_ids() -> Array:
+	return _items.keys().filter(available) if ready() else []
+
+static func title(id: String, lang: int) -> String:
+	return get_def(id).get("name_ru" if lang==0 else "name_en",id)
+
