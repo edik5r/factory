@@ -24,7 +24,7 @@ var avatar: Node3D
 var friend := 0
 var rejected := 0
 var auth := ""
-var protocol := 2
+var protocol := 3
 var stock := {}
 signal stock_changed
 var nickname := ""
@@ -96,7 +96,7 @@ func step(dt: float) -> void:
 	while elapsed >= 0.1-0.000001:
 		elapsed -= 0.1
 		world.tick += 1
-		if service.advance():
+		if service and service.advance():
 			refresh()
 		if store_service and world.tick-last_saved>=600:
 			var reply := save()
@@ -150,7 +150,7 @@ func invite(id: String) -> void:
 	var secret := ""
 	if FileAccess.file_exists(token_path):
 		secret = FileAccess.get_file_as_string(token_path)
-	hello.rpc_id(1,protocol,"m1-workshop-1",nickname,secret)
+	hello.rpc_id(1,protocol,"m2-workshop-2",nickname,secret)
 
 @rpc("any_peer","call_remote","reliable")
 func hello(version: Variant, build: Variant, display_name: Variant, secret: Variant) -> void:
@@ -162,7 +162,7 @@ func hello(version: Variant, build: Variant, display_name: Variant, secret: Vari
 		return
 	if id!=net.pending or friend:
 		return
-	if not version is int or version!=2 or not build is String or build!="m1-workshop-1":
+	if not version is int or version!=3 or not build is String or build!="m2-workshop-2":
 		reject(id,"VERSION_MISMATCH")
 		return
 	if not WorldState.valid_name(display_name) or not secret is String or secret.length()>32:

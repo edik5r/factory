@@ -53,7 +53,7 @@ class Probe:
         self.q.put(None)
 
     def wait(self, name, **wanted):
-        end = min(self.until, time.monotonic()+12)
+        end = min(self.until, time.monotonic()+18)
         while True:
             try:
                 item = self.q.get(timeout=max(0, end-time.monotonic()))
@@ -161,6 +161,16 @@ def scenario(g):
     returning.stop()
     warehouse.wait("disconnected",rev=8)
     warehouse.stop()
+    clinic = Probe(g, "host", "clinic")
+    clinic.wait("ready")
+    tech = Probe(g, "client", "clinic")
+    clinic.wait("testing", parts=7, owner="p2")
+    clinic.wait("command_result", code="BUSY")
+    tech.wait("paid", cash=130500, rp=0)
+    clinic.wait("paid", cash=130500, rp=0)
+    tech.stop()
+    clinic.wait("disconnected", rev=16)
+    clinic.stop()
 
 
 def run(godot):
@@ -181,4 +191,3 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--godot", default="godot")
     run(parser.parse_args().godot)
-

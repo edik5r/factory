@@ -7,7 +7,7 @@ func run(t: SceneTree) -> bool:
 	legacy.erase("catalog_version")
 	legacy.schema_version = 1
 	var loaded := WorldState.from_dto(legacy)
-	t.check(loaded.ok and loaded.state.schema_version==2 and loaded.state.shop.cash==150000 and loaded.state.players==w.players,"migrate profiles")
+	t.check(loaded.ok and loaded.state.schema_version==3 and loaded.state.shop.cash==150000 and loaded.state.players==w.players,"migrate profiles")
 	buy("rack_frame",1)
 	buy("case_arc_s",1)
 	buy("fasteners",2)
@@ -39,5 +39,3 @@ func run(t: SceneTree) -> bool:
 	d.catalog_version = "future"
 	t.check(WorldState.from_dto(d).code=="VERSION_MISMATCH","future catalog")
 	return true
-
-

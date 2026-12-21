@@ -1,7 +1,7 @@
 extends RefCounted
 
 func cmd(id: Variant, kind: String = "toggle_switch") -> Dictionary:
-	return {"protocol":2,"command_id":id,"kind":kind,"payload":{}}
+	return {"protocol":3,"command_id":id,"kind":kind,"payload":{}}
 
 func run(t: SceneTree) -> bool:
 	var path := "res://game/domain/command_service.gd"
@@ -39,5 +39,3 @@ func run(t: SceneTree) -> bool:
 	service.release_disconnected("p2")
 	t.check(w.lease_owner == "" and w.revision == 4,"release once")
 	return true
-
-

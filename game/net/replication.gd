@@ -42,10 +42,14 @@ static func valid(d: Dictionary, prior: Dictionary) -> bool:
 
 static func projection(w: WorldState, owner: String) -> Dictionary:
 	var stock := w.shop.duplicate(true)
+	for id: String in stock.bags:
+		if id!=owner:
+			for item: Variant in stock.bags[id]:
+				if item:
+					stock.biz.packed.erase(item.uid)
 	stock.bags = {owner:stock.bags[owner]}
 	return stock
 
 static func bundle(w: WorldState, frame: Dictionary) -> Dictionary:
 	# Structural state travels reliably; pose packets stay independent of warehouse size.
 	return {"frame":frame,"stock":projection(w,"p2")}
-

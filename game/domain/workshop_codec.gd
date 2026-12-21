@@ -1,11 +1,13 @@
 extends RefCounted
 
 const Catalog = preload("res://game/domain/catalog.gd")
+const Bench = preload("res://game/domain/bench.gd")
+const H = Bench.H
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
 static func decode(raw: Variant, owners: Array, tick: int, projection: bool=false) -> Dictionary:
-	if not raw is Dictionary or raw.size()!=7 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
+	if not raw is Dictionary or raw.size()!=8 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
 		return {}
 	if not raw.get("bags") is Dictionary or raw.bags.size()!=owners.size() or not raw.get("placed") is Dictionary or raw.placed.size()>256:
 		return {}
@@ -42,31 +44,47 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		if Catalog.get_def(out.placed[link[0]].def_id).port!=Catalog.get_def(out.placed[link[1]].def_id).port:
 			return {}
 		out.links.append(link.duplicate())
+	if not business(raw.get("biz"),out,seen,tick,projection):
+		return {}
 	var previous := 0
 	var balance := Catalog.setting("starting_cash_cents")
 	for row: Variant in raw.ledger:
-		if not row is Array or row.size()!=5 or not Catalog.whole(row[0],previous,tick) or row[1] not in ["p1","p2"] or not row[2] is String or not Catalog.available(row[2]):
+		if not row is Array or row.size()!=5 or not Catalog.whole(row[0],previous,tick) or row[1] not in ["p1","p2"] or not row[2] is String:
 			return {}
-		if not Catalog.whole(row[3],1,99) or not Catalog.whole(row[4],0,1000000000000) or int(row[4])!=int(row[3])*Catalog.get_def(row[2]).buy_cents:
+		if not Catalog.whole(row[3],1,99) or not Catalog.whole(row[4],-1000000000,1000000000000):
+			return {}
+		if row[4]<0:
+			if not out.biz.jobs.has(row[2]) or row[3]!=1 or row[4]!=-Bench.order(row[2]).reward_cents:
+				return {}
+		elif not Catalog.available(row[2]) or int(row[4])!=int(row[3])*Catalog.get_def(row[2]).buy_cents:
 			return {}
 		previous = int(row[0])
 		balance -= int(row[4])
 		out.ledger.append([previous,row[1],row[2],int(row[3]),int(row[4])])
-	if out.cash>balance or (out.ledger.size()<500 and out.cash!=balance):
+	if out.ledger.size()<500 and out.cash!=balance:
 		return {}
-	# Only a full host DTO contains every personal bag. In M1 each purchase is
-	# still owned somewhere, even when older receipts have rolled off.
+	# Check lifetime purchases against remaining inventory plus all delivered components.
 	if not projection and not conserved(out,seen.size()):
 		return {}
 	return out
 
 static func conserved(state: Dictionary, unique_count: int) -> bool:
+	for n: int in state.biz.sold.values():
+		unique_count += n
 	if state.next!=unique_count+1:
 		return false
 	var value: int = state.cash
-	var counts := {}
+	var counts: Dictionary = state.biz.sold.duplicate()
+	var jobs: Dictionary = state.biz.jobs.duplicate()
+	for id: String in jobs:
+		value -= jobs[id]*Bench.order(id).reward_cents
 	var locations: Array = state.bags.values()
 	locations.append(state.store)
+	for b: Dictionary in state.biz.tables.values():
+		if b.order!="repair":
+			locations.append(b.parts.values())
+	for items: Dictionary in state.biz.packed.values():
+		locations.append(items.values())
 	for container: Array in locations:
 		for item: Variant in container:
 			if item:
@@ -78,9 +96,116 @@ static func conserved(state: Dictionary, unique_count: int) -> bool:
 	if value!=Catalog.setting("starting_cash_cents"):
 		return false
 	for record: Array in state.ledger:
-		if not state.bags.has(record[1]) or counts.get(record[2],0)<record[3]:
+		if not state.bags.has(record[1]):
+			return false
+		if record[4]<0:
+			if jobs.get(record[2],0)<=0:
+				return false
+			jobs[record[2]] -= 1
+			continue
+		if counts.get(record[2],0)<record[3]:
 			return false
 		counts[record[2]] -= record[3]
+	return true
+
+static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int, projection: bool) -> bool:
+	if not raw is Dictionary or raw.size()!=5 or not Catalog.whole(raw.get("rp"),0,5):
+		return false
+	for field: String in ["jobs","sold","tables","packed"]:
+		if not raw.get(field) is Dictionary:
+			return false
+	var biz := Bench.initial()
+	out.biz = biz
+	var completed := 0
+	for key: String in raw.jobs:
+		var order := Bench.order(key)
+		if not order or not Catalog.whole(raw.jobs[key],1,100000000):
+			return false
+		biz.jobs[key] = int(raw.jobs[key])
+		biz.rp += order.first_rp
+		if key!="repair":
+			completed += biz.jobs[key]
+	if biz.rp!=raw.rp:
+		return false
+	var kinds := {}
+	for id: String in raw.sold:
+		if not Catalog.available(id) or not Catalog.whole(raw.sold[id],1,1000000000):
+			return false
+		var kind: String = Catalog.get_def(id).kind
+		if not H.slot_for({},kind):
+			return false
+		biz.sold[id] = int(raw.sold[id])
+		kinds[kind] = kinds.get(kind,0)+biz.sold[id]
+	for kind: String in H.REQUIRED:
+		var n: int = kinds.get(kind,0)
+		if n<completed or n>completed*(4 if kind in ["ram","storage"] else 1):
+			return false
+	if kinds.get("gpu",0)>completed:
+		return false
+	var shells := {}
+	for bag: Array in out.bags.values()+[out.store]:
+		for stack: Variant in bag:
+			if stack:
+				shells[stack.uid] = stack
+	for uid: String in out.placed:
+		shells[uid] = out.placed[uid]
+	for uid: String in raw.packed:
+		if not shells.has(uid) or Catalog.get_def(shells[uid].def_id).kind!="case":
+			return false
+		var items: Variant = raw.packed[uid]
+		if not items is Dictionary or not items or items.has("case") or not read_parts(items,out,seen):
+			return false
+		var p := H.definitions(items)
+		p.case = Catalog.get_def(shells[uid].def_id)
+		if H.errors(p,false):
+			return false
+		biz.packed[uid] = items.duplicate(true)
+	for key: String in raw.tables:
+		if key!="main" and out.placed.get(key,{}).get("def_id")!="workbench_basic":
+			return false
+		var b: Variant = raw.tables[key]
+		if not b is Dictionary or b.size()!=6 or not b.get("parts") is Dictionary or not b.get("fault") is bool:
+			return false
+		if not b.get("order") is String or (b.order!="" and not Bench.order(b.order)):
+			return false
+		if b.get("owner") not in ["","p1","p2"] or not Catalog.whole(b.get("expires"),0,tick+Bench.LEASE):
+			return false
+		if not Catalog.whole(b.get("due"),-1,tick+100) or (b.due>0 and b.due<=tick):
+			return false
+		if b.order=="repair":
+			var expected := Bench.client_parts()
+			if not b.fault:
+				expected.ram1.uid = "advance"
+			elif not b.parts.has("ram1"):
+				expected.erase("ram1")
+			for item: Variant in b.parts.values():
+				if not item is Dictionary or not Catalog.whole(item.get("qty"),1,1):
+					return false
+				item.qty = 1
+			if b.parts!=expected or (b.fault and b.due!=0):
+				return false
+		elif b.fault or not read_parts(b.parts,out,seen):
+			return false
+		if H.errors(H.definitions(b.parts),b.due!=0):
+			return false
+		var copy: Dictionary = b.duplicate(true)
+		copy.due = int(b.due)
+		copy.expires = int(b.expires)
+		biz.tables[key] = copy
+		if not projection:
+			Bench.release(biz,key)
+	return true
+
+static func read_parts(items: Dictionary, out: Dictionary, seen: Dictionary) -> bool:
+	for slot: String in items:
+		var item: Variant = items[slot]
+		if slot not in H.SLOTS or not item is Dictionary or item.size()!=3 or not Catalog.whole(item.get("qty"),1,1):
+			return false
+		if not item.get("def_id") is String or not Catalog.available(item.def_id) or not unique(item.get("uid"),seen,out.next):
+			return false
+		item.qty = 1
+		if Catalog.get_def(item.def_id).kind!=slot.rstrip("1234"):
+			return false
 	return true
 
 static func unique(uid: Variant, seen: Dictionary, next: int) -> bool:
@@ -111,4 +236,3 @@ static func read_container(raw: Variant, size: int, dest: Array, seen: Dictionar
 			return false
 		dest.append({"def_id":stack.def_id,"uid":stack.uid,"qty":int(stack.qty)})
 	return true
-

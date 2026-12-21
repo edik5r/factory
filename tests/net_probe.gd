@@ -49,7 +49,7 @@ func begin() -> void:
 	s.departed.connect(func() -> void: event("disconnected",{"lease":s.world.lease_owner,"rev":s.world.revision}))
 	if role == "host":
 		var saved: WorldState
-		if scenario in ["restore","warehouse"]:
+		if scenario in ["restore","warehouse","clinic"]:
 			saved = load("res://game/persistence/save_service.gd").new(base).load_world("smoke").state
 		var err: Error = s.host(port,"Host",saved,true)
 		if err != OK:
@@ -71,6 +71,9 @@ func begin() -> void:
 
 func connected() -> void:
 	event("connected",{"id":s.my_id,"rev":s.view.revision,"value":s.view.switch_on})
+	if scenario=="clinic":
+		s.submit_command("claim_bench",{"bench":"main"})
+		return
 	if scenario=="warehouse":
 		event("warehouse",{"cash":s.stock.cash,"private":s.stock.bags.keys()==["p2"],"rack":s.stock.placed.has("e1")})
 		s.submit_command("buy",{"def_id":"workbench_basic","qty":1})
@@ -85,7 +88,7 @@ func connected() -> void:
 			finish(1)
 			return
 		stage = 6
-		s.command.rpc_id(1,old,{"protocol":2,"command_id":9,"kind":"toggle_switch","payload":{}})
+		s.command.rpc_id(1,old,{"protocol":3,"command_id":9,"kind":"toggle_switch","payload":{}})
 		return
 	if scenario != "basic":
 		finish(1)
@@ -97,6 +100,19 @@ func connected() -> void:
 
 func reply(r: Dictionary) -> void:
 	event("command_result",{"code":r.code,"rev":r.revision,"value":r.switch_on})
+	if scenario=="clinic":
+		if role=="host":
+			return
+		if not r.ok:
+			finish(1)
+			return
+		stage += 1
+		match stage:
+			1: s.submit_command("accept_contract",{"bench":"main","order":"repair"})
+			2: s.submit_command("remove_part",{"bench":"main","slot":"ram1"})
+			3: s.submit_command("install_part",{"bench":"main","slot":"ram1","item":"advance"})
+			4: s.submit_command("start_test",{"bench":"main"})
+		return
 	if scenario=="warehouse":
 		if stage==0 and r.ok:
 			stage = 1
@@ -115,7 +131,7 @@ func reply(r: Dictionary) -> void:
 		stage += 1
 		match stage:
 			21:
-				s.command.rpc_id(1,s.session_id,{"protocol":2,"command_id":1,"kind":"buy","payload":{"def_id":"rack_frame","qty":1}})
+				s.command.rpc_id(1,s.session_id,{"protocol":3,"command_id":1,"kind":"buy","payload":{"def_id":"rack_frame","qty":1}})
 			22:
 				s.submit_command("move_item",{"src":"store","from":0,"dst":"bag","to":0,"qty":1,"item":"e1"})
 			23:
@@ -126,7 +142,7 @@ func reply(r: Dictionary) -> void:
 		Input.action_press("move_forward")
 	elif stage == 2 and r.ok:
 		stage = 3
-		s.command.rpc_id(1,s.session_id,{"protocol":2,"command_id":2,"kind":"toggle_switch","payload":{}})
+		s.command.rpc_id(1,s.session_id,{"protocol":3,"command_id":2,"kind":"toggle_switch","payload":{}})
 	elif stage == 3 and r.ok:
 		stage = 4
 		s.submit_command("claim_lease",{})
@@ -135,7 +151,7 @@ func reply(r: Dictionary) -> void:
 		s.submit_command("toggle_switch",{"player_id":"p1"})
 	elif stage == 6 and r.code=="UNAUTHORIZED":
 		stage = 7
-		s.hello.rpc_id(1,2,"m1-workshop-1","Friend","")
+		s.hello.rpc_id(1,3,"m2-workshop-2","Friend","")
 
 func _process(_dt: float) -> bool:
 	if not s or done:
@@ -149,6 +165,18 @@ func _process(_dt: float) -> bool:
 	if s.view and s.view.revision != previous:
 		previous = s.view.revision
 		event("snapshot",{"rev":previous,"value":s.view.switch_on})
+	if scenario=="clinic" and s.stock:
+		var b: Dictionary = s.stock.biz.tables.get("main",{})
+		if role=="host" and stage==0 and b.get("due",0)>0:
+			stage = 1
+			event("testing",{"parts":b.parts.size(),"owner":b.owner})
+			s.submit_command("claim_bench",{"bench":"main"})
+		if role=="client" and stage==5 and b.get("due")==-1:
+			stage = 6
+			s.submit_command("deliver_pc",{"bench":"main"})
+		if s.stock.biz.jobs.has("repair"):
+			event("paid",{"cash":s.stock.cash,"rp":s.stock.biz.rp})
+			scenario = "verified"
 	if scenario=="restore" and previous==6 and "stock" in s and s.stock.placed.has("e1"):
 		event("built",{"cash":s.stock.cash,"private":s.stock.bags.size()==1,"yaw":s.stock.placed.e1.rotation})
 		scenario = "verified"
@@ -165,4 +193,3 @@ func _process(_dt: float) -> bool:
 		s.shutdown()
 		finish()
 	return false
-

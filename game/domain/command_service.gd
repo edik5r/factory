@@ -15,7 +15,7 @@ func execute(c: Dictionary, ctx: Dictionary) -> Dictionary:
 		return result("UNAUTHORIZED")
 	if not ctx.get("session_id") is String or ctx.session_id.is_empty() or not ctx.get("position") is Vector3 or not ctx.position.is_finite():
 		return result("INVALID")
-	if c.size()!=4 or not c.get("protocol") is int or c.protocol!=2 or not c.get("command_id") is int or c.command_id<=0:
+	if c.size()!=4 or not c.get("protocol") is int or c.protocol!=3 or not c.get("command_id") is int or c.command_id<=0:
 		return result("INVALID")
 	if not c.get("kind") is String or c.kind.length()>80 or not c.get("payload") is Dictionary:
 		return result("INVALID")

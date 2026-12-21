@@ -239,6 +239,11 @@ func refresh() -> void:
 			ledger.add_item(trk("empty"))
 		for i in range(stock.ledger.size()-1,-1,-1):
 			var record: Array = stock.ledger[i]
+			if record[4]<0:
+				var name_key: String = "title_ru" if menu.lang==0 else "title_en"
+				var title: String = trk("repair") if record[2]=="repair" else Catalog.orders()[record[2]][name_key]
+				ledger.add_item("%s   +%s   %s"%[record[1],money(-record[4]),title])
+				continue
 			ledger.add_item("%s   −%s   %d× %s"%[record[1],money(record[4]),record[3],Catalog.title(record[2],menu.lang)])
 
 func toggle_history() -> void:
@@ -277,4 +282,3 @@ func buy() -> void:
 func start_build() -> void:
 	if selected and not build.disabled:
 		build_requested.emit(selected.slot)
-

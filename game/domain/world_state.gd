@@ -4,7 +4,7 @@ extends RefCounted
 const Shop = preload("res://game/domain/workshop.gd")
 var shop := Shop.initial()
 const Codec = preload("res://game/domain/workshop_codec.gd")
-var schema_version := 2
+var schema_version := 3
 var revision := 0
 var tick := 0
 var world_id := ""
@@ -49,7 +49,10 @@ func add_player(display_name: String, secret: String) -> String:
 	return id
 
 func to_dto() -> Dictionary:
-	return {"shop":shop.duplicate(true),"catalog_version":Shop.Catalog.VERSION,"schema_version":schema_version,"world_id":world_id,"tick":tick,"revision":revision,
+	var copy := shop.duplicate(true)
+	for key: String in copy.biz.tables.keys():
+		Shop.Bench.release(copy.biz,key)
+	return {"shop":copy,"catalog_version":Shop.Catalog.VERSION,"schema_version":schema_version,"world_id":world_id,"tick":tick,"revision":revision,
 		"switch_on":switch_on,"players":players.duplicate(true),"next_id":next_id}
 
 static func number(n: Variant) -> bool:
@@ -65,9 +68,9 @@ static func from_dto(d: Dictionary) -> Dictionary:
 	var bad := {"ok":false,"code":"CORRUPT"}
 	if not counter(d.get("schema_version")):
 		return bad
-	if d.schema_version!=1 and d.schema_version!=2:
+	if d.schema_version!=1 and d.schema_version!=2 and d.schema_version!=3:
 		return {"ok":false,"code":"VERSION_MISMATCH"}
-	if d.schema_version==2 and (not d.get("catalog_version") is String or d.catalog_version!=Shop.Catalog.VERSION):
+	if d.schema_version>=2 and (not d.get("catalog_version") is String or d.catalog_version!=("workshop-1" if d.schema_version==2 else Shop.Catalog.VERSION)):
 		return {"ok":false,"code":"VERSION_MISMATCH"}
 	if d.size()!=(7 if d.schema_version==1 else 9) or not d.get("world_id") is String or d.world_id.is_empty() or d.world_id.length()>80:
 		return bad
@@ -89,11 +92,15 @@ static func from_dto(d: Dictionary) -> Dictionary:
 	w.tick = int(d.tick)
 	w.switch_on = d.switch_on
 	# v1 has no inventory or wallet. create_new and add_player supplied defaults.
-	if d.schema_version==2:
-		w.shop = Codec.decode(d.get("shop"),w.players.keys(),w.tick)
+	if d.schema_version>=2:
+		if not d.get("shop") is Dictionary:
+			return bad
+		var stock: Dictionary = d.shop.duplicate(true)
+		if d.schema_version==2:
+			if stock.has("biz"):
+				return bad
+			stock["biz"] = Shop.Bench.initial()
+		w.shop = Codec.decode(stock,w.players.keys(),w.tick)
 		if w.shop.is_empty():
 			return bad
 	return {"ok":true,"code":"OK","state":w}
-
-
-
