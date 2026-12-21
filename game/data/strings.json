@@ -88,8 +88,8 @@
   "[ Shift + E ]    Release"
  ],
  "controls": [
-  "F  Верстак     Tab  Снабжение     1–6  Слот     B  Строить     Shift  Бег     Пробел  Прыжок     Esc  Меню",
-  "F  Workbench     Tab  Supplies     1–6  Slot     B  Build     Shift  Sprint     Space  Jump     Esc  Menu"
+  "N  Серверная     F  Верстак     Tab  Снабжение     1–6  Слот     B  Строить     Shift  Бег     Пробел  Прыжок     Esc  Меню",
+  "N  Datacenter     F  Workbench     Tab  Supplies     1–6  Slot     B  Build     Shift  Sprint     Space  Jump     Esc  Menu"
  ],
  "settings": [
   "Параметры",
@@ -204,8 +204,8 @@
   "Discard unsaved progress"
  ],
  "hint": [
-  "F — сборка и заказы     •     Tab — магазин и склад     •     E — переключатель",
-  "F — workbench and orders     •     Tab — shop and storage     •     E — switch"
+  "N — серверная     •     F — сборка и заказы     •     Tab — магазин и склад     •     E — переключатель",
+  "N — datacenter     •     F — workbench and orders     •     Tab — shop and storage     •     E — switch"
  ],
  "new": [
   "Новая игра",
@@ -755,5 +755,282 @@
  "storage_gb": [
   "SSD",
   "SSD"
+ ],
+ 
+ "dc_title": [
+  "Серверная",
+  "Datacenter"
+ ],
+ "dc_hint": [
+  "N   Стойки и порты     X   Демонтаж",
+  "N   Racks and ports     X   Remove"
+ ],
+ "dc_open": [
+  "Открыть T2",
+  "Unlock T2"
+ ],
+ "dc_t2": [
+  "T2 открыт",
+  "T2 unlocked"
+ ],
+ "dc_supply": [
+  "Сеть + стойка",
+  "Rack + network"
+ ],
+ "dc_kit": [
+  "Набор 2U",
+  "2U kit"
+ ],
+ "dc_guide": [
+  "Для T2 выполните три разных заказа ПК на верстаке F. Нужно 5 RP и $500. Ремонт доступен без вложений.",
+  "Complete three different PC orders at F. T2 requires 5 RP and $500. Repair jobs need no cash."
+ ],
+ "dc_build": [
+  "Наборы → Tab → со склада в сумку. Разместите стойку, коммутатор и шлюз через B. В F соберите шасси 2U.",
+  "Buy kits → Tab → move to bag. Place rack, switch and gateway with B. Assemble the 2U chassis at F."
+ ],
+ "dc_assemble": [
+  "В F без заказа соберите 2U, пройдите тест и нажмите «В сумку». Выберите U и установите сервер.",
+  "At F with no order, install the 2U chassis and parts, test and pack the server. Select a free U."
+ ],
+ "dc_connect": [
+  "Соедините NIC сервера с коммутатором, затем другой порт коммутатора со шлюзом. Запустите сервер.",
+  "Connect server NIC to switch, then a different switch port to the gateway. Start the server."
+ ],
+ "dc_run_hint": [
+  "Назначьте до двух задач. Сначала обслуживается P2. Цена указана за единицу выполненной работы.",
+  "Assign up to two jobs. P2 goes first. Prices are per unit delivered."
+ ],
+ "dc_fixture": [
+  "M3  •  Стендовое питание и охлаждение бесплатно",
+  "M3  •  Test power and cooling are free"
+ ],
+ "dc_rack": [
+  "01    Монтаж  /  12U",
+  "01    Rack  /  12U"
+ ],
+ "dc_ports": [
+  "02    Сетевые порты",
+  "02    Network ports"
+ ],
+ "dc_stats": [
+  "03    Мониторинг",
+  "03    Monitoring"
+ ],
+ "dc_free": [
+  "свободно",
+  "free"
+ ],
+ "dc_insert": [
+  "Установить 2U",
+  "Mount 2U"
+ ],
+ "dc_extract": [
+  "Извлечь",
+  "Remove"
+ ],
+ "dc_start": [
+  "Запуск",
+  "Start"
+ ],
+ "dc_stop": [
+  "Стоп",
+  "Stop"
+ ],
+ "dc_on": [
+  "В работе",
+  "Online"
+ ],
+ "dc_patch": [
+  "Подключить кабель",
+  "Patch cable"
+ ],
+ "dc_cut": [
+  "Отсоединить",
+  "Disconnect"
+ ],
+ "dc_need_switch": [
+  "Подключите через коммутатор",
+  "Connect via a switch"
+ ],
+ "dc_use_panel": [
+  "Выберите порты в меню N",
+  "Select ports with N"
+ ],
+ "dc_locked": [
+  "Нужны три класса заказов и 5 RP",
+  "Three order classes and 5 RP required"
+ ],
+ "dc_cables": [
+  "Кабели и выходы",
+  "Cables and uplinks"
+ ],
+ "dc_no_rack": [
+  "Нет стойки 12U",
+  "No 12U rack"
+ ],
+ "dc_no_shell": [
+  "Нет готового 2U в сумке",
+  "No tested 2U in bag"
+ ],
+ "dc_no_ports": [
+  "Нет свободных портов",
+  "No free ports"
+ ],
+ "dc_no_server": [
+  "Выберите сервер в стойке",
+  "Select a mounted server"
+ ],
+ "dc_no_line": [
+  "Нет кабелей",
+  "No cables"
+ ],
+ "dc_empty": [
+  "Нет данных",
+  "No data"
+ ],
+ "dc_off": [
+  "Выключен",
+  "Off"
+ ],
+ "dc_ready": [
+  "Готов",
+  "Ready"
+ ],
+ "dc_run": [
+  "Работает",
+  "Running"
+ ],
+ "dc_slow": [
+  "Ограничен",
+  "Throttled"
+ ],
+ "dc_block": [
+  "Блокировка",
+  "Blocked"
+ ],
+ "dc_fault": [
+  "Нарушена задержка",
+  "Latency fault"
+ ],
+ "dc_isolated": [
+  "Нет маршрута",
+  "No route"
+ ],
+ "dc_latency": [
+  "Задержка",
+  "Latency"
+ ],
+ "dc_network": [
+  "Канал",
+  "Network"
+ ],
+ "dc_work": [
+  "Аренда  /  до 2 задач",
+  "Rental  /  up to 2 jobs"
+ ],
+ "w_cloud_cpu": [
+  "Облако CPU",
+  "Cloud CPU"
+ ],
+ "w_storage": [
+  "Хранилище",
+  "Storage"
+ ],
+ "w_ai_gpu": [
+  "ИИ GPU · демо",
+  "AI GPU · demo"
+ ],
+ "w_hosting": [
+  "Хостинг · демо",
+  "Hosting · demo"
+ ],
+ "dc_bench": [
+  "Сервер 2U • заказ ПК не нужен. После теста нажмите «В сумку», затем N для монтажа.",
+  "Server 2U • no PC order needed. Test and pack it, then use N to mount."
+ ],
+ "dc_cost": [
+  "Шасси с деталями  %s",
+  "Chassis and parts  %s"
+ ],
+ "dc_earned": [
+  "Аренда %s   /   60 с +%s   /   −$0",
+  "Rent %s   /   60 s +%s   /   −$0"
+ ],
+ "dc_speed": [
+  "%.1f Мбит/с    •    %.1f мс",
+  "%.1f Mbps    •    %.1f ms"
+ ],
+ "dc_data": [
+  "RAM %d/%d ГБ   •   SSD %d/%d ГБ",
+  "RAM %d/%d GB   •   SSD %d/%d GB"
+ ],
+ "dc_load": [
+  "CPU %.1f/%.1f   •   GPU %.0f/%.0f",
+  "CPU %.1f/%.1f   •   GPU %.0f/%.0f"
+ ],
+ "dc_temp": [
+  "Исправен   •   %.1f °C   •   пик %.0f Вт",
+  "Healthy   •   %.1f °C   •   peak %.0f W"
+ ],
+ "dc_rate": [
+  "%.2f ед/с  ·  %.1f Мбит/с",
+  "%.2f u/s  ·  %.1f Mbps"
+ ],
+ "dc_limit": [
+  "Предел",
+  "Limit"
+ ],
+ "dc_idle": [
+  "Ожидание",
+  "Idle"
+ ],
+ "dc_switch": [
+  "Коммутатор",
+  "Switch"
+ ],
+ "dc_gate": [
+  "Шлюз",
+  "Gateway"
+ ],
+ "dc_jobtip": [
+  "CPU %d  GPU %d  RAM %d  VRAM %d  SSD %d ГБ\n%d IOPS  •  %d Мбит/с  •  ≤ %d мс  •  %d ед/с",
+  "CPU %d  GPU %d  RAM %d  VRAM %d  SSD %d GB\n%d IOPS  •  %d Mbps  •  ≤ %d ms  •  %d u/s"
+ ],
+ "dc_ordered": [
+  "Доставка на склад. Q → Tab, перенесите детали в сумку.",
+  "Delivered to storage. Q → Tab, move items into your bag."
+ ],
+ "dc_remove_hint": [
+  "Снимите обе задачи, остановите сервер и отсоедините кабель",
+  "Cancel all jobs, stop and unplug before removal"
+ ],
+ "dc_none": [
+  "Нет",
+  "None"
+ ],
+ "dc_cent": [
+  "ц/с",
+  "¢/s"
+ ],
+ "dc_mbps": [
+  "Мбит/с",
+  "Mbps"
+ ],
+ "dc_cap": [
+  "Общий канал",
+  "Shared link"
+ ],
+ "dc_iops": [
+  "Диск",
+  "Disk"
+ ],
+ "vram_gb": [
+  "VRAM",
+  "VRAM"
+ ],
+ "iops": [
+  "IOPS",
+  "IOPS"
  ]
 }

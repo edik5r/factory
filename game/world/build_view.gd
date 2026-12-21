@@ -8,6 +8,9 @@ var menu: Control
 var hud: Control
 var models := {}
 var wires := {}
+var servers := {}
+var lines := {}
+var last_layout := []
 var ghost: Node3D
 var shade := StandardMaterial3D.new()
 var tile: MeshInstance3D
@@ -69,7 +72,34 @@ func sync() -> void:
 	if active and (not bag()[slot] or bag()[slot].uid!=uid):
 		cancel()
 		hud.flash(menu.tr_key("placed"))
+	sync_racks(stock)
 	update_bar()
+
+func endpoint(id: String, n: int) -> Vector3:
+	if servers.has(id):
+		return servers[id].to_global(Vector3(.24,-.03,.53))
+	var count := WorldState.Shop.DC.port_count(session.stock,id)
+	return models[id].to_global(Equipment.jack(count,n)+Vector3(0,0,.05))
+
+func sync_racks(stock: Dictionary) -> void:
+	var layout := [stock.dc.cables]
+	for id: String in stock.dc.servers:
+		var b: Dictionary = stock.dc.servers[id]
+		layout.append([id,b.rack,b.u,session.live.nodes[id].status])
+	if layout==last_layout:
+		return
+	last_layout = layout.duplicate(true)
+	for mesh: Variant in lines.values()+servers.values():
+		if is_instance_valid(mesh):
+			mesh.free()
+	servers.clear()
+	lines.clear()
+	for id: String in stock.dc.servers:
+		var b: Dictionary = stock.dc.servers[id]
+		servers[id] = Equipment.server(models[b.rack],b.u,session.live.nodes[id].status)
+	for key: String in stock.dc.cables:
+		var c: Array = stock.dc.cables[key]
+		lines[key] = Equipment.cable(self,endpoint(c[0],c[1]),endpoint(c[2],c[3]))
 
 func bag() -> Array:
 	return session.stock.bags[session.my_id]
@@ -172,6 +202,8 @@ func inspect() -> void:
 		var hint: String = menu.tr_key("confirm_remove" if pending!="" else "target")
 		if linked(target):
 			hint = menu.tr_key("unlink")
+		if p.def_id in WorldState.Shop.DC.INFRA:
+			hint = menu.tr_key("dc_hint")
 		if p.def_id=="storage_crate":
 			hint = menu.tr_key("store_hint")+"    "+hint
 		hud.prompt.text = Grid.Catalog.title(p.def_id,menu.lang)+"    /    "+menu.tr_key(port+"_port")+"\n"+hint
@@ -202,4 +234,3 @@ func use_key(key: Key) -> void:
 			var pair := linked(target)
 			if pair:
 				session.submit_command("disconnect_ports",{"a":pair[0],"b":pair[1]})
-

@@ -50,6 +50,13 @@ static func projection(w: WorldState, owner: String) -> Dictionary:
 	stock.bags = {owner:stock.bags[owner]}
 	return stock
 
+static func payment(w: WorldState) -> Dictionary:
+	var dc: Dictionary = w.shop.dc
+	var jobs := {}
+	for uid: String in dc.servers:
+		jobs[uid] = dc.servers[uid].jobs.duplicate(true)
+	return {"cash":w.shop.cash,"earned":dc.earned,"history":dc.history.duplicate(true),"jobs":jobs}
+
 static func bundle(w: WorldState, frame: Dictionary, live: Dictionary) -> Dictionary:
 	# Structural state travels reliably; pose packets stay independent of warehouse size.
 	return {"live":live,"frame":frame,"stock":projection(w,"p2")}

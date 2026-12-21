@@ -30,7 +30,22 @@ static func model(parent: Node3D, uid: String, p: Dictionary, preview: bool=fals
 				add(root,Vector3(0,0.2+i*0.29,0.46),Vector3(0.82,0.26,0.04),DARK)
 				add(root,Vector3(0,0.24+i*0.29,0.49),Vector3(0.36,0.04,0.02),STRIPE)
 			add(root,Vector3(0,0.95,0),Vector3(0.96,0.09,0.96),STRIPE)
-		"rack_frame":
+		"switch_1g","gateway_100":
+			var count: int = Grid.Catalog.get_def(p.def_id).stats.ports
+			height = 1.16
+			add(root,Vector3(0,.52,0),Vector3(.82,1,.69),DARK)
+			for i in 8:
+				add(root,Vector3(0,.17+.085*i,.353),Vector3(.68,.031,.015),BLUE)
+			add(root,Vector3(0,1,0),Vector3(.97,.29,.88),BLUE if count==8 else "b86c32")
+			add(root,Vector3(0,1.14,0),Vector3(.98,.036,.89),"a2bfcd")
+			for i in count:
+				var pos := jack(count,i+1)
+				add(root,pos,Vector3(.085,.075,.05),DARK)
+				Parts.block(root,pos+Vector3(0,.068,.025),Vector3(.04,.018,.02),TEAL,false,true)
+			if count==4:
+				for x: float in [-.3,.3]:
+					add(root,Vector3(x,1.36,-.3),Vector3(.035,.46,.035),DARK)
+		"rack_frame","rack_12u":
 			height = 2.2
 			for x: float in [-0.41,0.41]:
 				for z: float in [-0.41,0.41]:
@@ -40,6 +55,10 @@ static func model(parent: Node3D, uid: String, p: Dictionary, preview: bool=fals
 			for y: float in [0.09,2.11]:
 				add(root,Vector3(0,y,0),Vector3(0.94,0.17,0.94),BLUE)
 			add(root,Vector3(0,2.13,0.48),Vector3(0.7,0.055,0.04),STRIPE)
+			if p.def_id=="rack_12u":
+				for i in 12:
+					add(root,Vector3(-.413,.265+i*.15,.461),Vector3(.048,.019,.016),STRIPE if i%2==0 else TEAL)
+				add(root,Vector3(.41,1.08,-.42),Vector3(.13,1.87,.06),BLUE)
 		_:
 			height = 0.88
 			add(root,Vector3(0,0.43,0),Vector3(0.49,0.85,0.81),DARK)
@@ -55,9 +74,28 @@ static func model(parent: Node3D, uid: String, p: Dictionary, preview: bool=fals
 		collider.position.y = height*0.5
 		root.add_child(collider)
 	var port := Vector3(0,height-0.18,0.49)
-	add(root,port,Vector3(0.18,0.12,0.04),TEAL if Grid.Catalog.get_def(p.def_id).port=="network" else STRIPE)
+	if p.def_id not in ["switch_1g","gateway_100","rack_12u"]:
+		add(root,port,Vector3(0.18,0.12,0.04),TEAL if Grid.Catalog.get_def(p.def_id).port=="network" else STRIPE)
 	root.set_meta("socket",root.position+root.basis*port)
 	return root
+
+static func jack(count: int, n: int) -> Vector3:
+	return Vector3((n-(count+1)*.5)*.11,.98,.454)
+
+static func server(parent: Node3D, u: int, status: String) -> Node3D:
+	var tray := Node3D.new()
+	parent.add_child(tray)
+	tray.position.y = .19+(u-1)*.15+.15
+	add(tray,Vector3.ZERO,Vector3(.82,.273,.9),"132433")
+	add(tray,Vector3(0,0,.458),Vector3(.83,.27,.043),"647e91")
+	for x: float in [-.365,.365]:
+		add(tray,Vector3(x,0,.49),Vector3(.048,.205,.05),"cfdae0")
+	for i in 9:
+		add(tray,Vector3(-.29+i*.038,0,.488),Vector3(.021,.162,.022),DARK)
+	add(tray,Vector3(.24,-.03,.49),Vector3(.145,.097,.03),DARK)
+	var color := "667482" if status=="dc_off" else "ff824d" if status in ["dc_fault","dc_isolated","dc_block"] else "44e8ae" if status=="dc_run" else "54cafa"
+	Parts.block(tray,Vector3(.216,.069,.495),Vector3(.195,.034,.02),color,false,status!="dc_off")
+	return tray
 
 static func cable(parent: Node3D, start: Vector3, end: Vector3) -> Node3D:
 	var root := Node3D.new()
@@ -70,4 +108,3 @@ static func cable(parent: Node3D, start: Vector3, end: Vector3) -> Node3D:
 		var piece := Parts.block(root,points[i]+delta/2,Vector3(0.048,0.048,delta.length()),TEAL)
 		piece.look_at(points[i+1],Vector3.RIGHT if i!=1 else Vector3.UP)
 	return root
-

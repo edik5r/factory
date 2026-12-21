@@ -4,6 +4,7 @@ const TARGET := Vector3(0,1.1,-3)
 var world: WorldState
 var last := {}
 var live := {}
+var payment_only := false
 
 func _init(state: WorldState) -> void:
 	world = state
@@ -70,8 +71,11 @@ func apply_action(kind: String, id: String, pos: Vector3) -> Dictionary:
 	return result("OK")
 
 func advance(disconnected: String="") -> bool:
+	var routed: bool = world.shop.dc.routed
 	var paid := disconnected=="" and WorldState.Shop.DC.advance(world.shop,live,world.tick)
-	if WorldState.Shop.Bench.advance(world.shop.biz,world.tick,disconnected) or paid:
+	var bench := WorldState.Shop.Bench.advance(world.shop.biz,world.tick,disconnected)
+	payment_only = paid and routed and not bench
+	if bench or paid:
 		world.revision += 1
 		return true
 	return false

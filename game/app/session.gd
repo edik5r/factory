@@ -28,6 +28,7 @@ var protocol := 4
 var stock := {}
 var live := {}
 signal stock_changed
+signal revenue_changed
 var nickname := ""
 var endpoint := ""
 var token_path := ""
@@ -99,7 +100,10 @@ func step(dt: float) -> void:
 		elapsed -= 0.1
 		world.tick += 1
 		if service and service.advance():
-			refresh()
+			if service.payment_only and local:
+				publish_income()
+			else:
+				refresh()
 		if store_service and world.tick-last_saved>=600:
 			var reply := save()
 			if not reply.ok:
@@ -298,6 +302,56 @@ func movement(data: Variant) -> void:
 		packet.jump = packet.jump or remote_input.get("jump",false)
 		remote_input = packet
 		last_input = Time.get_ticks_msec()
+
+func publish_income() -> void:
+	var bodies := {"p1":local}
+	if remote:
+		bodies.p2 = remote
+	view = Rep.snapshot(world,bodies)
+	var data := Rep.payment(world)
+	apply_income(data)
+	if remote:
+		income.rpc_id(friend,view,data)
+
+func apply_income(data: Dictionary) -> void:
+	stock.cash = data.cash
+	stock.dc.earned = data.earned
+	stock.dc.history = data.history
+	for id: String in data.jobs:
+		stock.dc.servers[id].jobs = data.jobs[id]
+	revenue_changed.emit()
+
+@rpc("authority","call_remote","reliable")
+func income(frame: Dictionary, data: Dictionary) -> void:
+	if mode!="client" or not local or not Rep.valid(frame,view) or var_to_bytes(data).size()>262144:
+		return
+	if frame.revision!=view.revision+1 or not data.get("jobs") is Dictionary or not data.get("history") is Array:
+		request_sync.rpc_id(1)
+		return
+	var candidate := stock.duplicate(true)
+	if data.jobs.size()!=candidate.dc.servers.size():
+		return
+	candidate.cash = data.get("cash")
+	candidate.dc.earned = data.get("earned")
+	candidate.dc.history = data.history
+	for uid: Variant in data.jobs:
+		if not candidate.dc.servers.has(uid) or not data.jobs[uid] is Dictionary:
+			return
+		var jobs: Dictionary = candidate.dc.servers[uid].jobs
+		if jobs.size()!=data.jobs[uid].size() or not jobs.has_all(data.jobs[uid].keys()):
+			return
+		candidate.dc.servers[uid].jobs = data.jobs[uid]
+	var decoded := WorldState.Codec.decode(candidate,[my_id],frame.tick,true)
+	if decoded.is_empty() or decoded.cash-stock.cash!=decoded.dc.earned-stock.dc.earned:
+		return
+	view = frame
+	stock = decoded
+	revenue_changed.emit()
+
+@rpc("any_peer","call_remote","reliable")
+func request_sync() -> void:
+	if friend and multiplayer.get_remote_sender_id()==friend and allow("sync",2):
+		snapshot.rpc_id(friend,Rep.bundle(world,view,service.live))
 
 func update_stock(value: Dictionary) -> void:
 	stock = value

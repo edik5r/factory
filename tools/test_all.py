@@ -36,4 +36,5 @@ check("unit", godot+["-s","res://tests/run_tests.gd"], r"PASS [1-9]\d* checks, 0
 check("ui", godot+["-s","res://tests/visual.gd"], "PASS visual")
 check("workshop", godot+["-s","res://tests/workshop_visual.gd"], "PASS workshop")
 check("pc", godot+["-s","res://tests/pc_visual.gd"], "PASS workshop")
+check("datacenter", godot+["-s","res://tests/dc_visual.gd"], "PASS datacenter")
 check("network", [sys.executable,"tools/run_network_smoke.py","--godot",args.godot], "PASS ENet", 110)

@@ -257,6 +257,10 @@ func inventory(b: Dictionary) -> void:
 		label(entries,"pc_empty",15,"afc2d5",46)
 	pick(picked if buttons.has(picked) else buttons.keys()[0] if buttons else "")
 
+func refresh_wallet() -> void:
+	if visible:
+		wallet.text = "%s     •     %d RP"%[Supply.money(session.stock.cash),session.stock.biz.rp]
+
 func refresh() -> void:
 	if not visible or not session.stock:
 		return
@@ -272,6 +276,7 @@ func refresh() -> void:
 	orders.disabled = b.order!=""
 	var id: String = ids[orders.selected]
 	var order := Bench.order(id)
+	var server: bool = b.parts.get("case",{}).get("def_id")==Shop.DC.SHELL
 	var r: Dictionary = order.requirements
 	var cost := 0
 	var list := PackedStringArray()
@@ -289,8 +294,11 @@ func refresh() -> void:
 	kit.tooltip_text = terms.tooltip_text
 	kit.disabled = id=="repair" or session.local.position.distance_to(Shop.TERMINAL)>3 or session.stock.cash<cost
 	accept.text = trk("pc_cancel" if b.order else "pc_accept")
-	accept.disabled = locked or (not b.order and id=="repair" and not b.parts.is_empty())
-	pack.disabled = locked or b.order!="" or b.parts.is_empty()
+	if server:
+		terms.text = trk("dc_bench")
+		kit.disabled = true
+	accept.disabled = (server and not b.order) or locked or (not b.order and id=="repair" and not b.parts.is_empty())
+	pack.disabled = locked or b.order!="" or b.parts.is_empty() or (server and b.due!=-1)
 	installed.clear()
 	for slot: String in H.SLOTS:
 		if b.parts.has(slot):
@@ -310,14 +318,15 @@ func refresh() -> void:
 func diagnose(b: Dictionary, order: Dictionary, locked: bool) -> void:
 	var p := H.definitions(b.parts)
 	var m := H.measure(p)
+	var server: bool = b.parts.get("case",{}).get("def_id")==Shop.DC.SHELL
 	var cost: int = 0 if b.order=="repair" else m.cost
 	var margin: int = order.reward_cents-cost
 	metrics.text = "CPU %.2f    •    GPU %d    •    %s °C\n"%[m.cpu_score,m.gpu_score,"%.1f"%m.temp if p.has("cooler") else "—"]
 	metrics.text += trk("pc_ram")%[m.ram_gb,m.bandwidth,m.latency]+"\n"+trk("pc_drive")%[m.storage_gb,m.mb_s]+"\n"
 	metrics.text += trk("pc_peak")%[m.peak,m.rated,m.input]+"\n"
-	metrics.text += trk("pc_cost")%[Supply.money(cost),("−" if margin<0 else "")+Supply.money(absi(margin))]
+	metrics.text += trk("dc_cost")%Supply.money(cost) if server else trk("pc_cost")%[Supply.money(cost),("−" if margin<0 else "")+Supply.money(absi(margin))]
 	var errors := H.errors(p,true)
-	var missing := H.unmet(p,order)
+	var missing := H.unmet(p,{} if server else order)
 	var reasons := PackedStringArray()
 	for code: String in (errors if errors else missing):
 		reasons.append(trk(code))
@@ -330,7 +339,7 @@ func diagnose(b: Dictionary, order: Dictionary, locked: bool) -> void:
 	issue.tooltip_text = issue.text
 	issue.mouse_filter = MOUSE_FILTER_STOP
 	test_pc.disabled = locked or b.due==-1
-	deliver.disabled = locked or b.order=="" or b.due!=-1 or not missing.is_empty()
+	deliver.disabled = server or locked or b.order=="" or b.due!=-1 or not missing.is_empty()
 
 func _process(_delta: float) -> void:
 	if not visible or not session.stock:

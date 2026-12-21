@@ -6,6 +6,8 @@ extends Node
 const Supply = preload("res://game/ui/supply_panel.gd")
 const Builder = preload("res://game/world/build_view.gd")
 const Desk = preload("res://game/ui/pc_panel.gd")
+const Monitor = preload("res://game/ui/dc_panel.gd")
+var monitor: Monitor
 var desk: Desk
 var panel: Supply
 var builder: Builder
@@ -42,6 +44,11 @@ func prepare() -> void:
 	builder.menu = menu
 	builder.hud = hud
 	session.add_child(builder)
+	monitor = Monitor.new()
+	monitor.menu = menu
+	monitor.session = session
+	add_child(monitor)
+	monitor.closed.connect(close_dc)
 	desk = Desk.new()
 	desk.menu = menu
 	desk.session = session
@@ -54,6 +61,9 @@ func prepare() -> void:
 	panel.closed.connect(close_panel)
 	panel.build_requested.connect(build_selected)
 	session.stock_changed.connect(panel.refresh)
+	session.revenue_changed.connect(panel.refresh)
+	session.revenue_changed.connect(monitor.refresh)
+	session.revenue_changed.connect(desk.refresh_wallet)
 	session.result.connect(feedback)
 	session.connected.connect(entered)
 	session.failed.connect(failure.bind(session), CONNECT_DEFERRED)
@@ -66,6 +76,18 @@ func entered() -> void:
 	menu.writable = session.mode != "client"
 	pause(false)
 	hud.flash(menu.tr_key("hint"))
+
+func open_dc() -> void:
+	var target: String = builder.target
+	builder.cancel()
+	session.controls = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.hide()
+	monitor.open(target)
+
+func close_dc() -> void:
+	monitor.hide()
+	pause(false)
 
 func open_bench(id: String) -> void:
 	builder.cancel()
@@ -96,7 +118,9 @@ func build_selected(slot: int) -> void:
 	builder.begin(slot)
 
 func feedback(reply: Dictionary) -> void:
-	if desk.visible:
+	if monitor.visible:
+		monitor.feedback(reply)
+	elif desk.visible:
 		desk.feedback(reply)
 	elif panel.visible:
 		panel.message.text = menu.tr_key(reply.code)
@@ -162,6 +186,8 @@ func handle(key: String) -> void:
 
 func close_game(reason: String = "") -> void:
 	session.shutdown()
+	monitor.queue_free()
+	monitor = null
 	desk.queue_free()
 	desk = null
 	panel.queue_free()
@@ -192,6 +218,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: Key = event.physical_keycode
+		if monitor.visible:
+			if key in [KEY_Q,KEY_ESCAPE,KEY_N]:
+				close_dc()
+				get_viewport().set_input_as_handled()
+			return
 		if desk.visible:
 			if key in [KEY_Q,KEY_ESCAPE,KEY_F]:
 				close_bench()
@@ -203,6 +234,10 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			return
 		if session.controls:
+			if key==KEY_N or (key in [KEY_C,KEY_V] and session.stock.placed.get(builder.target,{}).get("def_id") in WorldState.Shop.DC.INFRA):
+				open_dc()
+				get_viewport().set_input_as_handled()
+				return
 			if key==KEY_F:
 				var target: String = builder.target
 				if session.stock.placed.get(target,{}).get("def_id")!="workbench_basic":

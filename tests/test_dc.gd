@@ -63,7 +63,7 @@ func run(t: SceneTree) -> bool:
 	if not setup():
 		t.check(false,"garage to server")
 		return false
-	t.check(w.shop.cash==36500 and not send("unlock_dc",{}).ok,"economic loop")
+	t.check(w.shop.cash==32500 and not send("unlock_dc",{}).ok,"economic loop")
 	t.check(not mount(12) and mount(1) and not mount(2),"U boundary and no reuse")
 	t.check(not send("remove_entity",{"item":rack}).ok,"occupied rack")
 	t.check(not send("start_server",{"server":server}).ok,"no uplink")
@@ -71,8 +71,9 @@ func run(t: SceneTree) -> bool:
 	t.check(send("start_server",{"server":server}).ok,"start")
 	t.check(send("assign_workload",{"server":server,"profile":"w_cloud_cpu"}).ok,"assign")
 	ticks(100)
-	t.check(w.shop.dc.earned==100 and w.shop.cash==36600,"10s settlement")
+	t.check(w.shop.dc.earned==100 and w.shop.cash==32600,"10s settlement")
 	t.check(send("assign_workload",{"server":server,"profile":"w_storage"}).ok,"second")
+	t.check(service.live.nodes[server].tasks.w_storage.mbps==50 and service.live.nodes[server].tasks.w_cloud_cpu.mbps==50,"starter handles both jobs")
 	t.check(not send("assign_workload",{"server":server,"profile":"w_hosting"}).ok,"limit")
 	t.check(send("unpatch",{"edge":"l2"}).ok,"cut")
 	ticks(100)

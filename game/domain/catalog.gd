@@ -29,6 +29,8 @@ static func valid(data: Dictionary) -> bool:
 	var constants: Variant = data.get("game_constants")
 	if not constants is Dictionary or not whole(constants.get("starting_cash_cents"),1,1000000000) or not whole(constants.get("crate_slots"),48,48) or not whole(constants.get("player_inventory_slots"),24,24):
 		return false
+	if not whole(constants.get("dc_unlock_cents"),50000,50000):
+		return false
 	if not whole(constants.get("bench_test_duration_s"),10,10) or not whole(constants.get("repair_fee_cents"),1,100000000):
 		return false
 	if not data.get("research_tiers") is Array or data.research_tiers.size()!=5:
@@ -79,7 +81,7 @@ static func valid(data: Dictionary) -> bool:
 				"deposits":
 					if not index.has(row.get("resource_id")) or index[row.resource_id].kind!="material" or not whole(row.get("reserve_units"),1,1000000000):
 						return false
-	return index.has_all(["fasteners","rack_frame","case_arc_s","workbench_basic","storage_crate"])
+	return index.has_all(DC_ITEMS) and index.has_all(["fasteners","rack_frame","case_arc_s","workbench_basic","storage_crate"])
 
 static func valid_item(row: Dictionary) -> bool:
 	for field: String in ["name_ru","name_en","kind","title_key"]:

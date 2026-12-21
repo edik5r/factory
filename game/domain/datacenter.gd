@@ -14,6 +14,7 @@ static func initial() -> Dictionary:
 static func kit() -> Array:
 	var items: Array = Cat.orders().c_gaming_basic.reference_build
 	items[0] = SHELL
+	items[items.find("ssd_flux_512")] = "ssd_flux_1024"
 	return items
 
 static func price(items: Array) -> int:

@@ -140,6 +140,7 @@ func grid(parent: Control, area: String, count: int) -> void:
 		cells[area].append(btn)
 
 func open() -> void:
+	list_products(category)
 	selected.clear()
 	show()
 	message.text = trk("transfer")
@@ -152,7 +153,10 @@ func list_products(index: int) -> void:
 		listings.remove_child(child)
 		child.queue_free()
 	var ids := []
-	for id: String in Catalog.sale_ids():
+	var products := Catalog.sale_ids()
+	if session.stock and session.stock.dc.open:
+		products.append_array(Catalog.DC_ITEMS)
+	for id: String in products:
 		var def := Catalog.get_def(id)
 		var group := 1 if def.has("port") else (3 if def.kind=="material" else 2)
 		if category!=0 and category!=group:
