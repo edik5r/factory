@@ -3,7 +3,8 @@ extends RefCounted
 
 const Shop = preload("res://game/domain/workshop.gd")
 var shop := Shop.initial()
-var schema_version := 1
+const Codec = preload("res://game/domain/workshop_codec.gd")
+var schema_version := 2
 var revision := 0
 var tick := 0
 var world_id := ""
@@ -48,7 +49,7 @@ func add_player(display_name: String, secret: String) -> String:
 	return id
 
 func to_dto() -> Dictionary:
-	return {"schema_version":schema_version,"world_id":world_id,"tick":tick,"revision":revision,
+	return {"shop":shop.duplicate(true),"catalog_version":Shop.Catalog.VERSION,"schema_version":schema_version,"world_id":world_id,"tick":tick,"revision":revision,
 		"switch_on":switch_on,"players":players.duplicate(true),"next_id":next_id}
 
 static func number(n: Variant) -> bool:
@@ -64,9 +65,11 @@ static func from_dto(d: Dictionary) -> Dictionary:
 	var bad := {"ok":false,"code":"CORRUPT"}
 	if not counter(d.get("schema_version")):
 		return bad
-	if d.schema_version != 1:
+	if d.schema_version!=1 and d.schema_version!=2:
 		return {"ok":false,"code":"VERSION_MISMATCH"}
-	if d.size()!=7 or not d.get("world_id") is String or d.world_id.is_empty() or d.world_id.length()>80:
+	if d.schema_version==2 and (not d.get("catalog_version") is String or d.catalog_version!=Shop.Catalog.VERSION):
+		return {"ok":false,"code":"VERSION_MISMATCH"}
+	if d.size()!=(7 if d.schema_version==1 else 9) or not d.get("world_id") is String or d.world_id.is_empty() or d.world_id.length()>80:
 		return bad
 	if not counter(d.get("revision")) or not counter(d.get("tick")) or not counter(d.get("next_id")):
 		return bad
@@ -85,6 +88,12 @@ static func from_dto(d: Dictionary) -> Dictionary:
 	w.revision = int(d.revision)
 	w.tick = int(d.tick)
 	w.switch_on = d.switch_on
+	# v1 has no inventory or wallet. create_new and add_player supplied defaults.
+	if d.schema_version==2:
+		w.shop = Codec.decode(d.get("shop"),w.players.keys(),w.tick)
+		if w.shop.is_empty():
+			return bad
 	return {"ok":true,"code":"OK","state":w}
+
 
 
