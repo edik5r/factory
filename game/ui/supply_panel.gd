@@ -16,6 +16,7 @@ var detail := Label.new()
 var summary := Label.new()
 var message := Label.new()
 var purchase := Button.new()
+var move_count := SpinBox.new()
 var quantity := SpinBox.new()
 var listings := VBoxContainer.new()
 var build := Button.new()
@@ -79,7 +80,7 @@ func _ready() -> void:
 	filters.item_selected.connect(list_products)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size.y = 333
+	scroll.custom_minimum_size.y = 316
 	left.add_child(scroll)
 	scroll.add_child(listings)
 	listings.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -103,7 +104,12 @@ func _ready() -> void:
 	grid(bag_box,"bag",24)
 	menu.label_for(bag_box,"quick",16,"edb969")
 	bag_box.add_child(summary)
-	wrap_label(summary,370,76)
+	wrap_label(summary,370,54)
+	var transfer_line := row(bag_box)
+	menu.label_for(transfer_line,"move_count",16).size_flags_horizontal = SIZE_EXPAND_FILL
+	move_count.min_value = 1
+	move_count.custom_minimum_size.x = 100
+	transfer_line.add_child(move_count)
 	button(bag_box,"build",start_build,build)
 	right.add_child(ledger)
 	ledger.custom_minimum_size = Vector2(372,490)
@@ -154,7 +160,15 @@ func list_products(index: int) -> void:
 		ids.append(id)
 		var btn := button(listings,id,select_product.bind(id))
 		btn.name = id
-		btn.text = Catalog.title(id,menu.lang)+"    "+money(def.buy_cents)
+		btn.text = Catalog.title(id,menu.lang)
+		var cost := Label.new()
+		btn.add_child(cost)
+		cost.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		cost.offset_right = -12
+		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		cost.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cost.text = money(def.buy_cents)
+		cost.mouse_filter = MOUSE_FILTER_IGNORE
 		btn.tooltip_text = btn.text
 		btn.clip_text = true
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -201,14 +215,20 @@ func refresh() -> void:
 			var base := "304759" if area=="bag" and i<6 else "203343"
 			btn.add_theme_stylebox_override("normal",menu.style("227a70" if active else ("38566c" if item else base),2))
 			btn.uid = item.uid if item else ""
-			btn.tooltip_text = describe(item.def_id) if item else trk("nothing")
-			btn.text = str(i+1) if not item else Catalog.title(item.def_id,menu.lang).left(4)+"\n"+("×"+str(item.qty) if item.qty>1 else item.uid.left(5))
+			btn.item_kind = Catalog.get_def(item.def_id).kind if item else ""
+			btn.queue_redraw()
+			btn.tooltip_text = describe(item.def_id)+"   •   "+item.uid if item else ""
+			btn.text = str(i+1) if not item else ""
+			btn.badge = ("×"+str(item.qty) if item.def_id=="fasteners" else item.uid) if item else ""
 			btn.add_theme_color_override("font_color",Color("ffffff" if item else "94adbb"))
 	build.disabled = true
 	summary.text = trk("pick")
+	move_count.editable = false
 	if selected:
 		var entry: Variant = container(selected.area)[selected.slot]
 		if entry and entry.uid==selected.item:
+			move_count.editable = entry.qty>1
+			move_count.max_value = entry.qty
 			summary.text = describe(entry.def_id)+"\n%d %s"%[entry.qty,trk("unit")]
 			build.disabled = selected.area!="bag" or not Catalog.get_def(entry.def_id).has("port")
 		else:
@@ -233,14 +253,20 @@ func pick(area: String, index: int) -> void:
 		transfer(selected,area,index)
 	elif item and not selected:
 		selected = {"area":area,"slot":index,"item":item.uid}
-		quantity.value = item.qty
+		move_count.max_value = item.qty
+		move_count.value = item.qty
 		refresh()
 	else:
 		selected.clear()
 		refresh()
 
 func transfer(source: Dictionary, area: String, index: int) -> void:
-	var request := {"src":source.area,"from":source.slot,"item":source.item,"dst":area,"to":index,"qty":int(quantity.value)}
+	var stack: Variant = container(source.area)[source.slot]
+	if not stack or stack.uid!=source.item:
+		message.text = trk("STALE")
+		return
+	var amount: int = int(move_count.value) if selected==source else stack.qty
+	var request := {"src":source.area,"from":source.slot,"item":source.item,"dst":area,"to":index,"qty":amount}
 	selected = {}
 	session.submit_command("move_item",request)
 	refresh()

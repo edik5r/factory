@@ -27,7 +27,7 @@ func cycle() -> bool:
 	for i in 4:
 		panel.cells.store[i].pressed.emit()
 		if i==2:
-			panel.quantity.value = 5
+			panel.move_count.value = 5
 		panel.cells.bag[i].pressed.emit()
 	panel.cells.bag[0].pressed.emit()
 	await process_frame

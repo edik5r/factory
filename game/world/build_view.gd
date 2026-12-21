@@ -8,7 +8,10 @@ var menu: Control
 var hud: Control
 var models := {}
 var wires := {}
-var ghost: MeshInstance3D
+var ghost: Node3D
+var shade := StandardMaterial3D.new()
+var tile: MeshInstance3D
+var silhouette: Node3D
 var slot := 0
 var angle := 0
 var reason := ""
@@ -21,10 +24,13 @@ var uid := ""
 var bar := HBoxContainer.new()
 
 func _ready() -> void:
-	ghost = Parts.block(self,Vector3.ZERO,Vector3.ONE,"36d3b6")
-	ghost.mesh.material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ghost.mesh.material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ghost = Node3D.new()
+	add_child(ghost)
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tile = Parts.block(ghost,Vector3(0,0.02,0),Vector3.ONE,"36d3b6")
+	tile.material_override = shade
+	tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ghost.hide()
 	hud.add_child(bar)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -35,7 +41,7 @@ func _ready() -> void:
 		var label: Label = menu.label_for(bar,"",16)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.custom_minimum_size.x = 146
+		label.custom_minimum_size.x = 178
 		label.clip_text = true
 	session.stock_changed.connect(sync)
 
@@ -71,10 +77,11 @@ func bag() -> Array:
 func update_bar() -> void:
 	for i in 6:
 		var label: Label = bar.get_child(i)
+		label.add_theme_font_size_override("font_size",15)
 		var stack: Variant = bag()[i]
 		var text := "—"
 		if stack:
-			text = Grid.Catalog.title(stack.def_id,menu.lang).left(11)
+			text = Grid.Catalog.title(stack.def_id,menu.lang).left(16)
 			if stack.qty>1:
 				text += " ×%d"%stack.qty
 		label.text = "%d   %s"%[i+1,text]
@@ -98,6 +105,14 @@ func begin(index: int) -> bool:
 	if not stack or not Grid.Catalog.get_def(stack.def_id).has("port"):
 		return false
 	uid = stack.uid
+	if silhouette:
+		silhouette.free()
+	silhouette = Equipment.model(ghost,"",{"def_id":stack.def_id,"x":8,"z":8,"rotation":0},true)
+	for child: MeshInstance3D in silhouette.get_children():
+		child.material_override = shade
+		child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	silhouette.position = Vector3.ZERO
+	hud.notice.text = ""
 	active = true
 	angle = 0
 	return true
@@ -113,9 +128,10 @@ func preview(eye: Camera3D) -> void:
 		request = {"slot":slot,"item":uid,"x":p.x,"z":p.z,"rotation":angle}
 		if p.x>=0 and p.x<16 and p.z>=0 and p.z<16:
 			var size := Grid.footprint(p)
-			ghost.position = Grid.center(p)-Vector3.UP*0.55
-			ghost.scale = Vector3(size.x-0.04,0.9,size.y-0.04)
-			ghost.mesh.material.albedo_color = Color("26e6ad99" if reason=="OK" else "ef5555a0")
+			ghost.position = Grid.center(p)-Vector3.UP
+			silhouette.rotation_degrees.y = -angle
+			tile.scale = Vector3(size.x-0.04,0.02,size.y-0.04)
+			shade.albedo_color = Color("20dfb3a5" if reason=="OK" else "ef5555a0")
 			ghost.show()
 	hud.prompt.text = menu.tr_key("ready" if reason=="OK" else reason)+"   •   %d°\n"%angle+menu.tr_key("mode_build")
 

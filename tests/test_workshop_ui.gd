@@ -25,6 +25,18 @@ func run(t: SceneTree) -> bool:
 	panel.cells.store[0].pressed.emit()
 	panel.cells.bag[0].pressed.emit()
 	t.check(main.session.stock.bags.p1[0].uid=="e1","UI transfer")
+	panel.select_product("fasteners")
+	panel.quantity.value = 9
+	panel.purchase.pressed.emit()
+	panel.cells.store[0].pressed.emit()
+	if not "move_count" in panel:
+		t.check(false,"purchase and split need independent counts")
+	else:
+		panel.move_count.value = 3
+		panel.cells.bag[1].pressed.emit()
+		t.check(panel.quantity.value==9 and main.session.stock.store[0].qty==6 and main.session.stock.bags.p1[1].qty==3,"partial stack")
+		panel.cells.bag[1]._drop_data(Vector2.ZERO,{"area":"store","slot":0,"item":"fasteners"})
+		t.check(main.session.stock.bags.p1[1].qty==9,"drag remainder")
 	key(main,KEY_Q)
 	key(main,KEY_B)
 	main.session.local.look = -0.5
@@ -33,6 +45,7 @@ func run(t: SceneTree) -> bool:
 	for i in 3:
 		await t.physics_frame
 	t.check(main.builder.ghost.visible and main.builder.angle==90 and main.builder.reason=="OK","rotated ghost")
+	t.check(main.builder.ghost.get_child_count()>0,"preview includes actual equipment")
 	main.builder.confirm()
 	await t.physics_frame
 	t.check(main.session.world.shop.placed.has("e1") and main.builder.models.has("e1"),"placed model")

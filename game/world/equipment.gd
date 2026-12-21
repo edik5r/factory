@@ -10,8 +10,8 @@ const TEAL := "2dbca6"
 static func add(parent: Node3D, at: Vector3, size: Vector3, color: String) -> void:
 	Parts.block(parent,at,size,color)
 
-static func model(parent: Node3D, uid: String, p: Dictionary) -> Node3D:
-	var root := StaticBody3D.new()
+static func model(parent: Node3D, uid: String, p: Dictionary, preview: bool=false) -> Node3D:
+	var root: Node3D = Node3D.new() if preview else StaticBody3D.new()
 	parent.add_child(root)
 	root.set_meta("equipment",uid)
 	root.position = Grid.center(p)-Vector3.UP
@@ -47,12 +47,13 @@ static func model(parent: Node3D, uid: String, p: Dictionary) -> Node3D:
 			for i in 7:
 				add(root,Vector3(0,0.11+i*0.07,0.44),Vector3(0.34,0.027,0.04),DARK)
 			add(root,Vector3(0.23,0.43,0),Vector3(0.05,0.71,0.69),"7394ac")
-	var collider := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.96 if p.def_id=="workbench_basic" else 0.96,height,0.96)
-	collider.shape = shape
-	collider.position.y = height*0.5
-	root.add_child(collider)
+	if not preview:
+		var collider := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(1.96 if p.def_id=="workbench_basic" else 0.96,height,0.96)
+		collider.shape = shape
+		collider.position.y = height*0.5
+		root.add_child(collider)
 	var port := Vector3(0,height-0.18,0.49)
 	add(root,port,Vector3(0.18,0.12,0.04),TEAL if Grid.Catalog.get_def(p.def_id).port=="network" else STRIPE)
 	root.set_meta("socket",root.position+root.basis*port)

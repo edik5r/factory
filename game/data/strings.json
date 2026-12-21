@@ -422,5 +422,9 @@
  "journal_close": [
   "К инвентарю",
   "Back to inventory"
+ ],
+ "move_count": [
+  "Перенести, шт.",
+  "Units to move"
  ]
 }
