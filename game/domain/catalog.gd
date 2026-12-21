@@ -3,6 +3,15 @@ extends RefCounted
 const PATH := "res://game/data/catalog.json"
 const VERSION := "workshop-2"
 const KINDS := ["case","cooler","cooling","cpu","extractor","fixture","gpu","logistics","machine","material","motherboard","network","power","psu","rack","ram","storage"]
+const DC_ITEMS := ["rack_12u","switch_1g","gateway_100","server_case_2u"]
+static var _profiles := {}
+
+static func profiles() -> Dictionary:
+	return _profiles.duplicate(true) if ready() else {}
+
+static func known(id: String) -> bool:
+	return available(id) or id in DC_ITEMS
+
 static var _orders := {}
 
 static func orders() -> Dictionary:
@@ -60,7 +69,12 @@ static func valid(data: Dictionary) -> bool:
 						if not index.has(id) or index[id].tier>row.tier:
 							return false
 				"workloads":
-					if not row.get("required") is Dictionary or not whole(row.get("rate_cents_unit"),0,1000000000):
+					if not row.get("required") is Dictionary or not whole(row.get("rate_cents_unit"),1,100000) or not whole(row.get("max_latency_ms"),1,1000) or not whole(row.get("nominal_units_s"),1,10000) or not whole(row.get("priority"),1,10):
+						return false
+					for k: String in ["cpu_score","gpu_score","ram_gb","vram_gb","storage_gb","iops","network_mbps"]:
+						if not whole(row.required.get(k),1 if k=="network_mbps" else 0,100000000):
+							return false
+					if not row.required.network_mbps:
 						return false
 				"deposits":
 					if not index.has(row.get("resource_id")) or index[row.resource_id].kind!="material" or not whole(row.get("reserve_units"),1,1000000000):
@@ -111,6 +125,8 @@ static func ready() -> bool:
 	if not data is Dictionary or not valid(data):
 		return false
 	_constants = data.game_constants
+	for row: Dictionary in data.workloads:
+		_profiles[row.id] = row
 	for row: Dictionary in data.pc_contracts:
 		row.reward_cents = int(row.reward_cents)
 		row.first_rp = int(row.first_rp)

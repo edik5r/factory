@@ -501,6 +501,7 @@
     },
     {
       "id": "rack_12u",
+      "port": "network",
       "kind": "rack",
       "tier": 2,
       "title_key": "item.rack_12u",
@@ -566,6 +567,7 @@
     },
     {
       "id": "switch_1g",
+      "port": "network",
       "kind": "network",
       "tier": 2,
       "title_key": "item.switch_1g",
@@ -587,6 +589,7 @@
     },
     {
       "id": "gateway_100",
+      "port": "network",
       "kind": "network",
       "tier": 2,
       "title_key": "item.gateway_100",
@@ -1634,6 +1637,7 @@
   "workloads": [
     {
       "id": "w_cloud_cpu",
+      "max_latency_ms": 20,
       "tier": 2,
       "nominal_units_s": 10,
       "required": {
@@ -1650,6 +1654,7 @@
     },
     {
       "id": "w_storage",
+      "max_latency_ms": 30,
       "tier": 2,
       "nominal_units_s": 6,
       "required": {
@@ -1666,6 +1671,7 @@
     },
     {
       "id": "w_ai_gpu",
+      "max_latency_ms": 8,
       "tier": 4,
       "nominal_units_s": 10,
       "required": {
@@ -1682,6 +1688,7 @@
     },
     {
       "id": "w_hosting",
+      "max_latency_ms": 4,
       "tier": 3,
       "nominal_units_s": 8,
       "required": {
