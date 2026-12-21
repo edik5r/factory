@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Grid = preload("res://game/domain/grid.gd")
 const Catalog = preload("res://game/domain/catalog.gd")
 const TERMINAL := Vector3(1.2,1,-2.65)
 const DELIVERY := Vector3(-1.2,1,-2.65)
@@ -13,10 +14,13 @@ static func initial() -> Dictionary:
 	return {"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
 		"store":slots(Catalog.setting("crate_slots")),"bags":{},"placed":{},"links":[]}
 
-static func near_store(_state: Dictionary, pos: Vector3) -> bool:
+static func near_store(state: Dictionary, pos: Vector3) -> bool:
+	for p: Dictionary in state.placed.values():
+		if p.def_id=="storage_crate" and Grid.center(p).distance_to(pos)<=3:
+			return true
 	return pos.distance_to(DELIVERY)<=3 or pos.distance_to(TERMINAL)<=3
 
-static func apply(state: Dictionary, kind: String, data: Dictionary, actor: String, pos: Vector3, tick: int, _players: Dictionary) -> String:
+static func apply(state: Dictionary, kind: String, data: Dictionary, actor: String, pos: Vector3, tick: int, players: Dictionary) -> String:
 	match kind:
 		"buy":
 			if pos.distance_to(TERMINAL)>3:
@@ -24,7 +28,7 @@ static func apply(state: Dictionary, kind: String, data: Dictionary, actor: Stri
 			return buy(state,data,actor,tick)
 		"move_item":
 			return move_item(state,data,actor,pos)
-	return "INVALID"
+	return Grid.apply(state,kind,data,actor,pos,players)
 
 static func quantity(n: Variant) -> bool:
 	return n is int and n>0 and n<=99
