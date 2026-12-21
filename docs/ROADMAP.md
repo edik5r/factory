@@ -37,12 +37,18 @@
 **Gate:** one rack/server/network earns workload income only connected/running; shared edge splits capacities, network cut zeroes income; gateway throughput and latency diagnostics; 2 identical priority 80Mbps jobs on 100Mbps link receive 50 each; no offline earnings on host close. Client sees same stats and can assign workload. Complete one garage-to-server loop.
 **Playable:** first vertical slice worth testing with friend.
 
-## M4 — Power, cooling and wear
+## M3.5 — Physical 3D Cabling & Communications
 **Depends M3.**
-- M4.1 Graph V1–V3, BUS sources, links, path capacity and losses, transformer, priority and breaker, meter, game grid tariff + reserve settlement.
+- Universal 3D routing system for `power`, `network`, and `liquid` links with player-placed waypoints across floor, walls, and ceiling.
+- Visual preview, smoothed bends, cable length limits, port compatibility checks, cable trays, organizers/clips, junction boxes, and manifolds.
+- Disconnect/reroute commands, persistence of routes in save schema, and co-op synchronization.
+
+## M4 — Power, cooling and wear (Extended Electrical Engineering & Physical Repair)
+**Depends M3.5.**
+- M4.1 Electrical model with V, A, Ohm, W, J/kWh, conductor resistance by length & cross-section, voltage drop (dU=IR), line losses (I^2R), cable heating, overload protection (fuses & breakers), relays, contactors, meters, converters, UPS, series/parallel aggregation.
 - M4.2 Battery, solar, generator, charging/discharging energy conservation and restart state. W/J billing residual and budget checks.
-- M4.3 Thermal zone/device, fan/cooler/A/C, throttling/shutdown and wear. Liquid closed-loop abstraction; diagnostics and repair.
-- M4.4 Replace M3 fixture: migrated save gets starter grid source + air cooler and required reconnect onboarding/device links; visibly no implicit free power after migration.
+- M4.3 Thermal zone/device, fan/cooler/A/C, throttling/shutdown, liquid closed-loop (pump, reservoir, radiator, cold plate).
+- M4.4 Physical repair: service panels, multimeter/diagnostic inspection, faulty component replacement from real inventory, post-repair verification. Migrate M3 saves with starter grid source + bus + AC + power links.
 **Gate:** full devices draw billable power; no links no income; insufficient power allocates priority; incompatible tier or directed cycle rejected; losses/battery conservation and source caps exact; benchmark thermal examples; overheating throttles then shutdown, reset below threshold; cooling consumes power, absent pump invalidates liquid loop. Bill 1kWh at 20c exactly 20c; cash cannot go below 0. No offline sim. QA M0–4.
 **Playable:** actual engineering trade-offs between compute, power, heat and cost.
 
@@ -71,6 +77,11 @@
 - M7.4 Advanced contracts (AI, cloud, storage, hosting), min SLA and penalties capped by earned revenue, stable timer and T5; final contract 15 simulated minutes with own production. Sandbox continuation.
 **Gate:** full T1→T5 reachable using balanced data (compile a progression route and automated short fixture + human playthrough); exact unique RP, no circular preconditions; extraction finite no depletion underflow; sell/purchase no instant arbitrage; final contract correctly fails on broken required chain and succeeds when all stable; no duplicate rewards. Rescue path one-time.
 **Playable:** complete progression with endgame.
+
+## M7.5 — Tech Corporation Economy & Company Dashboard
+**Depends M7.**
+- Competitive datacenter revenue streams: Cloud Services (compute, hosting, storage, cloud gaming, enterprise SLA), Fictional In-Game Mining (virtual coins, dynamic difficulty/rates, power-aware profitability), AI Platforms (simulated training, architectures, token throughput, subscribers), Digital Products (development, QA, release, maintenance, compute-dependent revenue).
+- Unified Company Management Dashboard showing live simulation metrics across economy, servers, power grid, cooling, industry, mining, AI, digital products, research, and statistics.
 
 ## M8 — Content, UX, visual, performance, release
 **Depends M7.**
