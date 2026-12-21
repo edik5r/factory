@@ -1,0 +1,92 @@
+EXPECTED bind refusal
+host {'event': 'failed', 'reason': 'BIND'}
+host {'event': 'ready', 'tick': 0}
+host {'event': 'snapshot', 'rev': 0, 'value': False}
+client {'event': 'expired'}
+client {'event': 'failed', 'reason': 'VERSION_MISMATCH'}
+client {'event': 'connected', 'id': 'p2', 'rev': 0, 'value': False}
+client {'event': 'snapshot', 'rev': 0, 'value': False}
+client {'code': 'OUT_OF_RANGE', 'event': 'command_result', 'rev': 0, 'value': False}
+client {'code': 'OK', 'event': 'command_result', 'rev': 1, 'value': True}
+host {'event': 'snapshot', 'rev': 1, 'value': True}
+client {'event': 'snapshot', 'rev': 1, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 1, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 2, 'value': True}
+host {'event': 'snapshot', 'rev': 2, 'value': True}
+client {'event': 'snapshot', 'rev': 2, 'value': True}
+client {'code': 'INVALID', 'event': 'command_result', 'rev': 2, 'value': True}
+client {'event': 'failed', 'reason': 'TIMEOUT'}
+host {'event': 'disconnected', 'lease': '', 'rev': 3}
+host {'event': 'snapshot', 'rev': 3, 'value': True}
+client {'event': 'failed', 'reason': 'UNAUTHORIZED'}
+client {'event': 'connected', 'id': 'p2', 'rev': 3, 'value': True}
+client {'event': 'snapshot', 'rev': 3, 'value': True}
+client {'code': 'UNAUTHORIZED', 'event': 'command_result', 'rev': 3, 'value': True}
+client {'event': 'failed', 'reason': 'INVALID'}
+host {'event': 'disconnected', 'lease': '', 'rev': 3}
+host {'event': 'saved', 'tick': 222}
+host {'event': 'ready', 'tick': 222}
+host {'event': 'snapshot', 'rev': 3, 'value': True}
+client {'event': 'connected', 'id': 'p2', 'rev': 3, 'value': True}
+client {'event': 'snapshot', 'rev': 3, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 4, 'value': True}
+host {'event': 'snapshot', 'rev': 4, 'value': True}
+client {'event': 'snapshot', 'rev': 4, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 4, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 5, 'value': True}
+host {'event': 'snapshot', 'rev': 5, 'value': True}
+client {'event': 'snapshot', 'rev': 5, 'value': True}
+host {'event': 'snapshot', 'rev': 6, 'value': True}
+host {'cash': 132000, 'event': 'built', 'private': True, 'yaw': 90}
+client {'code': 'OK', 'event': 'command_result', 'rev': 6, 'value': True}
+client {'event': 'snapshot', 'rev': 6, 'value': True}
+client {'cash': 132000, 'event': 'built', 'private': True, 'yaw': 90}
+host {'event': 'saved', 'tick': 232}
+client {'event': 'failed', 'reason': 'DISCONNECTED'}
+host {'event': 'ready', 'tick': 232}
+host {'event': 'snapshot', 'rev': 6, 'value': True}
+client {'event': 'connected', 'id': 'p2', 'rev': 6, 'value': True}
+client {'cash': 132000, 'event': 'warehouse', 'private': True, 'rack': True}
+client {'event': 'snapshot', 'rev': 6, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 7, 'value': True}
+client {'event': 'snapshot', 'rev': 7, 'value': True}
+host {'event': 'snapshot', 'rev': 7, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 8, 'value': True}
+host {'event': 'snapshot', 'rev': 8, 'value': True}
+client {'event': 'snapshot', 'rev': 8, 'value': True}
+client {'code': 'OCCUPIED', 'event': 'command_result', 'rev': 8, 'value': True}
+client {'event': 'retained', 'uid': 'e2'}
+host {'event': 'disconnected', 'lease': '', 'rev': 8}
+host {'event': 'saved', 'tick': 245}
+host {'event': 'ready', 'tick': 245}
+host {'event': 'snapshot', 'rev': 8, 'value': True}
+client {'event': 'connected', 'id': 'p2', 'rev': 8, 'value': True}
+client {'event': 'snapshot', 'rev': 8, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 9, 'value': True}
+client {'event': 'snapshot', 'rev': 9, 'value': True}
+host {'event': 'snapshot', 'rev': 9, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 10, 'value': True}
+host {'event': 'snapshot', 'rev': 10, 'value': True}
+client {'event': 'snapshot', 'rev': 10, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 11, 'value': True}
+host {'event': 'snapshot', 'rev': 11, 'value': True}
+client {'event': 'snapshot', 'rev': 11, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 12, 'value': True}
+host {'event': 'snapshot', 'rev': 12, 'value': True}
+client {'event': 'snapshot', 'rev': 12, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 13, 'value': True}
+host {'event': 'snapshot', 'rev': 13, 'value': True}
+host {'event': 'testing', 'owner': 'p2', 'parts': 7}
+host {'code': 'BUSY', 'event': 'command_result', 'rev': 13, 'value': True}
+client {'event': 'snapshot', 'rev': 13, 'value': True}
+host {'event': 'snapshot', 'rev': 14, 'value': True}
+client {'event': 'snapshot', 'rev': 14, 'value': True}
+host {'event': 'snapshot', 'rev': 15, 'value': True}
+client {'code': 'OK', 'event': 'command_result', 'rev': 15, 'value': True}
+host {'cash': 130500, 'event': 'paid', 'rp': 0}
+client {'event': 'snapshot', 'rev': 15, 'value': True}
+client {'cash': 130500, 'event': 'paid', 'rp': 0}
+host {'event': 'disconnected', 'lease': '', 'rev': 16}
+host {'event': 'snapshot', 'rev': 16, 'value': True}
+host {'event': 'saved', 'tick': 357}
+PASS ENet

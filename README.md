@@ -1,12 +1,12 @@
-# Silicon Factory — M1 · Мастерская
+# Silicon Factory — M2 · Сборка ПК и заказы
 
-Windows x64 · Godot 4.7.2 stable · Compatibility · соло или хост и один клиент. M0 принят, M1 готов к ручной проверке.
+Windows x64 · Godot 4.7.2 stable · Compatibility · соло или хост и один клиент. M1 принят. M2 готов к ручной проверке.
 
-[Запустить](dist/SiliconFactory_M1_Windows_x64/SiliconFactory.exe) · [ZIP для переноса](dist/SiliconFactory_M1_Windows_x64.zip) · [Первые пять минут](docs/RUN_GAME.md) · [План](docs/superpowers/plans/2026-12-21-m1-workshop.md) · [Отчёт](PROGRESS.md) · [Кадры](docs/m1/screens.png)
+[Запустить](dist/SiliconFactory_M2_Windows_x64/SiliconFactory.exe) · [ZIP для переноса](dist/SiliconFactory_M2_Windows_x64.zip) · [Первый заказ](docs/RUN_GAME.md) · [План](docs/superpowers/plans/2026-12-21-m2-pc.md) · [Отчёт](PROGRESS.md) · [Верстак](docs/m2/station1280.png)
 
-Распакуйте ZIP полностью. Локальные сборки dist не входят в Git. Оба игрока используют M1 и один UDP-порт (по умолчанию 24567). Перед переносом мира M0 скопируйте папку слота. После записи в v2 мир открывается в M1.
+Распакуйте ZIP полностью. Локальные сборки dist не входят в Git. У обоих игроков должна быть M2 с одинаковым портом UDP (по умолчанию 24567). Перед загрузкой прежнего мира сохраните копию папки слота. После записи v3 старые сборки этот мир не откроют.
 
-В новом мире нажмите Tab, купите монтажную стойку, перенесите её со склада в первый личный слот. Закройте панель клавишей Q. Развернитесь к свободному полу, нажмите 1 и B, поверните модель клавишей R и установите левой кнопкой мыши.
+В новом мире нажмите F, возьмите заказ офисного ПК и купите набор. Нажмите Q, затем Tab, перенесите семь деталей со склада в личные слоты. Вернитесь через Q и F. Перетащите компоненты на метки, запустите тест и сдайте заказ.
 
 ## PowerShell из корня проекта
 ```powershell
@@ -18,17 +18,20 @@ $py = "$HOME\AppData\Local\Programs\Python\Python312\python.exe"
 & $py tools/test_all.py --godot $g
 & $g --headless --path . -s res://tests/run_tests.gd -- --filter world
 & $py tools/run_network_smoke.py --godot $g
-New-Item -ItemType Directory -Force logs,dist/SiliconFactory_M1_Windows_x64 | Out-Null
+New-Item -ItemType Directory -Force logs,dist/SiliconFactory_M2_Windows_x64 | Out-Null
 & $py tools/window_pair.py $g
 & $g --resolution 1280x720 --max-fps 60 -s res://tests/visual.gd
 & $g --resolution 1920x1080 --max-fps 60 -s res://tests/visual.gd
 & $g --resolution 1280x720 --max-fps 60 -s res://tests/workshop_visual.gd
 & $g --resolution 1920x1080 --max-fps 60 -s res://tests/workshop_visual.gd -- en
-& $g --headless --log-file logs/m1_soak.log -s res://tests/workshop_visual.gd -- soak
-& $g --headless --path . --export-debug "Windows Desktop" dist/SiliconFactory_M1_Windows_x64/SiliconFactory.exe
-& $g --headless --main-pack "$pwd/dist/SiliconFactory_M1_Windows_x64/SiliconFactory.pck" --script "$pwd/tests/workshop_visual.gd" --quit-after 600
-Copy-Item docs/RUN_GAME.md dist/SiliconFactory_M1_Windows_x64/README.txt
-Compress-Archive -Path dist/SiliconFactory_M1_Windows_x64/* -DestinationPath dist/SiliconFactory_M1_Windows_x64.zip -Force
+& $g --resolution 1280x720 --max-fps 60 -s res://tests/pc_visual.gd
+& $g --resolution 1920x1080 --max-fps 60 -s res://tests/pc_visual.gd -- en
+& $g --headless --max-fps 30 --log-file logs/m2_soak.log -s res://tests/pc_soak.gd
+& $g --headless --path . --export-debug "Windows Desktop" dist/SiliconFactory_M2_Windows_x64/SiliconFactory.exe
+& $g --headless --main-pack "$pwd/dist/SiliconFactory_M2_Windows_x64/SiliconFactory.pck" --script "$pwd/tests/workshop_visual.gd" --quit-after 600
+Copy-Item docs/RUN_GAME.md dist/SiliconFactory_M2_Windows_x64/README.txt
+Compress-Archive -Path dist/SiliconFactory_M2_Windows_x64/* -DestinationPath dist/SiliconFactory_M2_Windows_x64.zip -Force
+& $py tools/test_m2_pack.py --godot $g
 ```
 
 Используйте фактический путь к Python 3 и Godot console. Импорт обязателен для нового клона. Для экспорта нужны шаблоны 4.7.2.stable. Сводные логи в logs/test_runs. Проверка данных отдельно — `& $py design_data/validate_seed.py`.
