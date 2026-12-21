@@ -15,7 +15,7 @@ func _initialize() -> void:
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var selected := "" if args.is_empty() else args[-1]
-	for group: String in ["main"]:
+	for group: String in ["main", "movement"]:
 		if selected != "" and group != selected:
 			continue
 		print("CASE ", group)
@@ -26,6 +26,7 @@ func run() -> void:
 			if ResourceLoader.exists(path):
 				var scene: Node = load(path).instantiate()
 				check(scene.name == &"Main", "main root")
+				root.add_child(scene)
 				scene.free()
 		else:
 			var suite: Script = load("res://tests/test_%s.gd" % group)
@@ -36,4 +37,6 @@ func run() -> void:
 		check(false, "empty selection")
 	print("FAIL " if failures else "PASS ", count, " checks, ", failures, " failures")
 	quit(1 if failures else 0)
+
+
 

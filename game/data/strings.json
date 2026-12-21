@@ -1,0 +1,226 @@
+{
+ "brand": [
+  "SILICON  FACTORY",
+  "SILICON  FACTORY"
+ ],
+ "subtitle": [
+  "М А С Т Е Р С К А Я     /     0 1",
+  "W O R K S H O P     /     0 1"
+ ],
+ "name": [
+  "Имя",
+  "Name"
+ ],
+ "slot": [
+  "Слот",
+  "Slot"
+ ],
+ "address": [
+  "IP хоста",
+  "Host IP"
+ ],
+ "port": [
+  "Порт UDP",
+  "UDP port"
+ ],
+ "solo": [
+  "Играть одному",
+  "Play solo"
+ ],
+ "host": [
+  "Создать сервер",
+  "Host game"
+ ],
+ "join": [
+  "Подключиться",
+  "Join"
+ ],
+ "continue": [
+  "Продолжить",
+  "Continue"
+ ],
+ "online": [
+  "Открыть по сети",
+  "Host saved game"
+ ],
+ "exit": [
+  "Выход",
+  "Quit"
+ ],
+ "resume": [
+  "Вернуться в игру",
+  "Resume"
+ ],
+ "leave": [
+  "В главное меню",
+  "Leave game"
+ ],
+ "save": [
+  "Сохранить",
+  "Save"
+ ],
+ "pause": [
+  "Меню игры",
+  "Game menu"
+ ],
+ "switch": [
+  "Стенд  01",
+  "Station  01"
+ ],
+ "on": [
+  "ВКЛ",
+  "ON"
+ ],
+ "off": [
+  "ВЫКЛ",
+  "OFF"
+ ],
+ "use": [
+  "[ E ]    Переключить",
+  "[ E ]    Toggle"
+ ],
+ "claim": [
+  "[ Shift + E ]    Занять",
+  "[ Shift + E ]    Claim"
+ ],
+ "release": [
+  "[ Shift + E ]    Освободить",
+  "[ Shift + E ]    Release"
+ ],
+ "controls": [
+  "WASD   Ходьба     Shift   Бег     Пробел   Прыжок     Esc   Меню",
+  "WASD   Move     Shift   Sprint     Space   Jump     Esc   Menu"
+ ],
+ "settings": [
+  "Параметры",
+  "Settings"
+ ],
+ "fov": [
+  "Угол обзора",
+  "Field of view"
+ ],
+ "sense": [
+  "Чувствительность",
+  "Sensitivity"
+ ],
+ "cancel": [
+  "Назад",
+  "Back"
+ ],
+ "guest": [
+  "Инженер",
+  "Engineer"
+ ],
+ "connecting": [
+  "Подключение…",
+  "Connecting…"
+ ],
+ "recover": [
+  "Загрузить резервную копию",
+  "Load backup"
+ ],
+ "OK": [
+  "Готово",
+  "Done"
+ ],
+ "SAVED": [
+  "Мир сохранён",
+  "World saved"
+ ],
+ "INVALID": [
+  "Проверьте имя, IP, порт и слот",
+  "Check name, IP, port and slot"
+ ],
+ "BUSY": [
+  "Стенд занят",
+  "Station busy"
+ ],
+ "OUT_OF_RANGE": [
+  "Подойдите ближе",
+  "Move closer"
+ ],
+ "DISCONNECTED": [
+  "Связь с хостом потеряна",
+  "Host disconnected"
+ ],
+ "UNAUTHORIZED": [
+  "Место закреплено за другим профилем",
+  "Slot reserved for another profile"
+ ],
+ "VERSION_MISMATCH": [
+  "Нужна такая же версия игры",
+  "Game versions must match"
+ ],
+ "TIMEOUT": [
+  "Нет ответа. Проверьте адрес и свободное место",
+  "No reply. Check address and capacity"
+ ],
+ "BIND": [
+  "Порт недоступен. Выберите другой",
+  "Port unavailable. Try another"
+ ],
+ "NO_SAVE": [
+  "Сохранение не найдено",
+  "Save not found"
+ ],
+ "CORRUPT": [
+  "Файл повреждён",
+  "Damaged file"
+ ],
+ "IO": [
+  "Ошибка записи. Проверьте доступ к папке",
+  "Write failed. Check folder access"
+ ],
+ "EXISTS": [
+  "Слот занят. Выберите другой или продолжите",
+  "Slot in use. Continue or choose another"
+ ],
+ "REPLAY": [
+  "Устаревший запрос",
+  "Stale request"
+ ],
+ "RATE_LIMIT": [
+  "Слишком много запросов",
+  "Too many requests"
+ ],
+ "local": [
+  "Один игрок",
+  "Solo"
+ ],
+ "server": [
+  "Хост",
+  "Host"
+ ],
+ "client": [
+  "Клиент",
+  "Client"
+ ],
+ "ms": [
+  "мс",
+  "ms"
+ ],
+ "lost": [
+  "Выйти без сохранения",
+  "Discard unsaved progress"
+ ],
+ "hint": [
+  "Подойдите к жёлтому тумблеру и наведите прицел",
+  "Approach the yellow switch and aim at it"
+ ],
+ "new": [
+  "Новая игра",
+  "New game"
+ ],
+ "load": [
+  "Сохранённый мир",
+  "Saved world"
+ ],
+ "network": [
+  "Сетевая игра",
+  "Multiplayer"
+ ],
+ "TOKEN": [
+  "Не удалось сохранить ключ входа",
+  "Could not store reconnect key"
+ ]
+}
