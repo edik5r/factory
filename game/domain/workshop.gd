@@ -1,0 +1,95 @@
+extends RefCounted
+
+const Catalog = preload("res://game/domain/catalog.gd")
+const TERMINAL := Vector3(1.2,1,-2.65)
+const DELIVERY := Vector3(-1.2,1,-2.65)
+
+static func slots(count: int) -> Array:
+	var result := []
+	result.resize(count)
+	return result
+
+static func initial() -> Dictionary:
+	return {"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
+		"store":slots(Catalog.setting("crate_slots")),"bags":{},"placed":{},"links":[]}
+
+static func near_store(_state: Dictionary, pos: Vector3) -> bool:
+	return pos.distance_to(DELIVERY)<=3 or pos.distance_to(TERMINAL)<=3
+
+static func apply(state: Dictionary, kind: String, data: Dictionary, actor: String, pos: Vector3, tick: int, _players: Dictionary) -> String:
+	match kind:
+		"buy":
+			if pos.distance_to(TERMINAL)>3:
+				return "OUT_OF_RANGE"
+			return buy(state,data,actor,tick)
+		"move_item":
+			return move_item(state,data,actor,pos)
+	return "INVALID"
+
+static func quantity(n: Variant) -> bool:
+	return n is int and n>0 and n<=99
+
+static func buy(state: Dictionary, data: Dictionary, actor: String, tick: int) -> String:
+	if data.size()!=2 or not data.get("def_id") is String or not quantity(data.get("qty")):
+		return "INVALID"
+	if not Catalog.available(data.def_id):
+		return "UNKNOWN_ENTITY"
+	var item := Catalog.get_def(data.def_id)
+	var price: int = item.buy_cents*data.qty
+	if state.cash<price:
+		return "INSUFFICIENT_FUNDS"
+	# Mutate only the transaction copy. Fill partial stacks before empty cells.
+	var left: int = data.qty
+	for stack: Variant in state.store:
+		if stack and stack.def_id==item.id:
+			var add := mini(item.stack_limit-stack.qty,left)
+			stack.qty += add
+			left -= add
+	for i in state.store.size():
+		if left==0:
+			break
+		if state.store[i]!=null:
+			continue
+		var amount := mini(left,item.stack_limit)
+		var uid: String = item.id
+		if item.stack_limit==1:
+			uid = "e%d" % state.next
+			state.next += 1
+		state.store[i] = {"def_id":item.id,"uid":uid,"qty":amount}
+		left -= amount
+	if left:
+		return "NO_SPACE"
+	state.cash -= price
+	state.ledger.append([tick,actor,item.id,data.qty,price])
+	if state.ledger.size()>500:
+		state.ledger.pop_front()
+	return "OK"
+
+static func index_ok(i: Variant, container: Array) -> bool:
+	return i is int and i>=0 and i<container.size()
+
+static func move_item(state: Dictionary, d: Dictionary, actor: String, pos: Vector3) -> String:
+	if d.size()!=6 or d.get("src") not in ["bag","store"] or d.get("dst") not in ["bag","store"] or not quantity(d.get("qty")) or not d.get("item") is String:
+		return "INVALID"
+	if "store" in [d.src,d.dst] and not near_store(state,pos):
+		return "OUT_OF_RANGE"
+	var src: Array = state.store if d.src=="store" else state.bags[actor]
+	var dst: Array = state.store if d.dst=="store" else state.bags[actor]
+	if not index_ok(d.get("from"),src) or not index_ok(d.get("to"),dst) or (d.src==d.dst and d.from==d.to):
+		return "INVALID"
+	var stack: Variant = src[d.from]
+	if not stack or stack.uid!=d.item or stack.qty<d.qty:
+		return "STALE"
+	var other: Variant = dst[d.to]
+	if other:
+		if other.def_id!=stack.def_id or other.qty+d.qty>Catalog.get_def(stack.def_id).stack_limit:
+			return "NO_SPACE"
+		other.qty += d.qty
+	else:
+		dst[d.to] = stack.duplicate()
+		dst[d.to].qty = d.qty
+	stack.qty -= d.qty
+	if stack.qty==0:
+		src[d.from] = null
+	return "OK"
+

@@ -1,6 +1,8 @@
 class_name WorldState
 extends RefCounted
 
+const Shop = preload("res://game/domain/workshop.gd")
+var shop := Shop.initial()
 var schema_version := 1
 var revision := 0
 var tick := 0
@@ -41,6 +43,7 @@ func add_player(display_name: String, secret: String) -> String:
 	var id := "p%d" % next_id
 	var pos := [0,1,0] if next_id == 1 else [2,1,0]
 	players[id] = {"display_name":display_name,"position":pos,"token":secret}
+	shop.bags[id] = Shop.slots(Shop.Catalog.setting("player_inventory_slots"))
 	next_id += 1
 	return id
 
@@ -83,4 +86,5 @@ static func from_dto(d: Dictionary) -> Dictionary:
 	w.tick = int(d.tick)
 	w.switch_on = d.switch_on
 	return {"ok":true,"code":"OK","state":w}
+
 

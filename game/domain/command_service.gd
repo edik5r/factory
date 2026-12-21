@@ -20,14 +20,24 @@ func execute(c: Dictionary, ctx: Dictionary) -> Dictionary:
 	if not c.get("kind") is String or c.kind.length()>80 or not c.get("payload") is Dictionary:
 		return result("INVALID")
 	var prior: Dictionary = last.get(ctx.player_id, {})
-	var clean: bool = c.payload.is_empty()
+	var fingerprint := var_to_bytes(c.payload)
 	if prior.get("session") == ctx.session_id and c.command_id <= prior.id:
-		if clean and prior.clean and c.command_id == prior.id and c.kind == prior.kind:
+		if fingerprint==prior.payload and c.command_id == prior.id and c.kind == prior.kind:
 			return prior.reply.duplicate()
 		return result("REPLAY")
-	var reply := apply_action(c.kind,ctx.player_id,ctx.position) if clean else result("INVALID")
-	last[ctx.player_id] = {"session":ctx.session_id,"id":c.command_id,"kind":c.kind,"clean":clean,"reply":reply.duplicate()}
+	var reply := execute_checked(c,ctx)
+	last[ctx.player_id] = {"session":ctx.session_id,"id":c.command_id,"kind":c.kind,"payload":fingerprint,"reply":reply.duplicate()}
 	return reply
+
+func execute_checked(c: Dictionary, ctx: Dictionary) -> Dictionary:
+	if c.kind in ["toggle_switch","claim_lease","release_lease"]:
+		return apply_action(c.kind,ctx.player_id,ctx.position) if c.payload.is_empty() else result("INVALID")
+	var draft := world.shop.duplicate(true)
+	var code := WorldState.Shop.apply(draft,c.kind,c.payload,ctx.player_id,ctx.position,world.tick,world.players)
+	if code=="OK":
+		world.shop = draft
+		world.revision += 1
+	return result(code)
 
 func apply_action(kind: String, id: String, pos: Vector3) -> Dictionary:
 	if pos.distance_to(TARGET) > 3:
@@ -55,4 +65,5 @@ func release_disconnected(id: String) -> void:
 	if id != "" and world.lease_owner == id:
 		world.lease_owner = ""
 		world.revision += 1
+
 
