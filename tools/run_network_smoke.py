@@ -174,7 +174,7 @@ def scenario(g):
 
 
 def run(godot):
-    with tempfile.TemporaryDirectory(prefix="sf-m1-") as base:
+    with tempfile.TemporaryDirectory(prefix="sf-m2-") as base:
         g = Group(godot, base)
         try:
             scenario(g)

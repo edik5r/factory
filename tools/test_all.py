@@ -35,5 +35,5 @@ check("import", godot+["--editor","--import","--quit"], "Godot Engine")
 check("unit", godot+["-s","res://tests/run_tests.gd"], r"PASS [1-9]\d* checks, 0 failures")
 check("ui", godot+["-s","res://tests/visual.gd"], "PASS visual")
 check("workshop", godot+["-s","res://tests/workshop_visual.gd"], "PASS workshop")
+check("pc", godot+["-s","res://tests/pc_visual.gd"], "PASS workshop")
 check("network", [sys.executable,"tools/run_network_smoke.py","--godot",args.godot], "PASS ENet", 110)
-

@@ -1,6 +1,7 @@
 extends Button
 
 signal dropped(source: Dictionary, area: String, slot: int)
+signal dragging(item: String)
 var area: String
 var slot: int
 var uid := ""
@@ -10,6 +11,7 @@ var badge := ""
 func _get_drag_data(_at: Vector2) -> Variant:
 	if uid.is_empty():
 		return null
+	dragging.emit(uid)
 	var preview := Label.new()
 	preview.text = tooltip_text
 	preview.add_theme_constant_override("outline_size",5)
@@ -51,4 +53,3 @@ func _draw() -> void:
 				draw_line(Vector2(x-7+i*5,24),Vector2(x-7+i*5,28),accent,2)
 			draw_rect(Rect2(x-5,13,10,7),accent)
 	draw_string(get_theme_default_font(),Vector2(0,45),badge,HORIZONTAL_ALIGNMENT_CENTER,size.x,14,ink)
-

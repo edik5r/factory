@@ -5,6 +5,8 @@ extends Node
 @onready var hud := $HUD
 const Supply = preload("res://game/ui/supply_panel.gd")
 const Builder = preload("res://game/world/build_view.gd")
+const Desk = preload("res://game/ui/pc_panel.gd")
+var desk: Desk
 var panel: Supply
 var builder: Builder
 var session: Node
@@ -40,6 +42,11 @@ func prepare() -> void:
 	builder.menu = menu
 	builder.hud = hud
 	session.add_child(builder)
+	desk = Desk.new()
+	desk.menu = menu
+	desk.session = session
+	add_child(desk)
+	desk.closed.connect(close_bench)
 	panel = Supply.new()
 	panel.menu = menu
 	panel.session = session
@@ -60,6 +67,19 @@ func entered() -> void:
 	pause(false)
 	hud.flash(menu.tr_key("hint"))
 
+func open_bench(id: String) -> void:
+	builder.cancel()
+	session.controls = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.hide()
+	desk.open(id)
+
+func close_bench() -> void:
+	desk.hide()
+	if desk.table().owner==session.my_id:
+		desk.act("release_bench")
+	pause(false)
+
 func open_panel() -> void:
 	builder.cancel()
 	session.controls = false
@@ -76,7 +96,9 @@ func build_selected(slot: int) -> void:
 	builder.begin(slot)
 
 func feedback(reply: Dictionary) -> void:
-	if panel.visible:
+	if desk.visible:
+		desk.feedback(reply)
+	elif panel.visible:
 		panel.message.text = menu.tr_key(reply.code)
 	elif not reply.ok:
 		hud.flash(menu.tr_key(reply.code))
@@ -140,6 +162,8 @@ func handle(key: String) -> void:
 
 func close_game(reason: String = "") -> void:
 	session.shutdown()
+	desk.queue_free()
+	desk = null
 	panel.queue_free()
 	panel = null
 	session.free()
@@ -168,12 +192,24 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: Key = event.physical_keycode
+		if desk.visible:
+			if key in [KEY_Q,KEY_ESCAPE,KEY_F]:
+				close_bench()
+				get_viewport().set_input_as_handled()
+			return
 		if panel.visible:
 			if key in [KEY_Q,KEY_ESCAPE,KEY_TAB]:
 				close_panel()
 				get_viewport().set_input_as_handled()
 			return
 		if session.controls:
+			if key==KEY_F:
+				var target: String = builder.target
+				if session.stock.placed.get(target,{}).get("def_id")!="workbench_basic":
+					target = "main"
+				open_bench(target)
+				get_viewport().set_input_as_handled()
+				return
 			if key==KEY_TAB:
 				open_panel()
 				get_viewport().set_input_as_handled()
@@ -213,6 +249,9 @@ func _physics_process(_dt: float) -> void:
 	hud.prompt.text = ""
 	builder.inspect()
 	if builder.active or builder.first!="":
+		return
+	if session.stock.placed.get(builder.target,{}).get("def_id")=="workbench_basic":
+		hud.prompt.text = menu.tr_key("pc_open")
 		return
 	if builder.target=="terminal" or (builder.models.has(builder.target) and session.stock.placed[builder.target].def_id=="storage_crate"):
 		if Input.is_action_just_pressed("interact"):

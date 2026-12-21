@@ -15,7 +15,7 @@ func _initialize() -> void:
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var selected := "" if args.is_empty() else args[-1]
-	for group: String in ["pc_save","pc","hardware","main", "pointer", "conservation", "workshop_ui", "migration", "grid", "economy", "catalog", "determinism", "continue", "save", "packets", "session", "world", "commands", "movement"]:
+	for group: String in ["clinic","bench_pointer","pc_save","pc","hardware","main", "pointer", "conservation", "workshop_ui", "migration", "grid", "economy", "catalog", "determinism", "continue", "save", "packets", "session", "world", "commands", "movement"]:
 		if selected != "" and group != selected:
 			continue
 		print("CASE ", group)

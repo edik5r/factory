@@ -88,8 +88,8 @@
   "[ Shift + E ]    Release"
  ],
  "controls": [
-  "Tab  Снабжение     1–6  Слот     B  Строить     Shift  Бег     Пробел  Прыжок     Esc  Меню",
-  "Tab  Supplies     1–6  Slot     B  Build     Shift  Sprint     Space  Jump     Esc  Menu"
+  "F  Верстак     Tab  Снабжение     1–6  Слот     B  Строить     Shift  Бег     Пробел  Прыжок     Esc  Меню",
+  "F  Workbench     Tab  Supplies     1–6  Slot     B  Build     Shift  Sprint     Space  Jump     Esc  Menu"
  ],
  "settings": [
   "Параметры",
@@ -204,8 +204,8 @@
   "Discard unsaved progress"
  ],
  "hint": [
-  "Tab — магазин и склад     •     E — переключатель",
-  "Tab — shop and storage     •     E — switch"
+  "F — сборка и заказы     •     Tab — магазин и склад     •     E — переключатель",
+  "F — workbench and orders     •     Tab — shop and storage     •     E — switch"
  ],
  "new": [
   "Новая игра",
@@ -426,5 +426,334 @@
  "move_count": [
   "Перенести, шт.",
   "Units to move"
+ ],
+ 
+ "pc_title": [
+  "Сборка ПК",
+  "PC workshop"
+ ],
+ "pc_open": [
+  "F   Верстак",
+  "F   Workbench"
+ ],
+ "pc_close": [
+  "Q   Выйти",
+  "Q   Close"
+ ],
+ "pc_orders": [
+  "01    Заказ клиента",
+  "01    Customer order"
+ ],
+ "pc_inventory": [
+  "02    Личные детали",
+  "02    Your components"
+ ],
+ "pc_checks": [
+  "03    Диагностика",
+  "03    Diagnostics"
+ ],
+ "pc_kit": [
+  "Купить набор",
+  "Buy kit"
+ ],
+ "pc_parts": [
+  "Детали в корпусе",
+  "Inside the case"
+ ],
+ "pc_accept": [
+  "Взять",
+  "Accept"
+ ],
+ "pc_cancel": [
+  "Отменить",
+  "Cancel"
+ ],
+ "pc_take": [
+  "Занять",
+  "Claim"
+ ],
+ "pc_fit": [
+  "Установить",
+  "Install"
+ ],
+ "pc_unfit": [
+  "Снять",
+  "Remove"
+ ],
+ "pc_pack": [
+  "В сумку",
+  "Pack PC"
+ ],
+ "pc_test": [
+  "POST  /  Тест 10 с",
+  "POST  /  Test 10 s"
+ ],
+ "pc_send": [
+  "Сдать",
+  "Deliver"
+ ],
+ "pc_repair": [
+  "Ремонт • память",
+  "Repair • memory"
+ ],
+ "repair": [
+  "Ремонт ПК",
+  "PC repair"
+ ],
+ "pc_bonus": [
+  "Награда %s   •   +%d RP",
+  "Reward %s   •   +%d RP"
+ ],
+ "pc_margin": [
+  "Набор %s   /   прибыль %s",
+  "Kit %s   /   profit %s"
+ ],
+ "pc_hint": [
+  "Перенесите деталь на метку или выберите её и нажмите «Установить»",
+  "Drag a part onto the marker or select it and press Install"
+ ],
+ "pc_empty": [
+  "Tab → со склада в личные слоты",
+  "Tab → move stock to your bag"
+ ],
+ "pc_advance": [
+  "Аванс • новая память",
+  "Advance • new memory"
+ ],
+ "pc_diagnose": [
+  "E-RAM 01   •   Снимите DIMM 1",
+  "E-RAM 01   •   Remove DIMM 1"
+ ],
+ "pc_replace": [
+  "Поставьте память из аванса",
+  "Install the prepaid memory"
+ ],
+ "pc_rescue": [
+  "ПК клиента и запасная память включены. Вложения $0.",
+  "Customer PC and spare memory included. No upfront cost."
+ ],
+ "pc_good": [
+  "Совместимо   •   Можно тестировать",
+  "Compatible   •   Ready for test"
+ ],
+ "pc_running": [
+  "Бенчмарк",
+  "Benchmark"
+ ],
+ "pc_done": [
+  "Тест пройден",
+  "Passed"
+ ],
+ "pc_ready": [
+  "Сборка",
+  "Assembly"
+ ],
+ "pc_busy": [
+  "Наблюдение • %s",
+  "Viewing • %s"
+ ],
+ "pc_cost": [
+  "Детали %s   •   Итог %s",
+  "Parts %s   •   Net %s"
+ ],
+ "pc_peak": [
+  "Пик %d / %d Вт   •   ввод %.1f Вт",
+  "Peak %d / %d W   •   input %.1f W"
+ ],
+ "pc_drive": [
+  "SSD %d ГБ   •   %d МБ/с",
+  "SSD %d GB   •   %d MB/s"
+ ],
+ "pc_ram": [
+  "RAM %d ГБ   •   %.1f ГБ/с   •   %.1f нс",
+  "RAM %d GB   •   %.1f GB/s   •   %.1f ns"
+ ],
+ "pc_claimed": [
+  "Стол занят вами",
+  "Your bench"
+ ],
+ "pc_post": [
+  "Самопроверка POST",
+  "POST"
+ ],
+ "pc_need": [
+  "Мин. CPU %d  GPU %d\nRAM %d ГБ  /  SSD %d ГБ",
+  "Min. CPU %d  GPU %d\nRAM %d GB  /  SSD %d GB"
+ ],
+ "pc_list": [
+  "Эталон",
+  "Reference"
+ ],
+ "pc_ack": [
+  "Готово",
+  "Done"
+ ],
+ "pc_paid": [
+  "Заказ сдан. Оплата получена",
+  "Delivered. Payment received"
+ ],
+ "pc_bought": [
+  "Набор на складе. Q → Tab → перенесите детали в сумку",
+  "Kit in storage. Q → Tab → move parts to your bag"
+ ],
+ "pc_miss": [
+  "Требуется",
+  "Required"
+ ],
+ "pc_owner": [
+  "Без оператора",
+  "Unoccupied"
+ ],
+ "pc_health": [
+  "Состояние",
+  "Condition"
+ ],
+ "pc_next": [
+  "Выбрано",
+  "Selected"
+ ],
+ "pc_limited": [
+  "Ограничение заказа",
+  "Order limit"
+ ],
+ "case_slot": [
+  "Корпус",
+  "Case"
+ ],
+ "motherboard_slot": [
+  "Плата",
+  "Board"
+ ],
+ "cooler_slot": [
+  "Кулер",
+  "Cooler"
+ ],
+ "cpu_slot": [
+  "CPU",
+  "CPU"
+ ],
+ "gpu_slot": [
+  "GPU",
+  "GPU"
+ ],
+ "psu_slot": [
+  "Блок питания",
+  "Power supply"
+ ],
+ "storage_slot": [
+  "SSD",
+  "SSD"
+ ],
+ "ram_slot": [
+  "DIMM",
+  "DIMM"
+ ],
+ "CASE": [
+  "Корпус",
+  "Case"
+ ],
+ "BOARD": [
+  "Плата",
+  "Board"
+ ],
+ "CPU": [
+  "Процессор",
+  "Processor"
+ ],
+ "COOLER": [
+  "Кулер",
+  "Cooler"
+ ],
+ "RAM": [
+  "Память",
+  "Memory"
+ ],
+ "DISK": [
+  "Накопитель",
+  "Storage"
+ ],
+ "PSU": [
+  "Блок питания",
+  "Power supply"
+ ],
+ "FORM": [
+  "Плата не входит в корпус",
+  "Board does not fit case"
+ ],
+ "SOCKET": [
+  "Сокет CPU не подходит",
+  "CPU socket mismatch"
+ ],
+ "MOUNT": [
+  "Не подходит крепление кулера",
+  "Cooler mount mismatch"
+ ],
+ "COOLING": [
+  "Недостаточно охлаждения",
+  "Insufficient cooling"
+ ],
+ "CAPACITY": [
+  "Превышен объём RAM",
+  "RAM capacity exceeded"
+ ],
+ "DIMMS": [
+  "Нет слота DIMM",
+  "No DIMM slot"
+ ],
+ "GEN": [
+  "Другое поколение RAM",
+  "RAM generation mismatch"
+ ],
+ "BAYS": [
+  "Нет порта или отсека SSD",
+  "No SSD port or bay"
+ ],
+ "CLEARANCE": [
+  "Недостаточно места для GPU",
+  "GPU too long or too wide"
+ ],
+ "DISPLAY": [
+  "Нужна видеокарта",
+  "Display GPU required"
+ ],
+ "PSU_FORM": [
+  "Формат БП несовместим",
+  "PSU form factor mismatch"
+ ],
+ "POWER": [
+  "Недостаточен запас БП 20%",
+  "PSU needs 20% reserve"
+ ],
+ "E_RAM": [
+  "E-RAM 01 • сбой DIMM 1",
+  "E-RAM 01 • DIMM 1 failure"
+ ],
+ "DEPENDENCY": [
+  "Сначала снимите зависимые детали",
+  "Remove dependent parts first"
+ ],
+ "NOT_READY": [
+  "Сначала пройдите тест",
+  "Pass the test first"
+ ],
+ "INCOMPATIBLE": [
+  "Не выполнены условия заказа",
+  "Order requirements unmet"
+ ],
+ "cpu_score": [
+  "CPU",
+  "CPU"
+ ],
+ "gpu_score": [
+  "GPU",
+  "GPU"
+ ],
+ "ram_gb": [
+  "RAM",
+  "RAM"
+ ],
+ "storage_gb": [
+  "SSD",
+  "SSD"
  ]
 }
