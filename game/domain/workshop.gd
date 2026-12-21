@@ -27,6 +27,16 @@ static func apply(state: Dictionary, kind: String, data: Dictionary, actor: Stri
 	if kind=="remove_entity" and state.biz.tables.has(data.get("item")):
 		return "BUSY"
 	match kind:
+		"buy_kit":
+			if pos.distance_to(TERMINAL)>3:
+				return "OUT_OF_RANGE"
+			if data.size()!=1 or not data.get("order") is String or not Catalog.orders().has(data.order):
+				return "INVALID"
+			for id: String in Catalog.orders()[data.order].reference_build:
+				var code := buy(state,{"def_id":id,"qty":1},actor,tick)
+				if code!="OK":
+					return code
+			return "OK"
 		"buy":
 			if pos.distance_to(TERMINAL)>3:
 				return "OUT_OF_RANGE"

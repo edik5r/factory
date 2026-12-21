@@ -63,7 +63,7 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 	if kind=="install_part":
 		if d.size()!=3 or not d.get("item") is String or not d.get("slot") is String:
 			return "INVALID"
-		return install(biz,b,s.bags[actor],d.item,d.slot)
+		return install(biz,b,s.bags[actor],d.item,d.slot,key)
 	if kind=="remove_part":
 		if d.size()!=2 or not d.get("slot") is String or not b.parts.has(d.slot):
 			return "INVALID"
@@ -75,7 +75,8 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 			return "BUSY"
 		b.order = d.order
 		if b.order=="repair":
-			b.parts = client_parts()
+			b.parts = client_parts(key)
+			b.parts.ram1.health = 0
 			b.fault = true
 		return "OK"
 	if d.size()!=1:
@@ -109,7 +110,7 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 		"start_test":
 			if b.due>0:
 				return "BUSY"
-			if b.fault:
+			if b.fault and b.parts.has("ram1") and b.parts.ram1.health==0:
 				return "E_RAM"
 			var issues := H.errors(H.definitions(b.parts),true)
 			if issues:
@@ -139,21 +140,21 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 	return "OK"
 
 # Client-owned equipment and the replacement DIMM never enter company inventory.
-static func client_parts() -> Dictionary:
+static func client_parts(key: String="main") -> Dictionary:
 	var parts := {}
 	for id: String in order(OFFICE).reference_build:
 		var slot := H.slot_for(parts,Cat.get_def(id).kind)
-		parts[slot] = {"def_id":id,"uid":"client_"+slot,"qty":1}
+		parts[slot] = {"def_id":id,"uid":"client_"+key+"_"+slot,"qty":1,"health":1}
 	return parts
 
-static func install(biz: Dictionary, b: Dictionary, bag: Array, uid: String, slot: String) -> String:
+static func install(biz: Dictionary, b: Dictionary, bag: Array, uid: String, slot: String, key: String) -> String:
 	if b.due>0:
 		return "BUSY"
 	if b.order=="repair":
 		if uid!="advance" or slot not in ["","ram1"] or b.parts.has("ram1"):
 			return "WRONG_TYPE"
 		b.parts.ram1 = client_parts().ram1
-		b.parts.ram1.uid = "advance"
+		b.parts.ram1.uid = "advance_"+key
 		b.fault = false
 		return "OK"
 	for i in bag.size():

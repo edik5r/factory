@@ -117,6 +117,10 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 	var biz := Bench.initial()
 	out.biz = biz
 	var completed := 0
+	for field: String in ["jobs","sold","tables","packed"]:
+		for k: Variant in raw[field]:
+			if not k is String:
+				return false
 	for key: String in raw.jobs:
 		var order := Bench.order(key)
 		if not order or not Catalog.whole(raw.jobs[key],1,100000000):
@@ -173,14 +177,17 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 		if not Catalog.whole(b.get("due"),-1,tick+100) or (b.due>0 and b.due<=tick):
 			return false
 		if b.order=="repair":
-			var expected := Bench.client_parts()
+			var expected := Bench.client_parts(key)
+			expected.ram1.health = 0
 			if not b.fault:
-				expected.ram1.uid = "advance"
+				expected.ram1.uid = "advance_"+key
+				expected.ram1.health = 1
 			elif not b.parts.has("ram1"):
 				expected.erase("ram1")
 			for item: Variant in b.parts.values():
-				if not item is Dictionary or not Catalog.whole(item.get("qty"),1,1):
+				if not item is Dictionary or not Catalog.whole(item.get("qty"),1,1) or not Catalog.whole(item.get("health"),0,1):
 					return false
+				item.health = int(item.health)
 				item.qty = 1
 			if b.parts!=expected or (b.fault and b.due!=0):
 				return false
@@ -197,7 +204,7 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 	return true
 
 static func read_parts(items: Dictionary, out: Dictionary, seen: Dictionary) -> bool:
-	for slot: String in items:
+	for slot: Variant in items:
 		var item: Variant = items[slot]
 		if slot not in H.SLOTS or not item is Dictionary or item.size()!=3 or not Catalog.whole(item.get("qty"),1,1):
 			return false

@@ -20,6 +20,8 @@ static func valid(data: Dictionary) -> bool:
 	var constants: Variant = data.get("game_constants")
 	if not constants is Dictionary or not whole(constants.get("starting_cash_cents"),1,1000000000) or not whole(constants.get("crate_slots"),48,48) or not whole(constants.get("player_inventory_slots"),24,24):
 		return false
+	if not whole(constants.get("bench_test_duration_s"),10,10) or not whole(constants.get("repair_fee_cents"),1,100000000):
+		return false
 	if not data.get("research_tiers") is Array or data.research_tiers.size()!=5:
 		return false
 	for i in 5:
