@@ -36,5 +36,6 @@ func run(t: SceneTree) -> bool:
 	old.shop.erase("power")
 	old.shop.erase("thermal")
 	old.shop.erase("prod")
+	old.shop.erase("auto")
 	t.check(WorldState.from_dto(old).ok,"M2 migration")
 	return true

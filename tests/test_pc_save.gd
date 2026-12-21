@@ -13,6 +13,7 @@ func run(t: SceneTree) -> bool:
 	old.shop.erase("power")
 	old.shop.erase("thermal")
 	old.shop.erase("prod")
+	old.shop.erase("auto")
 	var migrated := WorldState.from_dto(old)
 	t.check(migrated.ok and migrated.state.schema_version==5 and migrated.state.shop==w.shop,"M1 v2 intact")
 	act("claim_bench")

@@ -8,6 +8,7 @@ const Cabling = preload("res://game/sim/cabling.gd")
 const Power = preload("res://game/sim/power.gd")
 const Thermal = preload("res://game/sim/thermal.gd")
 const Production = preload("res://game/sim/production.gd")
+const Logistics = preload("res://game/sim/logistics.gd")
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
@@ -18,7 +19,7 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		return {}
 	if not raw.get("links") is Array or raw.links.size()>128 or not raw.get("ledger") is Array or raw.ledger.size()>500:
 		return {}
-	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial()}
+	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial(),"auto":Logistics.initial()}
 	if not raw.get("dc") is Dictionary or not raw.dc.get("open") is bool:
 		return {}
 	var seen := {}
@@ -63,6 +64,8 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		return {}
 	if not prod_state(raw.get("prod"),out):
 		return {}
+	if not auto_state(raw.get("auto"),out):
+		return {}
 	var previous := 0
 	var balance: int = Catalog.setting("starting_cash_cents")+out.dc.earned-int(out.power.get("billed_cents",0))-(Catalog.setting("dc_unlock_cents") if out.dc.open else 0)
 	for row: Variant in raw.ledger:
@@ -79,7 +82,8 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		balance -= int(row[4])
 		out.ledger.append([previous,row[1],row[2],int(row[3]),int(row[4])])
 	var prod_active: bool = not out.prod.machines.is_empty() or not out.prod.produced_types.is_empty() or not out.prod.circuits.is_empty()
-	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or prod_active or raw.has("prog") or raw.has("corp")
+	var auto_active: bool = not out.auto.edges.is_empty() or not out.auto.buffers.is_empty() or not out.auto.rules.is_empty()
+	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or prod_active or auto_active or raw.has("prog") or raw.has("corp")
 	if not advanced_econ and out.ledger.size()<500 and out.cash!=balance:
 		return {}
 	# Check lifetime purchases against remaining inventory plus all delivered components.
@@ -217,7 +221,7 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 			completed += biz.jobs[key]
 	if out.dc.open and biz.rp!=5:
 		return false
-	biz.rp += (5 if out.dc.started else 0)+(5 if out.dc.routed else 0)+(10 if out.prod.get("milestone_5prod",false) else 0)
+	biz.rp += (5 if out.dc.started else 0)+(5 if out.dc.routed else 0)+(10 if out.prod.get("milestone_5prod",false) else 0)+(40 if out.auto.get("milestone_auto",false) else 0)
 	if biz.rp!=int(raw.rp):
 		return false
 	var kinds := {}
@@ -433,4 +437,28 @@ static func prod_state(raw: Variant, out: Dictionary) -> bool:
 				clean[ik] = int(m[bk][ik])
 			m[bk] = clean
 	out.prod = pr
+	return true
+
+static func auto_state(raw: Variant, out: Dictionary) -> bool:
+	if raw == null:
+		return true
+	if not raw is Dictionary:
+		return false
+	var au := Logistics.initial()
+	au.edge_serial = int(raw.get("edge_serial", 1))
+	au.moved_total = int(raw.get("moved_total", 0))
+	au.milestone_auto = bool(raw.get("milestone_auto", false))
+	if au.edge_serial < 1 or au.moved_total < 0:
+		return false
+	for k: String in ["edges", "buffers", "rr_index", "rules", "rule_state", "robot_jobs"]:
+		var d: Variant = raw.get(k, {})
+		if not d is Dictionary:
+			return false
+		au[k] = d.duplicate(true)
+	for uid: String in au.buffers:
+		var clean := {}
+		for ik: String in au.buffers[uid]:
+			clean[ik] = int(au.buffers[uid][ik])
+		au.buffers[uid] = clean
+	out.auto = au
 	return true

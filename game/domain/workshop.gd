@@ -7,6 +7,8 @@ const Thermal = preload("res://game/sim/thermal.gd")
 const Repair = preload("res://game/domain/repair.gd")
 const Production = preload("res://game/sim/production.gd")
 const Circuit = preload("res://game/sim/circuit.gd")
+const Logistics = preload("res://game/sim/logistics.gd")
+const Automation = preload("res://game/sim/automation.gd")
 const Bench = preload("res://game/domain/bench.gd")
 const Grid = preload("res://game/domain/grid.gd")
 const Catalog = preload("res://game/domain/catalog.gd")
@@ -19,7 +21,7 @@ static func slots(count: int) -> Array:
 	return result
 
 static func initial() -> Dictionary:
-	return {"dc":DC.initial(),"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial(),"biz":Bench.initial(),"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
+	return {"dc":DC.initial(),"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial(),"auto":Logistics.initial(),"biz":Bench.initial(),"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
 		"store":slots(Catalog.setting("crate_slots")),"bags":{},"placed":{},"links":[]}
 
 static func near_store(state: Dictionary, pos: Vector3) -> bool:
@@ -41,6 +43,10 @@ static func apply(state: Dictionary, kind: String, data: Dictionary, actor: Stri
 		return Production.apply(state,kind,data,actor,pos,max_tier(state))
 	if kind in Circuit.COMMANDS:
 		return Circuit.apply(state,kind,data,actor,pos)
+	if kind in Logistics.COMMANDS:
+		return Logistics.apply(state,kind,data,actor,pos)
+	if kind in Automation.COMMANDS:
+		return Automation.apply(state,kind,data,pos)
 	if kind in DC.COMMANDS:
 		return DC.apply(state,kind,data,actor,pos,tick)
 	if kind=="remove_entity" and data.get("item") is String and (DC.protected(state,data.item) or Cabling.has_routes(state,data.item)):

@@ -84,10 +84,12 @@ func advance(disconnected: String="") -> bool:
 		recompute(true)
 	var paid := disconnected=="" and WorldState.Shop.DC.advance(world.shop,live,world.tick)
 	var prod := disconnected=="" and WorldState.Shop.Production.advance(world.shop,live.get("power",{}),0.1)
+	var logi := disconnected=="" and WorldState.Shop.Logistics.advance(world.shop,live.get("power",{}),0.1)
+	var auto := disconnected=="" and WorldState.Shop.Automation.advance(world.shop,live.get("power",{}),world.tick,0.1)
 	var billed := int(world.shop.power.get("billed_cents", 0)) != prev_billed
 	var bench := WorldState.Shop.Bench.advance(world.shop.biz,world.tick,disconnected)
-	payment_only = (paid or billed) and routed and not bench and not prod
-	if bench or paid or billed or prod:
+	payment_only = (paid or billed) and routed and not bench and not prod and not logi and not auto
+	if bench or paid or billed or prod or logi or auto:
 		world.revision += 1
 		return true
 	return false
