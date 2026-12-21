@@ -231,6 +231,14 @@ func pause(open: bool) -> void:
 	if open:
 		builder.cancel()
 		panel.hide()
+		if monitor:
+			monitor.hide()
+		if corp_ui:
+			corp_ui.hide()
+		if desk and desk.visible:
+			desk.hide()
+			if desk.table().owner==session.my_id:
+				desk.act("release_bench")
 		menu.show_page("pause")
 	else:
 		session.local.get_node("Eye").fov = menu.fov

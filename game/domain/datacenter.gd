@@ -1,9 +1,12 @@
 extends RefCounted
 
 const Flow = preload("res://game/domain/flow.gd")
+const Cabling = preload("res://game/sim/cabling.gd")
 const Cat = Flow.Cat
 const Grid = preload("res://game/domain/grid.gd")
 const INFRA := ["rack_12u","switch_1g","gateway_100"]
+const SWITCH_TYPES := ["switch_1g","router_core","nic_10g","junction_net"]
+const RACK_TYPES := ["rack_12u","rack_24u"]
 const SHELL := "server_case_2u"
 const COMMANDS := ["unlock_dc","mount","unmount","patch","unpatch","start_server","stop_server","assign_workload","cancel_workload"]
 const MICRO := 1000000
@@ -52,12 +55,16 @@ static func check_line(s: Dictionary, c: Array) -> String:
 			return "INVALID"
 		if edge_at(s.dc,c[i],c[i+1]):
 			return "OCCUPIED"
-	if s.placed.get(c[0],{}).get("def_id")!="switch_1g" and s.placed.get(c[2],{}).get("def_id")!="switch_1g":
+	if s.placed.get(c[0],{}).get("def_id") not in SWITCH_TYPES and s.placed.get(c[2],{}).get("def_id") not in SWITCH_TYPES:
 		return "dc_need_switch"
 	return "OK"
 
 static func fits(s: Dictionary, rack: String, u: int) -> bool:
-	if s.placed.get(rack,{}).get("def_id")!="rack_12u" or u<1 or u>11:
+	var def_id: String = String(s.placed.get(rack,{}).get("def_id",""))
+	if def_id not in RACK_TYPES:
+		return false
+	var cap_u: int = int(Cat.get_def(def_id).stats.get("capacity_u",12))
+	if u<1 or u>cap_u-1:
 		return false
 	for node: Dictionary in s.dc.servers.values():
 		if node.rack==rack and absi(node.u-u)<2:
@@ -81,6 +88,8 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 			return "INSUFFICIENT_FUNDS"
 		s.cash -= Cat.setting("dc_unlock_cents")
 		dc.open = true
+		if s.has("prog"):
+			s.prog.tier = maxi(int(s.prog.get("tier",1)), 2)
 		return "OK"
 	if not dc.open:
 		return "dc_locked"
@@ -143,13 +152,19 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 		"unmount":
 			if not near(s,d.server,pos):
 				return "OUT_OF_RANGE"
-			if node.on or node.jobs or edge_at(dc,d.server):
+			if node.on or node.jobs or edge_at(dc,d.server) or Cabling.has_routes(s,d.server):
 				return "BUSY"
 			var i := bag.find(null)
 			if i<0:
 				return "NO_SPACE"
 			bag[i] = {"uid":d.server,"def_id":SHELL,"qty":1}
 			dc.servers.erase(d.server)
+			if s.has("corp"):
+				s.corp.miners.erase(d.server)
+				for m: Dictionary in s.corp.ai_models.values():
+					m.servers.erase(d.server)
+				for pr: Dictionary in s.corp.products.values():
+					pr.servers.erase(d.server)
 		"start_server":
 			if node.on or not Flow.solve(s).nodes[d.server].route.path:
 				return "NOT_READY"

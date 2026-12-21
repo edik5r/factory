@@ -153,9 +153,8 @@ func list_products(index: int) -> void:
 		listings.remove_child(child)
 		child.queue_free()
 	var ids := []
-	var products := Catalog.sale_ids()
-	if session.stock and session.stock.dc.open:
-		products.append_array(Catalog.DC_ITEMS)
+	var tier := Shop.max_tier(session.stock) if session.stock else 1
+	var products := Catalog.sale_ids_tier(tier)
 	for id: String in products:
 		var def := Catalog.get_def(id)
 		var group := 1 if def.has("port") else (3 if def.kind=="material" else 2)
@@ -223,7 +222,7 @@ func refresh() -> void:
 			btn.queue_redraw()
 			btn.tooltip_text = describe(item.def_id)+"   •   "+item.uid if item else ""
 			btn.text = str(i+1) if not item else ""
-			btn.badge = ("×"+str(item.qty) if item.def_id=="fasteners" else item.uid) if item else ""
+			btn.badge = ("×"+str(item.qty) if Catalog.get_def(item.def_id).stack_limit>1 else item.uid) if item else ""
 			btn.add_theme_color_override("font_color",Color("ffffff" if item else "94adbb"))
 	build.disabled = true
 	summary.text = trk("pick")

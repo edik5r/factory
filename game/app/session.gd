@@ -280,7 +280,7 @@ func allow(key: String, limit: int) -> bool:
 func command(sid: Variant, cmd: Variant) -> void:
 	if rejected or not friend or multiplayer.get_remote_sender_id()!=friend or not allow("cmd",20):
 		return
-	if not sid is String or sid!=auth or not cmd is Dictionary or var_to_bytes(cmd).size()>1024:
+	if not sid is String or sid!=auth or not cmd is Dictionary or var_to_bytes(cmd).size()>16384:
 		answer.rpc_id(friend,service.result("UNAUTHORIZED"))
 		return
 	var reply: Dictionary = service.execute(cmd,context("p2",auth,remote))

@@ -2,7 +2,7 @@ extends RefCounted
 
 var root: String
 var recovery := {}
-const MAX_BYTES := 1048576
+const MAX_BYTES := 8388608
 
 func _init(base_dir: String = "user://saves") -> void:
 	root = ProjectSettings.globalize_path(base_dir)

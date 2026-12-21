@@ -15,8 +15,8 @@
 
 ## Проверки v0.7.5 (21.12.2026, Godot 4.7.2.stable, Windows x64)
 
-- **PASS** `tools/test_all.py`: `import`, `unit` (**1294 checks, 0 failures**, 0 утечек RID/ObjectDB), `ui`, `workshop`, `pc`, `datacenter`, `network` (ENet 2 отдельных процесса на `127.0.0.1`).
-- **PASS** Windows x64 Debug Export: `dist/SiliconFactory_v0.7.5_Windows_x64.zip` (SHA256 `249AE533ADDA49EE04035B7FAB193C26D1CEB320FB2B3AC0CFECA04128CFBED8`), `SiliconFactory.exe` (SHA256 `51498B72B3A237F882EBD7D1787F06A4BC1EAF0572DAAB93837ADCFD3CFDC107`), `SiliconFactory.pck` (SHA256 `296FAB4BFD62721A4EBD3002CBCFA37F079367FAE836D7F7E6F3A331A1ADF98A`), два чистых запуска EXE с кодом 0.
+- **PASS** `tools/test_all.py`: `import`, `unit` (**1316 checks, 0 failures**, 0 утечек RID/ObjectDB, включая `audit_fixes`), `ui`, `workshop`, `pc`, `datacenter`, `network` (ENet 2 отдельных процесса на `127.0.0.1`).
+- **PASS** Windows x64 Debug Export: `dist/SiliconFactory_v0.7.5_Windows_x64.zip` (SHA256 `BDEA184B1326128DB790CCFE50D880DF680D50407F427D78009BA3EBC53802AF`), `SiliconFactory.exe` (SHA256 `51498B72B3A237F882EBD7D1787F06A4BC1EAF0572DAAB93837ADCFD3CFDC107`), `SiliconFactory.pck` (SHA256 `6DB30584CEB938D69A8576699A8A93FC994C13CDA1E0736DBEBAC50650B75F54`), чистые запуски EXE с кодом 0.
 - **NOT RUN**: ручное прохождение всей кампании T1–T5 с физической клавиатурой/мышью, тест на двух физических ПК (LAN/WAN), замеры FPS на 500+ объектах (передано в M8/M9 Astra).
 
 ---

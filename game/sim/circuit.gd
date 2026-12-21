@@ -340,6 +340,14 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 					return "STALE"
 			var idef := Cat.get_def(dev_id)
 			var limit := int(idef.stack_limit)
+			var has_space := false
+			if limit > 1:
+				for st: Variant in bag:
+					if st and st.def_id == dev_id and int(st.qty) < limit:
+						has_space = true
+						break
+			if not has_space and bag.find(null) < 0:
+				return "NO_SPACE"
 			# Consume inputs
 			for req_id: String in inputs:
 				var left := int(inputs[req_id])

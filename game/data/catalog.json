@@ -858,7 +858,8 @@
         ],
         "cooler_type": "liquid",
         "removal_cap_w": 350,
-        "peak_w": 0
+        "peak_w": 0,
+        "k_w_per_c": 14
       }
     },
     {
@@ -2081,7 +2082,7 @@
         "contact_gold": 1
       },
       "outputs": {
-        "module_basic": 1
+        "module_basic": 2
       }
     },
     {
@@ -2135,7 +2136,7 @@
         "module_basic": 1
       },
       "outputs": {
-        "ram_cirrus_16": 1
+        "ram_cirrus_16": 2
       }
     },
     {
@@ -2150,7 +2151,7 @@
         "module_basic": 2
       },
       "outputs": {
-        "psu_forge_350": 1
+        "psu_forge_350": 2
       }
     },
     {
@@ -2223,7 +2224,7 @@
         "electronic_parts": 1
       },
       "outputs": {
-        "control_board": 1
+        "control_board": 2
       }
     },
     {
@@ -2265,7 +2266,7 @@
         "wire_copper": 2
       },
       "outputs": {
-        "fan_module": 1
+        "fan_module": 2
       }
     },
     {

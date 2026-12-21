@@ -11,7 +11,7 @@ var hud: Control
 var models := {}
 var wires := {}
 var cables3d := {}
-var last_cables3d := {}
+var last_cables3d := []
 var servers := {}
 var lines := {}
 var last_layout := []
@@ -89,14 +89,15 @@ func sync() -> void:
 
 func sync_cables3d(stock: Dictionary) -> void:
 	var routes: Dictionary = stock.get("cables3d",{}).get("routes",{})
-	if routes==last_cables3d:
+	var hot_edges: Dictionary = session.live.get("hot_cables",{})
+	var snap := [routes, hot_edges]
+	if snap==last_cables3d:
 		return
-	last_cables3d = routes.duplicate(true)
+	last_cables3d = snap.duplicate(true)
 	for m: Variant in cables3d.values():
 		if is_instance_valid(m):
 			m.free()
 	cables3d.clear()
-	var hot_edges: Dictionary = session.live.get("hot_cables",{})
 	for key: String in routes:
 		cables3d[key] = CableView.render_route(self,routes[key],hot_edges.has(key))
 
@@ -185,9 +186,10 @@ func preview(eye: Camera3D) -> void:
 	request.clear()
 	if point is Vector3 and point.distance_to(session.local.position)<12:
 		var p := {"def_id":bag()[slot].def_id,"x":floori(point.x)+8,"z":floori(point.z)+8,"rotation":angle}
-		reason = Grid.check(session.stock.placed,p,session.local.position,session.view.players)
+		var bounds: Rect2i = preload("res://game/domain/research.gd").max_bounds(session.stock)
+		reason = Grid.check(session.stock.placed,p,session.local.position,session.view.players,bounds)
 		request = {"slot":slot,"item":uid,"x":p.x,"z":p.z,"rotation":angle}
-		if p.x>=0 and p.x<16 and p.z>=0 and p.z<16:
+		if p.x>=0 and p.x<bounds.position.x+bounds.size.x+1 and p.z>=0 and p.z<bounds.position.y+bounds.size.y+1:
 			var size := Grid.footprint(p)
 			ghost.position = Grid.center(p)-Vector3.UP
 			silhouette.rotation_degrees.y = -angle

@@ -56,7 +56,7 @@ static func measure(p: Dictionary) -> Dictionary:
 	if cpu:
 		m.cpu_score = cpu_score(cpu.cores,cpu.threads,cpu.ghz,cpu.ipc)
 		if cooler:
-			m.temp += float(cpu.peak_w)/cooler.k_w_per_c
+			m.temp += float(cpu.peak_w)/maxf(1.0,float(cooler.get("k_w_per_c",10.0)))
 	m.input = input_w(m.peak,psu.efficiency) if psu else 0.0
 	m.bandwidth = mini(board.get("channels",0),m.dimms)*speed*0.008
 	m.latency = 2000.0*cas/speed if speed else 0.0

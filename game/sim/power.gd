@@ -162,6 +162,13 @@ static func solve(s: Dictionary, tick: int, dt: float = 0.1, commit: bool = fals
 			var pw_w := float(def.stats.get("peak_w", 0.0))
 			if def.id == "relay_unit" or def.id == "contactor_unit":
 				pw_w = float(def.stats.get("coil_w", 5.0)) if bool(pw.relays.get(uid, true)) else 0.0
+			elif def.kind == "machine":
+				var mstate: Dictionary = s.get("prod", {}).get("machines", {}).get(uid, {})
+				var rid: String = String(mstate.get("recipe", ""))
+				if rid != "" and not mstate.get("reserved", {}).is_empty():
+					pw_w = float(Cat.recipe(rid).get("power_w", pw_w))
+				else:
+					pw_w = maxf(10.0, pw_w * 0.05)
 			if pw_w > 0.0:
 				loads[uid] = {"demand_w": pw_w, "priority": 2 if def.kind in ["cooling", "network"] else 1, "min_frac": float(def.stats.get("min_power_fraction", 0.5))}
 
@@ -379,6 +386,7 @@ static func _solve_island(s: Dictionary, pw: Dictionary, island: Array, island_e
 					var deliv_j := used_bat * (avail / bat_discharge_cap) * dt
 					pw.batteries[bat.uid] = maxf(0.0, bat.stored - deliv_j / eff_d)
 		elif surplus_for_bat > 0.0:
+			var solar_left := maxf(0.0, supply_solar - used_solar)
 			for bat: Dictionary in isl_bats:
 				var cap_j := float(bat.def.stats.capacity_j)
 				var eff_c := float(bat.def.stats.eff_c)
@@ -390,9 +398,9 @@ static func _solve_island(s: Dictionary, pw: Dictionary, island: Array, island_e
 					var actual_in_w := (stored_add / eff_c) / maxf(dt, 0.001)
 					pw.batteries[bat.uid] = bat.stored + stored_add
 					surplus_for_bat = maxf(0.0, surplus_for_bat - actual_in_w)
-					# If solar didn't cover charging, bill grid for the charging power
-					var grid_charge := maxf(0.0, actual_in_w - maxf(0.0, supply_solar - used_solar))
-					out.grid_draw_w += grid_charge
+					var from_solar := minf(actual_in_w, solar_left)
+					solar_left = maxf(0.0, solar_left - from_solar)
+					out.grid_draw_w += maxf(0.0, actual_in_w - from_solar)
 
 	# Evaluate cable ampacity, heating, breakers, fuses, and meters
 	for ek: String in island_edges:

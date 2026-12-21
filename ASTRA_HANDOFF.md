@@ -54,7 +54,7 @@
 
 - **PASS `tools/test_all.py`** (Godot 4.7.2, Windows x64):
   - `import`: чистый импорт без ошибок и предупреждений.
-  - `unit`: **1294 проверки, 0 ошибок** (все 29 групп: `m75_corporation`, `m7_progression`, `m6_automation`, `m5_production`, `m4_engineering`, `cabling`, `islands`, `dc_save`, `dc`, `flow`, `clinic`, `bench_pointer`, `pc_save`, `pc`, `hardware`, `main`, `pointer`, `conservation`, `workshop_ui`, `migration`, `grid`, `economy`, `catalog`, `determinism`, `continue`, `save`, `packets`, `session`, `world`, `commands`, `movement`).
+  - `unit`: **1316 проверок, 0 ошибок** (все 30 групп, включая `audit_fixes`, `m75_corporation`, `m7_progression`, `m6_automation`, `m5_production`, `m4_engineering`, `cabling`, `islands`, `dc_save`, `dc`, `flow`, `clinic`, `bench_pointer`, `pc_save`, `pc`, `hardware`, `main`, `pointer`, `conservation`, `workshop_ui`, `migration`, `grid`, `economy`, `catalog`, `determinism`, `continue`, `save`, `packets`, `session`, `world`, `commands`, `movement`).
   - `ui`, `workshop`, `pc`, `datacenter`: PASS.
   - `network` (2 отдельных процесса ENet на `127.0.0.1`): PASS.
 - **PASS Windows x64 Debug Export**: собран `dist/SiliconFactory_v0.7.5_Windows_x64.zip`, проверены EXE и PCK.

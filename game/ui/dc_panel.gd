@@ -168,7 +168,7 @@ func open(target: String) -> void:
 	show()
 	message_until = 0
 	refresh()
-	if session.stock.placed.get(target,{}).get("def_id")=="rack_12u":
+	if session.stock.placed.get(target,{}).get("def_id") in DC.RACK_TYPES:
 		select_value(rack,target)
 		refresh()
 	if not unlock.disabled:
@@ -253,7 +253,8 @@ func cut() -> void:
 func port_name(id: String, n: int) -> String:
 	var device := "NIC"
 	if session.stock.placed.has(id):
-		device = trk("dc_switch" if session.stock.placed[id].def_id=="switch_1g" else "dc_gate")
+		var def_id: String = session.stock.placed[id].def_id
+		device = trk("dc_switch" if def_id in DC.SWITCH_TYPES else "dc_gate")
 	return "%s %s · %02d"%[device,id,n]
 
 func network(s: Dictionary) -> void:
@@ -305,8 +306,8 @@ func refresh() -> void:
 	var racks := {}
 	var shells := {}
 	for id: String in s.placed:
-		if s.placed[id].def_id=="rack_12u":
-			racks[id] = Cat.title("rack_12u",menu.lang)+"   ·   "+id
+		if s.placed[id].def_id in DC.RACK_TYPES:
+			racks[id] = Cat.title(s.placed[id].def_id,menu.lang)+"   ·   "+id
 	for item: Variant in s.bags[session.my_id]:
 		if item and item.def_id==DC.SHELL and s.biz.packed.has(item.uid):
 			shells[item.uid] = Cat.title(DC.SHELL,menu.lang)+"   ·   "+item.uid
@@ -342,7 +343,9 @@ func monitor(uid: String) -> void:
 		details.text = trk("dc_load")%[m.cpu_score-free.cpu_score,m.cpu_score,m.gpu_score-free.gpu_score,m.gpu_score]
 		details.text += "\n"+trk("dc_data")%[m.ram_gb-free.ram_gb,m.ram_gb,m.storage_gb-free.storage_gb,m.storage_gb]
 		details.text += "\nIOPS %d/%d    •    VRAM %d/%d"%[m.iops-free.iops,m.iops,m.vram_gb-free.vram_gb,m.vram_gb]
-		details.text += "\n"+trk("dc_temp")%[m.temp,m.peak]
+		var cur_temp: float = float(node.get("temp_c", m.temp))
+		var p_frac: float = float(node.get("power_fraction", 0.0))
+		details.text += "\n"+trk("dc_temp")%[cur_temp,m.peak] + "  (PWR %d%%)" % roundi(p_frac * 100.0)
 		details.text += "\n"+trk("dc_speed")%[node.mbps,node.route.ms]
 		var path: String = "  →  ".join(node.route.path)
 		details.text += "\n"+(path if path else trk("dc_isolated"))

@@ -103,6 +103,14 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 			var bag: Array = s.bags[actor]
 			var idef := Cat.get_def(d.def_id)
 			var limit := int(idef.stack_limit)
+			var free_cap := 0
+			for st: Variant in bag:
+				if st == null:
+					free_cap += limit
+				elif limit > 1 and st.def_id == d.def_id:
+					free_cap += limit - int(st.qty)
+			if free_cap < d.qty:
+				return "NO_SPACE"
 			var left: int = d.qty
 			if limit > 1:
 				for st: Variant in bag:
@@ -165,7 +173,10 @@ static func _can_accept(s: Dictionary, uid: String, item_id: String) -> bool:
 			return false
 		return cur + 1 <= Production.MAX_PER_STACK
 	var cap := WAREHOUSE_MAX if def.id == "auto_warehouse" else BUFFER_MAX
+	var max_types := 96 if def.id == "auto_warehouse" else 4
 	var buf: Dictionary = s.auto.buffers.get(uid, {})
+	if not buf.has(item_id) and buf.size() >= max_types:
+		return false
 	return int(buf.get(item_id, 0)) + 1 <= cap
 
 static func _remove_one(s: Dictionary, uid: String, item_id: String) -> bool:

@@ -182,5 +182,8 @@ static func available(id: String) -> bool:
 static func sale_ids() -> Array:
 	return _items.keys().filter(available) if ready() else []
 
+static func sale_ids_tier(max_tier: int) -> Array:
+	return _items.keys().filter(func(id: String) -> bool: return _items[id].tier <= max_tier) if ready() else []
+
 static func title(id: String, lang: int) -> String:
 	return get_def(id).get("name_ru" if lang==0 else "name_en",id)

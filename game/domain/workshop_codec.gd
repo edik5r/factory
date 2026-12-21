@@ -31,6 +31,9 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		out.bags[id] = []
 		if not read_container(raw.bags.get(id),24,out.bags[id],seen,out.next,raw.dc.open):
 			return {}
+	if not prog_state(raw.get("prog"),out):
+		return {}
+	var plot_bounds: Rect2i = Research.max_bounds(out)
 	for uid: Variant in raw.placed:
 		var p: Variant = raw.placed[uid]
 		if not unique(uid,seen,out.next) or not p is Dictionary or p.size()!=4 or not p.get("def_id") is String or not (Catalog.available(p.def_id) or raw.dc.open and Catalog.known(p.def_id)):
@@ -40,7 +43,7 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 			if not Catalog.whole(p.get(k),0,270):
 				return {}
 			obj[k] = int(p[k])
-		if not Catalog.get_def(p.def_id).has("port") or Grid.check(out.placed,obj,Grid.center(obj),{})!="OK":
+		if not Catalog.get_def(p.def_id).has("port") or Grid.check(out.placed,obj,Grid.center(obj),{},plot_bounds)!="OK":
 			return {}
 		out.placed[uid] = obj
 	var used := {}
@@ -59,8 +62,6 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 	if not prod_state(raw.get("prod"),out):
 		return {}
 	if not auto_state(raw.get("auto"),out):
-		return {}
-	if not prog_state(raw.get("prog"),out):
 		return {}
 	if not corp_state(raw.get("corp"),out):
 		return {}
@@ -89,7 +90,7 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		out.ledger.append([previous,row[1],row[2],int(row[3]),int(row[4])])
 	var prod_active: bool = not out.prod.machines.is_empty() or not out.prod.produced_types.is_empty() or not out.prod.circuits.is_empty()
 	var auto_active: bool = not out.auto.edges.is_empty() or not out.auto.buffers.is_empty() or not out.auto.rules.is_empty()
-	var prog_active: bool = int(out.prog.tier) > 1 or out.prog.plots.size() > 1 or bool(out.prog.rescue_used) or int(out.prog.surplus_sold_cents) > 0 or not out.prog.deposits.is_empty()
+	var prog_active: bool = int(out.prog.tier) > (2 if out.dc.open else 1) or out.prog.plots.size() > 1 or bool(out.prog.rescue_used) or int(out.prog.surplus_sold_cents) > 0 or not out.prog.deposits.is_empty()
 	var corp_active: bool = not out.corp.miners.is_empty() or not out.corp.ai_models.is_empty() or not out.corp.products.is_empty() or int(out.corp.earned_mining) > 0 or int(out.corp.earned_ai) > 0 or int(out.corp.earned_products) > 0
 	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or prod_active or auto_active or prog_active or corp_active
 	if not advanced_econ and out.ledger.size()<500 and out.cash!=balance:
@@ -177,7 +178,7 @@ static func datacenter(raw: Variant, out: Dictionary, seen: Dictionary, tick: in
 		var b: Variant = raw.servers[id]
 		if not unique(id,seen,out.next) or not b is Dictionary or b.size()!=4 or not b.get("rack") is String or not b.get("on") is bool:
 			return false
-		if b.on and not dc.started or not Catalog.whole(b.get("u"),1,11) or not DC.fits(out,b.rack,int(b.u)):
+		if b.on and not dc.started or not Catalog.whole(b.get("u"),1,23) or not DC.fits(out,b.rack,int(b.u)):
 			return false
 		if not b.get("jobs") is Dictionary or b.jobs.size()>2:
 			return false
@@ -240,7 +241,7 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 		return false
 	var kinds := {}
 	for id: String in raw.sold:
-		if not Catalog.available(id) or not Catalog.whole(raw.sold[id],1,1000000000):
+		if not (Catalog.available(id) or out.dc.open and Catalog.known(id)) or not Catalog.whole(raw.sold[id],1,1000000000):
 			return false
 		var kind: String = Catalog.get_def(id).kind
 		if not H.slot_for({},kind):
@@ -319,7 +320,7 @@ static func read_parts(items: Dictionary, out: Dictionary, seen: Dictionary) -> 
 		var item: Variant = items[slot]
 		if slot not in H.SLOTS or not item is Dictionary or item.size()!=3 or not Catalog.whole(item.get("qty"),1,1):
 			return false
-		if not item.get("def_id") is String or not (Catalog.available(item.def_id) or out.dc.open and item.def_id==DC.SHELL) or not unique(item.get("uid"),seen,out.next):
+		if not item.get("def_id") is String or not (Catalog.available(item.def_id) or out.dc.open and Catalog.known(item.def_id)) or not unique(item.get("uid"),seen,out.next):
 			return false
 		item.qty = 1
 		if Catalog.get_def(item.def_id).kind!=slot.rstrip("1234"):

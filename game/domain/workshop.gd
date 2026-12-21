@@ -27,6 +27,25 @@ static func initial() -> Dictionary:
 	return {"dc":DC.initial(),"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial(),"auto":Logistics.initial(),"prog":Research.initial(),"corp":Corp.initial(),"biz":Bench.initial(),"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
 		"store":slots(Catalog.setting("crate_slots")),"bags":{},"placed":{},"links":[]}
 
+static func _remove_blocked(state: Dictionary, uid: String) -> bool:
+	if DC.protected(state, uid) or Cabling.has_routes(state, uid):
+		return true
+	if state.has("prod") and state.prod.machines.has(uid):
+		var m: Dictionary = state.prod.machines[uid]
+		if not m.inputs.is_empty() or not m.reserved.is_empty() or not m.outputs.is_empty():
+			return true
+	if state.has("auto"):
+		if not state.auto.buffers.get(uid, {}).is_empty():
+			return true
+		for e: Dictionary in state.auto.edges.values():
+			if e.src == uid or e.dst == uid:
+				return true
+	if state.has("prog"):
+		for dep: Dictionary in state.prog.deposits.values():
+			if dep.get("extractor", "") == uid:
+				return true
+	return false
+
 static func near_store(state: Dictionary, pos: Vector3) -> bool:
 	for p: Dictionary in state.placed.values():
 		if p.def_id=="storage_crate" and Grid.center(p).distance_to(pos)<=3:
@@ -58,7 +77,7 @@ static func apply(state: Dictionary, kind: String, data: Dictionary, actor: Stri
 		return Corp.apply(state,kind,data,tick,max_tier(state))
 	if kind in DC.COMMANDS:
 		return DC.apply(state,kind,data,actor,pos,tick)
-	if kind=="remove_entity" and data.get("item") is String and (DC.protected(state,data.item) or Cabling.has_routes(state,data.item)):
+	if kind=="remove_entity" and data.get("item") is String and _remove_blocked(state,data.item):
 		return "BUSY"
 	if kind in ["connect_ports","disconnect_ports"]:
 		for key: String in ["a","b"]:

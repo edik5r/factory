@@ -62,7 +62,7 @@ static func counter(n: Variant) -> bool:
 	return number(n) and n >= 0 and n <= 9007199254740991 and int(n) == n
 
 static func valid_position(pos: Variant) -> bool:
-	return pos is Array and pos.size() == 3 and number(pos[0]) and number(pos[1]) and number(pos[2]) and absf(pos[0]) <= 7.7 and absf(pos[2]) <= 7.7 and pos[1] >= 0.9 and pos[1] <= 4.1
+	return pos is Array and pos.size() == 3 and number(pos[0]) and number(pos[1]) and number(pos[2]) and absf(pos[0]) <= 25.0 and absf(pos[2]) <= 25.0 and pos[1] >= 0.9 and pos[1] <= 4.1
 
 static func from_dto(d: Dictionary) -> Dictionary:
 	var bad := {"ok":false,"code":"CORRUPT"}
