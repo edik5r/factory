@@ -102,7 +102,7 @@ func connected() -> void:
 			finish(1)
 			return
 		stage = 6
-		s.command.rpc_id(1,old,{"protocol":4,"command_id":9,"kind":"toggle_switch","payload":{}})
+		s.command.rpc_id(1,old,{"protocol":5,"command_id":9,"kind":"toggle_switch","payload":{}})
 		return
 	if scenario != "basic":
 		finish(1)
@@ -152,7 +152,7 @@ func reply(r: Dictionary) -> void:
 		stage += 1
 		match stage:
 			21:
-				s.command.rpc_id(1,s.session_id,{"protocol":4,"command_id":1,"kind":"buy","payload":{"def_id":"rack_frame","qty":1}})
+				s.command.rpc_id(1,s.session_id,{"protocol":5,"command_id":1,"kind":"buy","payload":{"def_id":"rack_frame","qty":1}})
 			22:
 				s.submit_command("move_item",{"src":"store","from":0,"dst":"bag","to":0,"qty":1,"item":"e1"})
 			23:
@@ -163,7 +163,7 @@ func reply(r: Dictionary) -> void:
 		Input.action_press("move_forward")
 	elif stage == 2 and r.ok:
 		stage = 3
-		s.command.rpc_id(1,s.session_id,{"protocol":4,"command_id":2,"kind":"toggle_switch","payload":{}})
+		s.command.rpc_id(1,s.session_id,{"protocol":5,"command_id":2,"kind":"toggle_switch","payload":{}})
 	elif stage == 3 and r.ok:
 		stage = 4
 		s.submit_command("claim_lease",{})
@@ -172,7 +172,7 @@ func reply(r: Dictionary) -> void:
 		s.submit_command("toggle_switch",{"player_id":"p1"})
 	elif stage == 6 and r.code=="UNAUTHORIZED":
 		stage = 7
-		s.hello.rpc_id(1,4,"0.1.0-datacenter-1","Friend","")
+		s.hello.rpc_id(1,5,"0.5.0-factory-1","Friend","")
 
 func _process(_dt: float) -> bool:
 	if not s or done:

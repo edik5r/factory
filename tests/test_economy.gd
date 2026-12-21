@@ -15,7 +15,7 @@ func reset() -> void:
 func send(kind: String, data: Dictionary, actor: String="p1", repeat: bool=false) -> Dictionary:
 	if not repeat:
 		seq += 1
-	return service.execute({"protocol":4,"command_id":seq,"kind":kind,"payload":data},
+	return service.execute({"protocol":5,"command_id":seq,"kind":kind,"payload":data},
 		{"authenticated":true,"player_id":actor,"session_id":actor,"position":pos})
 
 func buy(id: String, qty: Variant, actor: String="p1") -> Dictionary:

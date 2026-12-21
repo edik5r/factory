@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "datacenter-1",
+  "catalog_version": "factory-1",
   "game_constants": {
     "starting_cash_cents": 150000,
     "sale_price_factor": 0.5,
@@ -535,7 +535,8 @@
           2
         ],
         "capacity_u": 24
-      }
+      },
+      "port": "network"
     },
     {
       "id": "server_case_2u",
@@ -629,7 +630,8 @@
         "uplink_mbps": 1000,
         "latency_ms": 2,
         "peak_w": 25
-      }
+      },
+      "port": "network"
     },
     {
       "id": "grid_supply_v1",
@@ -649,7 +651,8 @@
         "tier": "V1",
         "max_output_w": 4000,
         "tariff_cents_kwh": 20
-      }
+      },
+      "port": "power"
     },
     {
       "id": "bus_v1",
@@ -669,7 +672,8 @@
         "tier": "V1",
         "max_output_w": 4000,
         "ports": 8
-      }
+      },
+      "port": "power"
     },
     {
       "id": "battery_v1",
@@ -692,7 +696,8 @@
         "max_discharge_w": 1200,
         "eff_c": 0.9,
         "eff_d": 0.9
-      }
+      },
+      "port": "power"
     },
     {
       "id": "solar_v1",
@@ -711,7 +716,8 @@
         ],
         "tier": "V1",
         "max_output_w": 500
-      }
+      },
+      "port": "power"
     },
     {
       "id": "generator_v2",
@@ -732,7 +738,8 @@
         "max_output_w": 10000,
         "fuel_id": "fuel_cell",
         "joules_per_unit": 7200000
-      }
+      },
+      "port": "power"
     },
     {
       "id": "transformer_v2_v1",
@@ -753,7 +760,8 @@
         "output_tier": "V1",
         "max_output_w": 6000,
         "efficiency": 0.92
-      }
+      },
+      "port": "power"
     },
     {
       "id": "ac_basic",
@@ -772,7 +780,8 @@
         ],
         "peak_w": 500,
         "removal_cap_w": 1800
-      }
+      },
+      "port": "power"
     },
     {
       "id": "pump_loop",
@@ -791,7 +800,8 @@
         ],
         "peak_w": 80,
         "flow_l_s": 0.5
-      }
+      },
+      "port": "liquid"
     },
     {
       "id": "radiator_loop",
@@ -810,7 +820,8 @@
         ],
         "peak_w": 120,
         "removal_cap_w": 3000
-      }
+      },
+      "port": "liquid"
     },
     {
       "id": "reservoir_loop",
@@ -828,7 +839,8 @@
           1
         ],
         "capacity_l": 20
-      }
+      },
+      "port": "liquid"
     },
     {
       "id": "coldplate_loop",
@@ -867,7 +879,8 @@
         "rate_items_s": 2,
         "buffer_units": 4,
         "peak_w": 15
-      }
+      },
+      "port": "logistics"
     },
     {
       "id": "splitter_basic",
@@ -886,7 +899,8 @@
         ],
         "rate_items_s": 2,
         "peak_w": 20
-      }
+      },
+      "port": "logistics"
     },
     {
       "id": "controller_basic",
@@ -905,7 +919,8 @@
         ],
         "max_rules": 8,
         "peak_w": 20
-      }
+      },
+      "port": "logistics"
     },
     {
       "id": "extractor_basic",
@@ -924,7 +939,8 @@
         ],
         "rate_items_s": 0.5,
         "peak_w": 1600
-      }
+      },
+      "port": "power"
     },
     {
       "id": "ore_copper",
@@ -1209,7 +1225,8 @@
         "output_slots": 4,
         "peak_w": 250,
         "min_power_fraction": 0.5
-      }
+      },
+      "port": "power"
     },
     {
       "id": "smelter_basic",
@@ -1230,7 +1247,8 @@
         "output_slots": 4,
         "peak_w": 450,
         "min_power_fraction": 0.5
-      }
+      },
+      "port": "power"
     },
     {
       "id": "former_basic",
@@ -1251,7 +1269,8 @@
         "output_slots": 4,
         "peak_w": 300,
         "min_power_fraction": 0.5
-      }
+      },
+      "port": "power"
     },
     {
       "id": "pcb_station",
@@ -1272,7 +1291,8 @@
         "output_slots": 4,
         "peak_w": 350,
         "min_power_fraction": 0.5
-      }
+      },
+      "port": "power"
     },
     {
       "id": "assembler_basic",
@@ -1293,7 +1313,8 @@
         "output_slots": 4,
         "peak_w": 550,
         "min_power_fraction": 0.5
-      }
+      },
+      "port": "power"
     },
     {
       "id": "separator_basic",
@@ -1314,7 +1335,8 @@
         "output_slots": 4,
         "peak_w": 600,
         "min_power_fraction": 0.5
-      }
+      },
+      "port": "power"
     },
     {
       "id": "refiner_basic",
@@ -1335,7 +1357,8 @@
         "output_slots": 4,
         "peak_w": 850,
         "min_power_fraction": 0.5
-      }
+      },
+      "port": "power"
     },
     {
       "id": "chipfab_basic",
@@ -1356,6 +1379,613 @@
         "output_slots": 4,
         "peak_w": 2400,
         "min_power_fraction": 0.5
+      },
+      "port": "power"
+    },
+    {
+      "id": "cpu_server_c16",
+      "kind": "cpu",
+      "tier": 2,
+      "title_key": "item.cpu_server_c16",
+      "name_ru": "Серверный CPU Forge S16",
+      "name_en": "Forge S16 Server CPU",
+      "buy_cents": 42000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "socket": "s2",
+        "cores": 16,
+        "threads": 32,
+        "ghz": 3.2,
+        "ipc": 1.25,
+        "igpu": false,
+        "max_mtps": 3600,
+        "idle_w": 25,
+        "peak_w": 180,
+        "max_temp_c": 95
+      }
+    },
+    {
+      "id": "gpu_compute_16",
+      "kind": "gpu",
+      "tier": 3,
+      "title_key": "item.gpu_compute_16",
+      "name_ru": "Вычислительный GPU Flux C16",
+      "name_en": "Flux C16 Compute GPU",
+      "buy_cents": 64000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "gpu_score": 190,
+        "vram_gb": 16,
+        "length_mm": 295,
+        "slots": 2,
+        "interface": "g4",
+        "peak_w": 280,
+        "idle_w": 25
+      }
+    },
+    {
+      "id": "nic_10g",
+      "kind": "network",
+      "tier": 2,
+      "title_key": "item.nic_10g",
+      "name_ru": "Сетевой адаптер 10G",
+      "name_en": "10G Network Adapter",
+      "buy_cents": 8500,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "network",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "ports": 2,
+        "capacity_mbps": 10000,
+        "latency_ms": 0.2,
+        "peak_w": 10
+      }
+    },
+    {
+      "id": "router_core",
+      "kind": "network",
+      "tier": 3,
+      "title_key": "item.router_core",
+      "name_ru": "Магистральный маршрутизатор",
+      "name_en": "Core Router",
+      "buy_cents": 24000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "network",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "ports": 8,
+        "capacity_mbps": 10000,
+        "latency_ms": 0.4,
+        "peak_w": 35
+      }
+    },
+    {
+      "id": "cable_tray",
+      "kind": "cable_infra",
+      "tier": 2,
+      "title_key": "item.cable_tray",
+      "name_ru": "Кабельный лоток",
+      "name_en": "Cable Tray",
+      "buy_cents": 1500,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "network",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "max_cables": 8,
+        "mount_height_m": 2.35
+      }
+    },
+    {
+      "id": "cable_clip",
+      "kind": "cable_infra",
+      "tier": 2,
+      "title_key": "item.cable_clip",
+      "name_ru": "Кабельный органайзер",
+      "name_en": "Cable Organizer",
+      "buy_cents": 400,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "max_cables": 4,
+        "mount_height_m": 0.2
+      }
+    },
+    {
+      "id": "junction_power",
+      "kind": "cable_infra",
+      "tier": 2,
+      "title_key": "item.junction_power",
+      "name_ru": "Силовая распредкоробка",
+      "name_en": "Power Junction Box",
+      "buy_cents": 3500,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "ports": 6,
+        "tier": "V1",
+        "max_output_w": 6000
+      }
+    },
+    {
+      "id": "junction_net",
+      "kind": "cable_infra",
+      "tier": 2,
+      "title_key": "item.junction_net",
+      "name_ru": "Сетевая распредкоробка",
+      "name_en": "Network Patch Box",
+      "buy_cents": 3500,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "network",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "ports": 6,
+        "capacity_mbps": 1000,
+        "latency_ms": 0.1,
+        "peak_w": 5
+      }
+    },
+    {
+      "id": "pipe_manifold",
+      "kind": "cable_infra",
+      "tier": 2,
+      "title_key": "item.pipe_manifold",
+      "name_ru": "Коллектор охлаждения",
+      "name_en": "Coolant Manifold",
+      "buy_cents": 4000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "liquid",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "ports": 6,
+        "max_flow_l_s": 2.0
+      }
+    },
+    {
+      "id": "breaker_panel",
+      "kind": "power",
+      "tier": 2,
+      "title_key": "item.breaker_panel",
+      "name_ru": "Щит автоматов",
+      "name_en": "Circuit Breaker Panel",
+      "buy_cents": 6500,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V1",
+        "rated_a": 25.0,
+        "max_output_w": 6000,
+        "ports": 6,
+        "trip_s": 2.0
+      }
+    },
+    {
+      "id": "fuse_box",
+      "kind": "power",
+      "tier": 2,
+      "title_key": "item.fuse_box",
+      "name_ru": "Блок предохранителей",
+      "name_en": "Fuse Box",
+      "buy_cents": 4200,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V1",
+        "rated_a": 16.0,
+        "max_output_w": 3840,
+        "ports": 4,
+        "blow_factor": 1.25
+      }
+    },
+    {
+      "id": "relay_unit",
+      "kind": "power",
+      "tier": 2,
+      "title_key": "item.relay_unit",
+      "name_ru": "Силовое реле",
+      "name_en": "Power Relay",
+      "buy_cents": 3800,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V1",
+        "rated_a": 20.0,
+        "max_output_w": 4800,
+        "ports": 2,
+        "coil_w": 5
+      }
+    },
+    {
+      "id": "contactor_unit",
+      "kind": "power",
+      "tier": 3,
+      "title_key": "item.contactor_unit",
+      "name_ru": "Промышленный контактор",
+      "name_en": "Industrial Contactor",
+      "buy_cents": 9500,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V2",
+        "rated_a": 40.0,
+        "max_output_w": 19200,
+        "ports": 4,
+        "coil_w": 12
+      }
+    },
+    {
+      "id": "power_meter",
+      "kind": "power",
+      "tier": 2,
+      "title_key": "item.power_meter",
+      "name_ru": "Электросчётчик",
+      "name_en": "Power Meter",
+      "buy_cents": 3200,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V1",
+        "max_output_w": 10000,
+        "ports": 2,
+        "peak_w": 2
+      }
+    },
+    {
+      "id": "ups_unit",
+      "kind": "power",
+      "tier": 2,
+      "title_key": "item.ups_unit",
+      "name_ru": "ИБП резервный",
+      "name_en": "Backup UPS",
+      "buy_cents": 16000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V1",
+        "capacity_j": 1800000,
+        "max_charge_w": 600,
+        "max_discharge_w": 1500,
+        "eff_c": 0.92,
+        "eff_d": 0.92,
+        "ports": 4
+      }
+    },
+    {
+      "id": "converter_dc",
+      "kind": "power",
+      "tier": 3,
+      "title_key": "item.converter_dc",
+      "name_ru": "Преобразователь напряжения",
+      "name_en": "Voltage Converter",
+      "buy_cents": 14000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "input_tier": "V1",
+        "output_tier": "V2",
+        "max_output_w": 4000,
+        "efficiency": 0.94,
+        "ports": 2
+      }
+    },
+    {
+      "id": "multimeter_tool",
+      "kind": "tool",
+      "tier": 1,
+      "title_key": "item.multimeter_tool",
+      "name_ru": "Цифровой мультиметр",
+      "name_en": "Digital Multimeter",
+      "buy_cents": 4500,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "max_v": 1000,
+        "precision": 0.01
+      }
+    },
+    {
+      "id": "fuse_cartridge",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.fuse_cartridge",
+      "name_ru": "Плавкий предохранитель 16A",
+      "name_en": "16A Fuse Cartridge",
+      "buy_cents": 600,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {
+        "rated_a": 16.0,
+        "repair_kind": "fuse"
+      }
+    },
+    {
+      "id": "fan_module",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.fan_module",
+      "name_ru": "Сменный вентилятор",
+      "name_en": "Replacement Fan Module",
+      "buy_cents": 1400,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {
+        "repair_kind": "fan"
+      }
+    },
+    {
+      "id": "control_board",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.control_board",
+      "name_ru": "Плата управления",
+      "name_en": "Control Board",
+      "buy_cents": 2800,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {
+        "repair_kind": "board"
+      }
+    },
+    {
+      "id": "pump_seal",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.pump_seal",
+      "name_ru": "Ремкомплект насоса",
+      "name_en": "Pump Repair Kit",
+      "buy_cents": 1800,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {
+        "repair_kind": "pump"
+      }
+    },
+    {
+      "id": "circuit_bench",
+      "kind": "fixture",
+      "tier": 2,
+      "title_key": "item.circuit_bench",
+      "name_ru": "Верстак электроники",
+      "name_en": "Electronics Workbench",
+      "buy_cents": 14000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "interact_m": 3,
+        "peak_w": 60
+      }
+    },
+    {
+      "id": "cable_maker",
+      "kind": "machine",
+      "tier": 2,
+      "title_key": "item.cable_maker",
+      "name_ru": "Станок кабелей",
+      "name_en": "Cable Extruder",
+      "buy_cents": 19000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 380,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "component_maker",
+      "kind": "machine",
+      "tier": 3,
+      "title_key": "item.component_maker",
+      "name_ru": "Станок электронных компонентов",
+      "name_en": "Electronics Component Maker",
+      "buy_cents": 34000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 520,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "power_cable_spool",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.power_cable_spool",
+      "name_ru": "Силовой кабель (бухта)",
+      "name_en": "Power Cable Spool",
+      "buy_cents": 950,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {
+        "gauge_mm2": 2.5
+      }
+    },
+    {
+      "id": "electronic_parts",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.electronic_parts",
+      "name_ru": "Набор радиодеталей",
+      "name_en": "Electronic Components Pack",
+      "buy_cents": 1600,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "sensor_unit",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.sensor_unit",
+      "name_ru": "Промышленный датчик",
+      "name_en": "Industrial Sensor",
+      "buy_cents": 2400,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "auto_warehouse",
+      "kind": "logistics",
+      "tier": 3,
+      "title_key": "item.auto_warehouse",
+      "name_ru": "Автоматический склад",
+      "name_en": "Automated Warehouse",
+      "buy_cents": 22000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "logistics",
+      "stats": {
+        "footprint": [
+          2,
+          2
+        ],
+        "slots": 96,
+        "peak_w": 65
+      }
+    },
+    {
+      "id": "sorter_basic",
+      "kind": "logistics",
+      "tier": 3,
+      "title_key": "item.sorter_basic",
+      "name_ru": "Сортировщик",
+      "name_en": "Item Sorter",
+      "buy_cents": 4500,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "logistics",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "rate_items_s": 2,
+        "peak_w": 25
+      }
+    },
+    {
+      "id": "robot_arm",
+      "kind": "logistics",
+      "tier": 3,
+      "title_key": "item.robot_arm",
+      "name_ru": "Робот-манипулятор",
+      "name_en": "Robotic Manipulator",
+      "buy_cents": 11000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "logistics",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "rate_items_s": 3,
+        "peak_w": 45
+      }
+    },
+    {
+      "id": "maint_robot",
+      "kind": "logistics",
+      "tier": 4,
+      "title_key": "item.maint_robot",
+      "name_ru": "Робот обслуживания",
+      "name_en": "Maintenance Robot",
+      "buy_cents": 48000,
+      "sellable": true,
+      "stack_limit": 1,
+      "port": "power",
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "repair_rate": 0.05,
+        "peak_w": 120
       }
     }
   ],
@@ -1553,6 +2183,120 @@
       "outputs": {
         "gpu_flux_24": 1
       }
+    },
+    {
+      "id": "make_power_cable",
+      "machine_id": "cable_maker",
+      "tier": 2,
+      "duration_s": 6,
+      "power_w": 320,
+      "inputs": {
+        "wire_copper": 2,
+        "polymer": 1
+      },
+      "outputs": {
+        "power_cable_spool": 2
+      }
+    },
+    {
+      "id": "make_electronic_parts",
+      "machine_id": "component_maker",
+      "tier": 3,
+      "duration_s": 10,
+      "power_w": 450,
+      "inputs": {
+        "silicon_pure": 1,
+        "wire_copper": 2
+      },
+      "outputs": {
+        "electronic_parts": 2
+      }
+    },
+    {
+      "id": "make_control_board",
+      "machine_id": "pcb_station",
+      "tier": 3,
+      "duration_s": 12,
+      "power_w": 350,
+      "inputs": {
+        "pcb_basic": 1,
+        "electronic_parts": 1
+      },
+      "outputs": {
+        "control_board": 1
+      }
+    },
+    {
+      "id": "make_sensor_unit",
+      "machine_id": "component_maker",
+      "tier": 3,
+      "duration_s": 12,
+      "power_w": 450,
+      "inputs": {
+        "electronic_parts": 1,
+        "plate_iron": 1
+      },
+      "outputs": {
+        "sensor_unit": 1
+      }
+    },
+    {
+      "id": "make_fuse_cartridge",
+      "machine_id": "former_basic",
+      "tier": 2,
+      "duration_s": 4,
+      "power_w": 220,
+      "inputs": {
+        "wire_copper": 1,
+        "plate_iron": 1
+      },
+      "outputs": {
+        "fuse_cartridge": 2
+      }
+    },
+    {
+      "id": "make_fan_module",
+      "machine_id": "assembler_basic",
+      "tier": 3,
+      "duration_s": 10,
+      "power_w": 350,
+      "inputs": {
+        "plate_iron": 2,
+        "wire_copper": 2
+      },
+      "outputs": {
+        "fan_module": 1
+      }
+    },
+    {
+      "id": "make_fuel_cell",
+      "machine_id": "refiner_basic",
+      "tier": 4,
+      "duration_s": 12,
+      "power_w": 600,
+      "inputs": {
+        "coal": 2,
+        "cell_lithium": 1
+      },
+      "outputs": {
+        "fuel_cell": 2
+      }
+    },
+    {
+      "id": "assemble_cpu",
+      "machine_id": "assembler_basic",
+      "tier": 5,
+      "duration_s": 75,
+      "power_w": 550,
+      "inputs": {
+        "chip_die": 2,
+        "pcb_basic": 2,
+        "contact_gold": 2,
+        "module_basic": 2
+      },
+      "outputs": {
+        "cpu_server_c16": 1
+      }
     }
   ],
   "pc_contracts": [
@@ -1703,6 +2447,40 @@
       },
       "rate_cents_unit": 2,
       "priority": 1
+    },
+    {
+      "id": "w_cloud_gaming",
+      "tier": 3,
+      "priority": 2,
+      "max_latency_ms": 6,
+      "nominal_units_s": 10,
+      "rate_cents_unit": 3,
+      "required": {
+        "cpu_score": 16,
+        "gpu_score": 60,
+        "ram_gb": 16,
+        "vram_gb": 6,
+        "storage_gb": 256,
+        "iops": 20000,
+        "network_mbps": 120
+      }
+    },
+    {
+      "id": "w_enterprise",
+      "tier": 4,
+      "priority": 3,
+      "max_latency_ms": 5,
+      "nominal_units_s": 12,
+      "rate_cents_unit": 6,
+      "required": {
+        "cpu_score": 24,
+        "gpu_score": 0,
+        "ram_gb": 32,
+        "vram_gb": 0,
+        "storage_gb": 512,
+        "iops": 50000,
+        "network_mbps": 150
+      }
     }
   ],
   "research_tiers": [
@@ -1777,6 +2555,27 @@
       "resource_id": "ore_silicon",
       "reserve_units": 30000,
       "plot_cost_cents": 220000
+    },
+    {
+      "id": "deposit_gold_01",
+      "tier": 5,
+      "resource_id": "ore_gold",
+      "reserve_units": 15000,
+      "plot_cost_cents": 260000
+    },
+    {
+      "id": "deposit_lithium_01",
+      "tier": 5,
+      "resource_id": "ore_lithium",
+      "reserve_units": 20000,
+      "plot_cost_cents": 240000
+    },
+    {
+      "id": "deposit_coal_01",
+      "tier": 5,
+      "resource_id": "coal",
+      "reserve_units": 60000,
+      "plot_cost_cents": 120000
     }
   ]
 }

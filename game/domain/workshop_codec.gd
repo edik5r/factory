@@ -4,17 +4,18 @@ const Catalog = preload("res://game/domain/catalog.gd")
 const Bench = preload("res://game/domain/bench.gd")
 const H = Bench.H
 const DC = preload("res://game/domain/datacenter.gd")
+const Cabling = preload("res://game/sim/cabling.gd")
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
 static func decode(raw: Variant, owners: Array, tick: int, projection: bool=false) -> Dictionary:
-	if not raw is Dictionary or raw.size()!=9 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
+	if not raw is Dictionary or raw.size()!=10 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
 		return {}
-	if not raw.get("bags") is Dictionary or raw.bags.size()!=owners.size() or not raw.get("placed") is Dictionary or raw.placed.size()>256:
+	if not raw.get("bags") is Dictionary or raw.bags.size()!=owners.size() or not raw.get("placed") is Dictionary or raw.placed.size()>512:
 		return {}
 	if not raw.get("links") is Array or raw.links.size()>128 or not raw.get("ledger") is Array or raw.ledger.size()>500:
 		return {}
-	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[]}
+	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial()}
 	if not raw.get("dc") is Dictionary or not raw.dc.get("open") is bool:
 		return {}
 	var seen := {}
@@ -50,6 +51,8 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 	if not datacenter(raw.dc,out,seen,tick):
 		return {}
 	if not business(raw.get("biz"),out,seen,tick,projection):
+		return {}
+	if not cables3d(raw.get("cables3d"),out):
 		return {}
 	var previous := 0
 	var balance: int = Catalog.setting("starting_cash_cents")+out.dc.earned-(Catalog.setting("dc_unlock_cents") if out.dc.open else 0)
@@ -321,4 +324,33 @@ static func read_container(raw: Variant, size: int, dest: Array, seen: Dictionar
 		elif stack.uid!=stack.def_id:
 			return false
 		dest.append({"def_id":stack.def_id,"uid":stack.uid,"qty":int(stack.qty)})
+	return true
+
+static func cables3d(raw: Variant, out: Dictionary) -> bool:
+	if not raw is Dictionary or raw.size()!=2 or not Catalog.whole(raw.get("serial"),1,1000000000) or not raw.get("routes") is Dictionary or raw.routes.size()>512:
+		return false
+	out.cables3d.serial = int(raw.serial)
+	for key: Variant in raw.routes:
+		if not key is String or key.length()>11 or not key.begins_with("c"):
+			return false
+		var n: int = key.substr(1).to_int()
+		if key!="c%d"%n or n<1 or n>=out.cables3d.serial:
+			return false
+		var r: Variant = raw.routes[key]
+		if not r is Dictionary or r.size()!=8 or not r.get("kind") is String or not r.get("a") is String or not r.get("b") is String:
+			return false
+		if not Catalog.whole(r.get("ap"),1,16) or not Catalog.whole(r.get("bp"),1,16) or not (r.get("gauge") is float or r.get("gauge") is int):
+			return false
+		var g := float(r.gauge)
+		var chk := Cabling.check_route(out,r.kind,r.a,int(r.ap),r.b,int(r.bp),g,r.get("points"))
+		if not chk.ok:
+			return false
+		out.cables3d.routes[key] = {
+			"kind": r.kind,
+			"a": r.a, "ap": int(r.ap),
+			"b": r.b, "bp": int(r.bp),
+			"gauge": g,
+			"points": chk.points,
+			"length_m": chk.length_m
+		}
 	return true

@@ -18,7 +18,7 @@ func execute(c: Dictionary, ctx: Dictionary) -> Dictionary:
 		return result("UNAUTHORIZED")
 	if not ctx.get("session_id") is String or ctx.session_id.is_empty() or not ctx.get("position") is Vector3 or not ctx.position.is_finite():
 		return result("INVALID")
-	if c.size()!=4 or not c.get("protocol") is int or c.protocol!=4 or not c.get("command_id") is int or c.command_id<=0:
+	if c.size()!=4 or not c.get("protocol") is int or c.protocol!=5 or not c.get("command_id") is int or c.command_id<=0:
 		return result("INVALID")
 	if not c.get("kind") is String or c.kind.length()>80 or not c.get("payload") is Dictionary:
 		return result("INVALID")
@@ -44,7 +44,7 @@ func execute_checked(c: Dictionary, ctx: Dictionary) -> Dictionary:
 	var code := WorldState.Shop.apply(draft,c.kind,c.payload,ctx.player_id,ctx.position,world.tick,world.players)
 	if code=="OK":
 		world.shop = draft
-		if c.kind in WorldState.Shop.DC.COMMANDS or c.kind in ["place_entity","remove_entity"]:
+		if c.kind in WorldState.Shop.DC.COMMANDS or c.kind in WorldState.Shop.Cabling.COMMANDS or c.kind in ["place_entity","remove_entity"]:
 			live = WorldState.Shop.DC.Flow.solve(draft)
 		world.revision += 1
 	return result(code)

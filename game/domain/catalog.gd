@@ -1,16 +1,41 @@
 extends RefCounted
 
 const PATH := "res://game/data/catalog.json"
-const VERSION := "datacenter-1"
-const KINDS := ["case","cooler","cooling","cpu","extractor","fixture","gpu","logistics","machine","material","motherboard","network","power","psu","rack","ram","storage"]
-const DC_ITEMS := ["rack_12u","switch_1g","gateway_100","server_case_2u"]
+const VERSION := "factory-1"
+const KINDS := ["cable_infra","case","cooler","cooling","cpu","extractor","fixture","gpu","logistics","machine","material","motherboard","network","power","psu","rack","ram","storage","tool"]
+const DC_ITEMS := ["rack_12u","switch_1g","gateway_100","server_case_2u","cpu_server_c16","nic_10g","cable_tray","cable_clip","junction_power","junction_net","pipe_manifold"]
 static var _profiles := {}
+static var _recipes := {}
+static var _deposits := {}
+static var _tiers := []
+static var _awards := {}
 
 static func profiles() -> Dictionary:
 	return _profiles.duplicate(true) if ready() else {}
 
+static func recipes() -> Dictionary:
+	return _recipes.duplicate(true) if ready() else {}
+
+static func recipe(id: String) -> Dictionary:
+	return _recipes.get(id,{}).duplicate(true) if ready() else {}
+
+static func deposits() -> Dictionary:
+	return _deposits.duplicate(true) if ready() else {}
+
+static func tiers() -> Array:
+	return _tiers.duplicate(true) if ready() else []
+
+static func rp_awards() -> Dictionary:
+	return _awards.duplicate(true) if ready() else {}
+
+static func available_tier(id: String, max_tier: int) -> bool:
+	return ready() and _items.has(id) and _items[id].tier<=max_tier
+
+static func all_ids() -> Array:
+	return _items.keys() if ready() else []
+
 static func known(id: String) -> bool:
-	return available(id) or id in DC_ITEMS
+	return ready() and _items.has(id)
 
 static var _orders := {}
 
@@ -98,7 +123,7 @@ static func valid_item(row: Dictionary) -> bool:
 		return false
 	if row.has("port"):
 		var size: Variant = row.stats.get("footprint")
-		if not size is Array or size.size()!=2 or not whole(size[0],1,16) or not whole(size[1],1,16) or row.port not in ["power","network"]:
+		if not size is Array or size.size()!=2 or not whole(size[0],1,16) or not whole(size[1],1,16) or row.port not in ["power","network","liquid","logistics"]:
 			return false
 	return true
 
@@ -127,8 +152,14 @@ static func ready() -> bool:
 	if not data is Dictionary or not valid(data):
 		return false
 	_constants = data.game_constants
+	_tiers = data.research_tiers.duplicate(true)
+	_awards = data.get("unique_rp_awards",{}).duplicate(true)
 	for row: Dictionary in data.workloads:
 		_profiles[row.id] = row
+	for row: Dictionary in data.recipes:
+		_recipes[row.id] = row
+	for row: Dictionary in data.deposits:
+		_deposits[row.id] = row
 	for row: Dictionary in data.pc_contracts:
 		row.reward_cents = int(row.reward_cents)
 		row.first_rp = int(row.first_rp)

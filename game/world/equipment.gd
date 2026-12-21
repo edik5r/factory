@@ -45,7 +45,7 @@ static func model(parent: Node3D, uid: String, p: Dictionary, preview: bool=fals
 			if count==4:
 				for x: float in [-.3,.3]:
 					add(root,Vector3(x,1.36,-.3),Vector3(.035,.46,.035),DARK)
-		"rack_frame","rack_12u":
+		"rack_frame","rack_12u","rack_24u":
 			height = 2.2
 			for x: float in [-0.41,0.41]:
 				for z: float in [-0.41,0.41]:
@@ -55,21 +55,47 @@ static func model(parent: Node3D, uid: String, p: Dictionary, preview: bool=fals
 			for y: float in [0.09,2.11]:
 				add(root,Vector3(0,y,0),Vector3(0.94,0.17,0.94),BLUE)
 			add(root,Vector3(0,2.13,0.48),Vector3(0.7,0.055,0.04),STRIPE)
-			if p.def_id=="rack_12u":
+			if p.def_id in ["rack_12u","rack_24u"]:
 				for i in 12:
 					add(root,Vector3(-.413,.265+i*.15,.461),Vector3(.048,.019,.016),STRIPE if i%2==0 else TEAL)
 				add(root,Vector3(.41,1.08,-.42),Vector3(.13,1.87,.06),BLUE)
+		"cable_tray","cable_clip":
+			height = 0.25 if p.def_id=="cable_clip" else 2.4
+			if p.def_id=="cable_tray":
+				add(root,Vector3(0,2.32,0),Vector3(0.96,0.06,0.42),BLUE)
+				add(root,Vector3(0,2.38,-0.19),Vector3(0.96,0.08,0.04),STRIPE)
+				add(root,Vector3(0,2.38,0.19),Vector3(0.96,0.08,0.04),STRIPE)
+				for x: float in [-0.4,0.4]:
+					add(root,Vector3(x,1.16,0),Vector3(0.06,2.32,0.06),DARK)
+			else:
+				add(root,Vector3(0,0.08,0),Vector3(0.45,0.16,0.45),STRIPE)
+		"junction_power","junction_net","pipe_manifold":
+			height = 0.9
+			var jcol := STRIPE if p.def_id=="junction_power" else (TEAL if p.def_id=="junction_net" else "3898ff")
+			add(root,Vector3(0,0.45,0),Vector3(0.55,0.9,0.55),DARK)
+			add(root,Vector3(0,0.65,0.29),Vector3(0.42,0.32,0.04),jcol)
+		"grid_supply_v1","bus_v1","breaker_panel","fuse_box","relay_unit","contactor_unit","power_meter","ups_unit","battery_v1","solar_v1","generator_v2","transformer_v2_v1","converter_dc":
+			height = 1.4
+			var sz := Grid.footprint(p)
+			add(root,Vector3(0,0.7,0),Vector3(sz.x*0.86,1.38,sz.y*0.86),DARK)
+			add(root,Vector3(0,1.1,sz.y*0.44),Vector3(sz.x*0.72,0.28,0.04),STRIPE)
+			Parts.block(root,Vector3(0,1.28,sz.y*0.44),Vector3(0.24,0.06,0.03),TEAL,false,true)
+		"ac_basic","pump_loop","radiator_loop","reservoir_loop":
+			height = 1.25
+			var sz := Grid.footprint(p)
+			add(root,Vector3(0,0.62,0),Vector3(sz.x*0.84,1.22,sz.y*0.84),BLUE)
+			add(root,Vector3(0,0.78,sz.y*0.43),Vector3(sz.x*0.64,0.52,0.04),"3898ff")
 		_:
 			height = 0.88
-			add(root,Vector3(0,0.43,0),Vector3(0.49,0.85,0.81),DARK)
-			add(root,Vector3(0,0.43,0.407),Vector3(0.46,0.81,0.04),BLUE)
-			for i in 7:
-				add(root,Vector3(0,0.11+i*0.07,0.44),Vector3(0.34,0.027,0.04),DARK)
-			add(root,Vector3(0.23,0.43,0),Vector3(0.05,0.71,0.69),"7394ac")
+			var sz := Grid.footprint(p)
+			add(root,Vector3(0,0.43,0),Vector3(sz.x*0.82,0.85,sz.y*0.82),DARK)
+			add(root,Vector3(0,0.43,sz.y*0.42),Vector3(sz.x*0.74,0.76,0.04),BLUE)
+			add(root,Vector3(0,0.72,sz.y*0.44),Vector3(sz.x*0.52,0.12,0.04),STRIPE)
 	if not preview:
 		var collider := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
-		shape.size = Vector3(1.96 if p.def_id=="workbench_basic" else 0.96,height,0.96)
+		var sz := Grid.footprint(p)
+		shape.size = Vector3(sz.x*0.96,height,sz.y*0.96)
 		collider.shape = shape
 		collider.position.y = height*0.5
 		root.add_child(collider)

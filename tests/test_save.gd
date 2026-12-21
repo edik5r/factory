@@ -32,7 +32,7 @@ func run(t: SceneTree) -> bool:
 	DirAccess.make_dir_absolute(file+".tmp")
 	t.check(not service.save_world(w,"slot").ok and FileAccess.get_file_as_string(file)==before,"write failure")
 	DirAccess.remove_absolute(file+".tmp")
-	for data: Dictionary in [{"world_id":"bad"},{"schema_version":5},{"revision":-1},{"switch_on":"false"},{"tick":1.5},{"players":{}}]:
+	for data: Dictionary in [{"world_id":"bad"},{"schema_version":99},{"revision":-1},{"switch_on":"false"},{"tick":1.5},{"players":{}}]:
 		write(file,JSON.stringify(w.to_dto().merged(data,true)))
 		t.check(not service.load_world("slot").ok and not service.save_world(w,"slot").ok,"bad schema")
 		if data.has("schema_version"):

@@ -1,1036 +1,1158 @@
 {
- "brand": [
-  "SILICON  FACTORY",
-  "SILICON  FACTORY"
- ],
- "subtitle": [
-  "М А С Т Е Р С К А Я     /     0 1",
-  "W O R K S H O P     /     0 1"
- ],
- "name": [
-  "Имя",
-  "Name"
- ],
- "slot": [
-  "Слот",
-  "Slot"
- ],
- "address": [
-  "IP хоста",
-  "Host IP"
- ],
- "port": [
-  "Порт UDP",
-  "UDP port"
- ],
- "solo": [
-  "Играть одному",
-  "Play solo"
- ],
- "host": [
-  "Создать сервер",
-  "Host game"
- ],
- "join": [
-  "Подключиться",
-  "Join"
- ],
- "continue": [
-  "Продолжить",
-  "Continue"
- ],
- "online": [
-  "Открыть по сети",
-  "Host saved game"
- ],
- "exit": [
-  "Выход",
-  "Quit"
- ],
- "resume": [
-  "Вернуться в игру",
-  "Resume"
- ],
- "leave": [
-  "В главное меню",
-  "Leave game"
- ],
- "save": [
-  "Сохранить",
-  "Save"
- ],
- "pause": [
-  "Меню игры",
-  "Game menu"
- ],
- "switch": [
-  "Стенд  01",
-  "Station  01"
- ],
- "on": [
-  "ВКЛ",
-  "ON"
- ],
- "off": [
-  "ВЫКЛ",
-  "OFF"
- ],
- "use": [
-  "[ E ]    Переключить",
-  "[ E ]    Toggle"
- ],
- "claim": [
-  "[ Shift + E ]    Занять",
-  "[ Shift + E ]    Claim"
- ],
- "release": [
-  "[ Shift + E ]    Освободить",
-  "[ Shift + E ]    Release"
- ],
- "controls": [
-  "N  Серверная     F  Верстак     Tab  Снабжение     1–6  Слот     B  Строить     Shift  Бег     Пробел  Прыжок     Esc  Меню",
-  "N  Datacenter     F  Workbench     Tab  Supplies     1–6  Slot     B  Build     Shift  Sprint     Space  Jump     Esc  Menu"
- ],
- "settings": [
-  "Параметры",
-  "Settings"
- ],
- "fov": [
-  "Угол обзора",
-  "Field of view"
- ],
- "sense": [
-  "Чувствительность",
-  "Sensitivity"
- ],
- "cancel": [
-  "Назад",
-  "Back"
- ],
- "guest": [
-  "Инженер",
-  "Engineer"
- ],
- "connecting": [
-  "Подключение…",
-  "Connecting…"
- ],
- "recover": [
-  "Загрузить резервную копию",
-  "Load backup"
- ],
- "OK": [
-  "Готово",
-  "Done"
- ],
- "SAVED": [
-  "Мир сохранён",
-  "World saved"
- ],
- "INVALID": [
-  "Проверьте имя, IP, порт и слот",
-  "Check name, IP, port and slot"
- ],
- "BUSY": [
-  "Стенд занят",
-  "Station busy"
- ],
- "OUT_OF_RANGE": [
-  "Слишком далеко",
-  "Too far away"
- ],
- "DISCONNECTED": [
-  "Связь с хостом потеряна",
-  "Host disconnected"
- ],
- "UNAUTHORIZED": [
-  "Место закреплено за другим профилем",
-  "Slot reserved for another profile"
- ],
- "VERSION_MISMATCH": [
-  "Нужна такая же версия игры",
-  "Game versions must match"
- ],
- "TIMEOUT": [
-  "Нет ответа. Проверьте адрес и свободное место",
-  "No reply. Check address and capacity"
- ],
- "BIND": [
-  "Порт недоступен. Выберите другой",
-  "Port unavailable. Try another"
- ],
- "NO_SAVE": [
-  "Сохранение не найдено",
-  "Save not found"
- ],
- "CORRUPT": [
-  "Файл повреждён",
-  "Damaged file"
- ],
- "IO": [
-  "Ошибка записи. Проверьте доступ к папке",
-  "Write failed. Check folder access"
- ],
- "EXISTS": [
-  "Слот занят. Выберите другой или продолжите",
-  "Slot in use. Continue or choose another"
- ],
- "REPLAY": [
-  "Устаревший запрос",
-  "Stale request"
- ],
- "RATE_LIMIT": [
-  "Слишком много запросов",
-  "Too many requests"
- ],
- "local": [
-  "Один игрок",
-  "Solo"
- ],
- "server": [
-  "Хост",
-  "Host"
- ],
- "client": [
-  "Клиент",
-  "Client"
- ],
- "ms": [
-  "мс",
-  "ms"
- ],
- "lost": [
-  "Выйти без сохранения",
-  "Discard unsaved progress"
- ],
- "hint": [
-  "N — серверная     •     F — сборка и заказы     •     Tab — магазин и склад     •     E — переключатель",
-  "N — datacenter     •     F — workbench and orders     •     Tab — shop and storage     •     E — switch"
- ],
- "new": [
-  "Новая игра",
-  "New game"
- ],
- "load": [
-  "Сохранённый мир",
-  "Saved world"
- ],
- "network": [
-  "Сетевая игра",
-  "Multiplayer"
- ],
- "TOKEN": [
-  "Не удалось сохранить ключ входа",
-  "Could not store reconnect key"
- ],
- "cancel_join": [
-  "Отменить",
-  "Cancel"
- ],
- "supply": [
-  "Снабжение",
-  "Supplies"
- ],
- "company": [
-  "Общий счёт",
-  "Shared balance"
- ],
- "store": [
-  "Общий склад",
-  "Shared storage"
- ],
- "bag": [
-  "Мой инвентарь",
-  "My inventory"
- ],
- "qty": [
-  "Кол-во",
-  "Quantity"
- ],
- "buy": [
-  "Купить",
-  "Buy"
- ],
- "to_store": [
-  "Доставка на общий склад",
-  "Delivered to shared storage"
- ],
- "all": [
-  "Все",
-  "All"
- ],
- "furniture": [
-  "Оснащение",
-  "Fixtures"
- ],
- "components": [
-  "Детали",
-  "Parts"
- ],
- "materials": [
-  "Материалы",
-  "Materials"
- ],
- "pick": [
-  "Выберите предмет, затем ячейку назначения",
-  "Pick an item, then a destination slot"
- ],
- "quick": [
-  "Первые 6 ячеек — быстрый доступ",
-  "First 6 slots are quick access"
- ],
- "build": [
-  "Разместить",
-  "Place"
- ],
- "close": [
-  "Закрыть   [Q]",
-  "Close   [Q]"
- ],
- "ledger": [
-  "История покупок",
-  "Purchase history"
- ],
- "empty": [
-  "Покупок пока нет",
-  "No purchases yet"
- ],
- "nothing": [
-  "Пустая ячейка",
-  "Empty slot"
- ],
- "unit": [
-  "шт.",
-  "pcs"
- ],
- "grid": [
-  "м",
-  "m"
- ],
- "network_port": [
-  "Сеть",
-  "Network"
- ],
- "power_port": [
-  "Питание",
-  "Power"
- ],
- "near": [
-  "Подойдите к терминалу на верстаке",
-  "Approach the workbench terminal"
- ],
- "remote": [
-  "Подойдите к складу или терминалу",
-  "Approach a crate or terminal"
- ],
- "transfer": [
-  "Перетащите или выберите две ячейки",
-  "Drag or select two slots"
- ],
- "mode_build": [
-  "ЛКМ  Установить     R  Повернуть     Q  Отмена",
-  "LMB  Place     R  Rotate     Q  Cancel"
- ],
- "target": [
-  "C  Кабель     X  Демонтаж",
-  "C  Cable     X  Remove"
- ],
- "unlink": [
-  "V  Отсоединить",
-  "V  Disconnect"
- ],
- "start_link": [
-  "Наведите на второй порт и нажмите C   •   Q  Отмена",
-  "Aim at another port and press C   •   Q  Cancel"
- ],
- "confirm_remove": [
-  "Ещё раз X для демонтажа   •   Q  Отмена",
-  "X again to dismantle   •   Q  Cancel"
- ],
- "terminal": [
-  "[ E ]    Снабжение",
-  "[ E ]    Supplies"
- ],
- "INSUFFICIENT_FUNDS": [
-  "Недостаточно денег",
-  "Insufficient funds"
- ],
- "NO_SPACE": [
-  "Нет места или ячейка занята",
-  "Not enough space or slot occupied"
- ],
- "STALE": [
-  "Предмет изменился. Выберите снова",
-  "Item changed. Select again"
- ],
- "UNKNOWN_ENTITY": [
-  "Предмет недоступен",
-  "Item unavailable"
- ],
- "OCCUPIED": [
-  "Место занято",
-  "Occupied"
- ],
- "BOUNDS": [
-  "Вне зоны строительства",
-  "Outside build area"
- ],
- "WRONG_TYPE": [
-  "Несовместимый тип",
-  "Incompatible type"
- ],
- "BUSY_LINK": [
-  "Сначала отсоедините кабель",
-  "Disconnect the cable first"
- ],
- "ready": [
-  "Можно установить",
-  "Ready to place"
- ],
- "floor": [
-  "Наведите прицел на пол",
-  "Aim at the floor"
- ],
- "placed": [
-  "Оборудование установлено",
-  "Equipment placed"
- ],
- "selected": [
-  "Выбрано",
-  "Selected"
- ],
- "open_build": [
-  "Выберите оборудование в инвентаре",
-  "Select equipment in your inventory"
- ],
- "catalog_error": [
-  "Ошибка каталога",
-  "Catalog error"
- ],
- "first": [
-  "В начало",
-  "First"
- ],
- "last": [
-  "В конец",
-  "Last"
- ],
- "store_hint": [
-  "[ E ]    Открыть склад",
-  "[ E ]    Open storage"
- ],
- "journal_close": [
-  "К инвентарю",
-  "Back to inventory"
- ],
- "move_count": [
-  "Перенести, шт.",
-  "Units to move"
- ],
- 
- "pc_title": [
-  "Сборка ПК",
-  "PC workshop"
- ],
- "pc_open": [
-  "F   Верстак",
-  "F   Workbench"
- ],
- "pc_close": [
-  "Q   Выйти",
-  "Q   Close"
- ],
- "pc_orders": [
-  "01    Заказ клиента",
-  "01    Customer order"
- ],
- "pc_inventory": [
-  "02    Личные детали",
-  "02    Your components"
- ],
- "pc_checks": [
-  "03    Диагностика",
-  "03    Diagnostics"
- ],
- "pc_kit": [
-  "Купить набор",
-  "Buy kit"
- ],
- "pc_parts": [
-  "Детали в корпусе",
-  "Inside the case"
- ],
- "pc_accept": [
-  "Взять",
-  "Accept"
- ],
- "pc_cancel": [
-  "Отменить",
-  "Cancel"
- ],
- "pc_take": [
-  "Занять",
-  "Claim"
- ],
- "pc_fit": [
-  "Установить",
-  "Install"
- ],
- "pc_unfit": [
-  "Снять",
-  "Remove"
- ],
- "pc_pack": [
-  "В сумку",
-  "Pack PC"
- ],
- "pc_test": [
-  "POST  /  Тест 10 с",
-  "POST  /  Test 10 s"
- ],
- "pc_send": [
-  "Сдать",
-  "Deliver"
- ],
- "pc_repair": [
-  "Ремонт • память",
-  "Repair • memory"
- ],
- "repair": [
-  "Ремонт ПК",
-  "PC repair"
- ],
- "pc_bonus": [
-  "Награда %s   •   +%d RP",
-  "Reward %s   •   +%d RP"
- ],
- "pc_margin": [
-  "Набор %s   /   прибыль %s",
-  "Kit %s   /   profit %s"
- ],
- "pc_hint": [
-  "Перенесите деталь на метку или выберите её и нажмите «Установить»",
-  "Drag a part onto the marker or select it and press Install"
- ],
- "pc_empty": [
-  "Tab → со склада в личные слоты",
-  "Tab → move stock to your bag"
- ],
- "pc_advance": [
-  "Аванс • новая память",
-  "Advance • new memory"
- ],
- "pc_diagnose": [
-  "E-RAM 01   •   Снимите DIMM 1",
-  "E-RAM 01   •   Remove DIMM 1"
- ],
- "pc_replace": [
-  "Поставьте память из аванса",
-  "Install the prepaid memory"
- ],
- "pc_rescue": [
-  "ПК клиента и запасная память включены. Вложения $0.",
-  "Customer PC and spare memory included. No upfront cost."
- ],
- "pc_good": [
-  "Совместимо   •   Можно тестировать",
-  "Compatible   •   Ready for test"
- ],
- "pc_running": [
-  "Бенчмарк",
-  "Benchmark"
- ],
- "pc_done": [
-  "Тест пройден",
-  "Passed"
- ],
- "pc_ready": [
-  "Сборка",
-  "Assembly"
- ],
- "pc_busy": [
-  "Наблюдение • %s",
-  "Viewing • %s"
- ],
- "pc_cost": [
-  "Детали %s   •   Итог %s",
-  "Parts %s   •   Net %s"
- ],
- "pc_peak": [
-  "Пик %d / %d Вт   •   ввод %.1f Вт",
-  "Peak %d / %d W   •   input %.1f W"
- ],
- "pc_drive": [
-  "SSD %d ГБ   •   %d МБ/с",
-  "SSD %d GB   •   %d MB/s"
- ],
- "pc_ram": [
-  "RAM %d ГБ   •   %.1f ГБ/с   •   %.1f нс",
-  "RAM %d GB   •   %.1f GB/s   •   %.1f ns"
- ],
- "pc_claimed": [
-  "Стол занят вами",
-  "Your bench"
- ],
- "pc_post": [
-  "Самопроверка POST",
-  "POST"
- ],
- "pc_need": [
-  "Мин. CPU %d  GPU %d\nRAM %d ГБ  /  SSD %d ГБ",
-  "Min. CPU %d  GPU %d\nRAM %d GB  /  SSD %d GB"
- ],
- "pc_list": [
-  "Эталон",
-  "Reference"
- ],
- "pc_ack": [
-  "Готово",
-  "Done"
- ],
- "pc_paid": [
-  "Заказ сдан. Оплата получена",
-  "Delivered. Payment received"
- ],
- "pc_bought": [
-  "Набор на складе. Q → Tab → перенесите детали в сумку",
-  "Kit in storage. Q → Tab → move parts to your bag"
- ],
- "pc_miss": [
-  "Требуется",
-  "Required"
- ],
- "pc_owner": [
-  "Без оператора",
-  "Unoccupied"
- ],
- "pc_health": [
-  "Состояние",
-  "Condition"
- ],
- "pc_next": [
-  "Выбрано",
-  "Selected"
- ],
- "pc_limited": [
-  "Ограничение заказа",
-  "Order limit"
- ],
- "case_slot": [
-  "Корпус",
-  "Case"
- ],
- "motherboard_slot": [
-  "Плата",
-  "Board"
- ],
- "cooler_slot": [
-  "Кулер",
-  "Cooler"
- ],
- "cpu_slot": [
-  "CPU",
-  "CPU"
- ],
- "gpu_slot": [
-  "GPU",
-  "GPU"
- ],
- "psu_slot": [
-  "Блок питания",
-  "Power supply"
- ],
- "storage_slot": [
-  "SSD",
-  "SSD"
- ],
- "ram_slot": [
-  "DIMM",
-  "DIMM"
- ],
- "CASE": [
-  "Корпус",
-  "Case"
- ],
- "BOARD": [
-  "Плата",
-  "Board"
- ],
- "CPU": [
-  "Процессор",
-  "Processor"
- ],
- "COOLER": [
-  "Кулер",
-  "Cooler"
- ],
- "RAM": [
-  "Память",
-  "Memory"
- ],
- "DISK": [
-  "Накопитель",
-  "Storage"
- ],
- "PSU": [
-  "Блок питания",
-  "Power supply"
- ],
- "FORM": [
-  "Плата не входит в корпус",
-  "Board does not fit case"
- ],
- "SOCKET": [
-  "Сокет CPU не подходит",
-  "CPU socket mismatch"
- ],
- "MOUNT": [
-  "Не подходит крепление кулера",
-  "Cooler mount mismatch"
- ],
- "COOLING": [
-  "Недостаточно охлаждения",
-  "Insufficient cooling"
- ],
- "CAPACITY": [
-  "Превышен объём RAM",
-  "RAM capacity exceeded"
- ],
- "DIMMS": [
-  "Нет слота DIMM",
-  "No DIMM slot"
- ],
- "GEN": [
-  "Другое поколение RAM",
-  "RAM generation mismatch"
- ],
- "BAYS": [
-  "Нет порта или отсека SSD",
-  "No SSD port or bay"
- ],
- "CLEARANCE": [
-  "Недостаточно места для GPU",
-  "GPU too long or too wide"
- ],
- "DISPLAY": [
-  "Нужна видеокарта",
-  "Display GPU required"
- ],
- "PSU_FORM": [
-  "Формат БП несовместим",
-  "PSU form factor mismatch"
- ],
- "POWER": [
-  "Недостаточен запас БП 20%",
-  "PSU needs 20% reserve"
- ],
- "E_RAM": [
-  "E-RAM 01 • сбой DIMM 1",
-  "E-RAM 01 • DIMM 1 failure"
- ],
- "DEPENDENCY": [
-  "Сначала снимите зависимые детали",
-  "Remove dependent parts first"
- ],
- "NOT_READY": [
-  "Сначала пройдите тест",
-  "Pass the test first"
- ],
- "INCOMPATIBLE": [
-  "Не выполнены условия заказа",
-  "Order requirements unmet"
- ],
- "cpu_score": [
-  "CPU",
-  "CPU"
- ],
- "gpu_score": [
-  "GPU",
-  "GPU"
- ],
- "ram_gb": [
-  "RAM",
-  "RAM"
- ],
- "storage_gb": [
-  "SSD",
-  "SSD"
- ],
- 
- "dc_title": [
-  "Серверная",
-  "Datacenter"
- ],
- "dc_hint": [
-  "N   Стойки и порты     X   Демонтаж",
-  "N   Racks and ports     X   Remove"
- ],
- "dc_open": [
-  "Открыть T2",
-  "Unlock T2"
- ],
- "dc_t2": [
-  "T2 открыт",
-  "T2 unlocked"
- ],
- "dc_supply": [
-  "Сеть + стойка",
-  "Rack + network"
- ],
- "dc_kit": [
-  "Набор 2U",
-  "2U kit"
- ],
- "dc_guide": [
-  "Для T2 выполните три разных заказа ПК на верстаке F. Нужно 5 RP и $500. Ремонт доступен без вложений.",
-  "Complete three different PC orders at F. T2 requires 5 RP and $500. Repair jobs need no cash."
- ],
- "dc_build": [
-  "Наборы → Tab → со склада в сумку. Разместите стойку, коммутатор и шлюз через B. В F соберите шасси 2U.",
-  "Buy kits → Tab → move to bag. Place rack, switch and gateway with B. Assemble the 2U chassis at F."
- ],
- "dc_assemble": [
-  "В F без заказа соберите 2U, пройдите тест и нажмите «В сумку». Выберите U и установите сервер.",
-  "At F with no order, install the 2U chassis and parts, test and pack the server. Select a free U."
- ],
- "dc_connect": [
-  "Соедините NIC сервера с коммутатором, затем другой порт коммутатора со шлюзом. Запустите сервер.",
-  "Connect server NIC to switch, then a different switch port to the gateway. Start the server."
- ],
- "dc_run_hint": [
-  "Назначьте до двух задач. Сначала обслуживается P2. Цена указана за единицу выполненной работы.",
-  "Assign up to two jobs. P2 goes first. Prices are per unit delivered."
- ],
- "dc_fixture": [
-  "M3  •  Стендовое питание и охлаждение бесплатно",
-  "M3  •  Test power and cooling are free"
- ],
- "dc_rack": [
-  "01    Монтаж  /  12U",
-  "01    Rack  /  12U"
- ],
- "dc_ports": [
-  "02    Сетевые порты",
-  "02    Network ports"
- ],
- "dc_stats": [
-  "03    Мониторинг",
-  "03    Monitoring"
- ],
- "dc_free": [
-  "свободно",
-  "free"
- ],
- "dc_insert": [
-  "Установить 2U",
-  "Mount 2U"
- ],
- "dc_extract": [
-  "Извлечь",
-  "Remove"
- ],
- "dc_start": [
-  "Запуск",
-  "Start"
- ],
- "dc_stop": [
-  "Стоп",
-  "Stop"
- ],
- "dc_on": [
-  "В работе",
-  "Online"
- ],
- "dc_patch": [
-  "Подключить кабель",
-  "Patch cable"
- ],
- "dc_cut": [
-  "Отсоединить",
-  "Disconnect"
- ],
- "dc_need_switch": [
-  "Подключите через коммутатор",
-  "Connect via a switch"
- ],
- "dc_use_panel": [
-  "Выберите порты в меню N",
-  "Select ports with N"
- ],
- "dc_locked": [
-  "Нужны три класса заказов и 5 RP",
-  "Three order classes and 5 RP required"
- ],
- "dc_cables": [
-  "Кабели и выходы",
-  "Cables and uplinks"
- ],
- "dc_no_rack": [
-  "Нет стойки 12U",
-  "No 12U rack"
- ],
- "dc_no_shell": [
-  "Нет готового 2U в сумке",
-  "No tested 2U in bag"
- ],
- "dc_no_ports": [
-  "Нет свободных портов",
-  "No free ports"
- ],
- "dc_no_server": [
-  "Выберите сервер в стойке",
-  "Select a mounted server"
- ],
- "dc_no_line": [
-  "Нет кабелей",
-  "No cables"
- ],
- "dc_empty": [
-  "Нет данных",
-  "No data"
- ],
- "dc_off": [
-  "Выключен",
-  "Off"
- ],
- "dc_ready": [
-  "Готов",
-  "Ready"
- ],
- "dc_run": [
-  "Работает",
-  "Running"
- ],
- "dc_slow": [
-  "Ограничен",
-  "Throttled"
- ],
- "dc_block": [
-  "Блокировка",
-  "Blocked"
- ],
- "dc_fault": [
-  "Нарушена задержка",
-  "Latency fault"
- ],
- "dc_isolated": [
-  "Нет маршрута",
-  "No route"
- ],
- "dc_latency": [
-  "Задержка",
-  "Latency"
- ],
- "dc_network": [
-  "Канал",
-  "Network"
- ],
- "dc_work": [
-  "Аренда  /  до 2 задач",
-  "Rental  /  up to 2 jobs"
- ],
- "w_cloud_cpu": [
-  "Облако CPU",
-  "Cloud CPU"
- ],
- "w_storage": [
-  "Хранилище",
-  "Storage"
- ],
- "w_ai_gpu": [
-  "ИИ GPU · демо",
-  "AI GPU · demo"
- ],
- "w_hosting": [
-  "Хостинг · демо",
-  "Hosting · demo"
- ],
- "dc_bench": [
-  "Сервер 2U • заказ ПК не нужен. После теста нажмите «В сумку», затем N для монтажа.",
-  "Server 2U • no PC order needed. Test and pack it, then use N to mount."
- ],
- "dc_cost": [
-  "Шасси с деталями  %s",
-  "Chassis and parts  %s"
- ],
- "dc_earned": [
-  "Аренда %s   /   60 с +%s   /   −$0",
-  "Rent %s   /   60 s +%s   /   −$0"
- ],
- "dc_speed": [
-  "%.1f Мбит/с    •    %.1f мс",
-  "%.1f Mbps    •    %.1f ms"
- ],
- "dc_data": [
-  "RAM %d/%d ГБ   •   SSD %d/%d ГБ",
-  "RAM %d/%d GB   •   SSD %d/%d GB"
- ],
- "dc_load": [
-  "CPU %.1f/%.1f   •   GPU %.0f/%.0f",
-  "CPU %.1f/%.1f   •   GPU %.0f/%.0f"
- ],
- "dc_temp": [
-  "Исправен   •   %.1f °C   •   пик %.0f Вт",
-  "Healthy   •   %.1f °C   •   peak %.0f W"
- ],
- "dc_rate": [
-  "%.2f ед/с  ·  %.1f Мбит/с",
-  "%.2f u/s  ·  %.1f Mbps"
- ],
- "dc_limit": [
-  "Предел",
-  "Limit"
- ],
- "dc_idle": [
-  "Ожидание",
-  "Idle"
- ],
- "dc_switch": [
-  "Коммутатор",
-  "Switch"
- ],
- "dc_gate": [
-  "Шлюз",
-  "Gateway"
- ],
- "dc_jobtip": [
-  "CPU %d  GPU %d  RAM %d  VRAM %d  SSD %d ГБ\n%d IOPS  •  %d Мбит/с  •  ≤ %d мс  •  %d ед/с",
-  "CPU %d  GPU %d  RAM %d  VRAM %d  SSD %d GB\n%d IOPS  •  %d Mbps  •  ≤ %d ms  •  %d u/s"
- ],
- "dc_ordered": [
-  "Доставка на склад. Q → Tab, перенесите детали в сумку.",
-  "Delivered to storage. Q → Tab, move items into your bag."
- ],
- "dc_remove_hint": [
-  "Снимите обе задачи, остановите сервер и отсоедините кабель",
-  "Cancel all jobs, stop and unplug before removal"
- ],
- "dc_none": [
-  "Нет",
-  "None"
- ],
- "dc_cent": [
-  "ц/с",
-  "¢/s"
- ],
- "dc_mbps": [
-  "Мбит/с",
-  "Mbps"
- ],
- "dc_cap": [
-  "Общий канал",
-  "Shared link"
- ],
- "dc_iops": [
-  "Диск",
-  "Disk"
- ],
- "vram_gb": [
-  "VRAM",
-  "VRAM"
- ],
- "iops": [
-  "IOPS",
-  "IOPS"
- ]
+  "brand": [
+    "SILICON  FACTORY",
+    "SILICON  FACTORY"
+  ],
+  "subtitle": [
+    "М А С Т Е Р С К А Я     /     0 1",
+    "W O R K S H O P     /     0 1"
+  ],
+  "name": [
+    "Имя",
+    "Name"
+  ],
+  "slot": [
+    "Слот",
+    "Slot"
+  ],
+  "address": [
+    "IP хоста",
+    "Host IP"
+  ],
+  "port": [
+    "Порт UDP",
+    "UDP port"
+  ],
+  "solo": [
+    "Играть одному",
+    "Play solo"
+  ],
+  "host": [
+    "Создать сервер",
+    "Host game"
+  ],
+  "join": [
+    "Подключиться",
+    "Join"
+  ],
+  "continue": [
+    "Продолжить",
+    "Continue"
+  ],
+  "online": [
+    "Открыть по сети",
+    "Host saved game"
+  ],
+  "exit": [
+    "Выход",
+    "Quit"
+  ],
+  "resume": [
+    "Вернуться в игру",
+    "Resume"
+  ],
+  "leave": [
+    "В главное меню",
+    "Leave game"
+  ],
+  "save": [
+    "Сохранить",
+    "Save"
+  ],
+  "pause": [
+    "Меню игры",
+    "Game menu"
+  ],
+  "switch": [
+    "Стенд  01",
+    "Station  01"
+  ],
+  "on": [
+    "ВКЛ",
+    "ON"
+  ],
+  "off": [
+    "ВЫКЛ",
+    "OFF"
+  ],
+  "use": [
+    "[ E ]    Переключить",
+    "[ E ]    Toggle"
+  ],
+  "claim": [
+    "[ Shift + E ]    Занять",
+    "[ Shift + E ]    Claim"
+  ],
+  "release": [
+    "[ Shift + E ]    Освободить",
+    "[ Shift + E ]    Release"
+  ],
+  "controls": [
+    "N  Серверная     F  Верстак     Tab  Снабжение     1–6  Слот     B  Строить     Shift  Бег     Пробел  Прыжок     Esc  Меню",
+    "N  Datacenter     F  Workbench     Tab  Supplies     1–6  Slot     B  Build     Shift  Sprint     Space  Jump     Esc  Menu"
+  ],
+  "settings": [
+    "Параметры",
+    "Settings"
+  ],
+  "fov": [
+    "Угол обзора",
+    "Field of view"
+  ],
+  "sense": [
+    "Чувствительность",
+    "Sensitivity"
+  ],
+  "cancel": [
+    "Назад",
+    "Back"
+  ],
+  "guest": [
+    "Инженер",
+    "Engineer"
+  ],
+  "connecting": [
+    "Подключение…",
+    "Connecting…"
+  ],
+  "recover": [
+    "Загрузить резервную копию",
+    "Load backup"
+  ],
+  "OK": [
+    "Готово",
+    "Done"
+  ],
+  "SAVED": [
+    "Мир сохранён",
+    "World saved"
+  ],
+  "INVALID": [
+    "Проверьте имя, IP, порт и слот",
+    "Check name, IP, port and slot"
+  ],
+  "BUSY": [
+    "Стенд занят",
+    "Station busy"
+  ],
+  "OUT_OF_RANGE": [
+    "Слишком далеко",
+    "Too far away"
+  ],
+  "DISCONNECTED": [
+    "Связь с хостом потеряна",
+    "Host disconnected"
+  ],
+  "UNAUTHORIZED": [
+    "Место закреплено за другим профилем",
+    "Slot reserved for another profile"
+  ],
+  "VERSION_MISMATCH": [
+    "Нужна такая же версия игры",
+    "Game versions must match"
+  ],
+  "TIMEOUT": [
+    "Нет ответа. Проверьте адрес и свободное место",
+    "No reply. Check address and capacity"
+  ],
+  "BIND": [
+    "Порт недоступен. Выберите другой",
+    "Port unavailable. Try another"
+  ],
+  "NO_SAVE": [
+    "Сохранение не найдено",
+    "Save not found"
+  ],
+  "CORRUPT": [
+    "Файл повреждён",
+    "Damaged file"
+  ],
+  "IO": [
+    "Ошибка записи. Проверьте доступ к папке",
+    "Write failed. Check folder access"
+  ],
+  "EXISTS": [
+    "Слот занят. Выберите другой или продолжите",
+    "Slot in use. Continue or choose another"
+  ],
+  "REPLAY": [
+    "Устаревший запрос",
+    "Stale request"
+  ],
+  "RATE_LIMIT": [
+    "Слишком много запросов",
+    "Too many requests"
+  ],
+  "local": [
+    "Один игрок",
+    "Solo"
+  ],
+  "server": [
+    "Хост",
+    "Host"
+  ],
+  "client": [
+    "Клиент",
+    "Client"
+  ],
+  "ms": [
+    "мс",
+    "ms"
+  ],
+  "lost": [
+    "Выйти без сохранения",
+    "Discard unsaved progress"
+  ],
+  "hint": [
+    "N — серверная     •     F — сборка и заказы     •     Tab — магазин и склад     •     E — переключатель",
+    "N — datacenter     •     F — workbench and orders     •     Tab — shop and storage     •     E — switch"
+  ],
+  "new": [
+    "Новая игра",
+    "New game"
+  ],
+  "load": [
+    "Сохранённый мир",
+    "Saved world"
+  ],
+  "network": [
+    "Сетевая игра",
+    "Multiplayer"
+  ],
+  "TOKEN": [
+    "Не удалось сохранить ключ входа",
+    "Could not store reconnect key"
+  ],
+  "cancel_join": [
+    "Отменить",
+    "Cancel"
+  ],
+  "supply": [
+    "Снабжение",
+    "Supplies"
+  ],
+  "company": [
+    "Общий счёт",
+    "Shared balance"
+  ],
+  "store": [
+    "Общий склад",
+    "Shared storage"
+  ],
+  "bag": [
+    "Мой инвентарь",
+    "My inventory"
+  ],
+  "qty": [
+    "Кол-во",
+    "Quantity"
+  ],
+  "buy": [
+    "Купить",
+    "Buy"
+  ],
+  "to_store": [
+    "Доставка на общий склад",
+    "Delivered to shared storage"
+  ],
+  "all": [
+    "Все",
+    "All"
+  ],
+  "furniture": [
+    "Оснащение",
+    "Fixtures"
+  ],
+  "components": [
+    "Детали",
+    "Parts"
+  ],
+  "materials": [
+    "Материалы",
+    "Materials"
+  ],
+  "pick": [
+    "Выберите предмет, затем ячейку назначения",
+    "Pick an item, then a destination slot"
+  ],
+  "quick": [
+    "Первые 6 ячеек — быстрый доступ",
+    "First 6 slots are quick access"
+  ],
+  "build": [
+    "Разместить",
+    "Place"
+  ],
+  "close": [
+    "Закрыть   [Q]",
+    "Close   [Q]"
+  ],
+  "ledger": [
+    "История покупок",
+    "Purchase history"
+  ],
+  "empty": [
+    "Покупок пока нет",
+    "No purchases yet"
+  ],
+  "nothing": [
+    "Пустая ячейка",
+    "Empty slot"
+  ],
+  "unit": [
+    "шт.",
+    "pcs"
+  ],
+  "grid": [
+    "м",
+    "m"
+  ],
+  "network_port": [
+    "Сеть",
+    "Network"
+  ],
+  "power_port": [
+    "Питание",
+    "Power"
+  ],
+  "near": [
+    "Подойдите к терминалу на верстаке",
+    "Approach the workbench terminal"
+  ],
+  "remote": [
+    "Подойдите к складу или терминалу",
+    "Approach a crate or terminal"
+  ],
+  "transfer": [
+    "Перетащите или выберите две ячейки",
+    "Drag or select two slots"
+  ],
+  "mode_build": [
+    "ЛКМ  Установить     R  Повернуть     Q  Отмена",
+    "LMB  Place     R  Rotate     Q  Cancel"
+  ],
+  "target": [
+    "C  Кабель     X  Демонтаж",
+    "C  Cable     X  Remove"
+  ],
+  "unlink": [
+    "V  Отсоединить",
+    "V  Disconnect"
+  ],
+  "start_link": [
+    "Наведите на второй порт и нажмите C   •   Q  Отмена",
+    "Aim at another port and press C   •   Q  Cancel"
+  ],
+  "confirm_remove": [
+    "Ещё раз X для демонтажа   •   Q  Отмена",
+    "X again to dismantle   •   Q  Cancel"
+  ],
+  "terminal": [
+    "[ E ]    Снабжение",
+    "[ E ]    Supplies"
+  ],
+  "INSUFFICIENT_FUNDS": [
+    "Недостаточно денег",
+    "Insufficient funds"
+  ],
+  "NO_SPACE": [
+    "Нет места или ячейка занята",
+    "Not enough space or slot occupied"
+  ],
+  "STALE": [
+    "Предмет изменился. Выберите снова",
+    "Item changed. Select again"
+  ],
+  "UNKNOWN_ENTITY": [
+    "Предмет недоступен",
+    "Item unavailable"
+  ],
+  "OCCUPIED": [
+    "Место занято",
+    "Occupied"
+  ],
+  "BOUNDS": [
+    "Вне зоны строительства",
+    "Outside build area"
+  ],
+  "WRONG_TYPE": [
+    "Несовместимый тип",
+    "Incompatible type"
+  ],
+  "BUSY_LINK": [
+    "Сначала отсоедините кабель",
+    "Disconnect the cable first"
+  ],
+  "ready": [
+    "Можно установить",
+    "Ready to place"
+  ],
+  "floor": [
+    "Наведите прицел на пол",
+    "Aim at the floor"
+  ],
+  "placed": [
+    "Оборудование установлено",
+    "Equipment placed"
+  ],
+  "selected": [
+    "Выбрано",
+    "Selected"
+  ],
+  "open_build": [
+    "Выберите оборудование в инвентаре",
+    "Select equipment in your inventory"
+  ],
+  "catalog_error": [
+    "Ошибка каталога",
+    "Catalog error"
+  ],
+  "first": [
+    "В начало",
+    "First"
+  ],
+  "last": [
+    "В конец",
+    "Last"
+  ],
+  "store_hint": [
+    "[ E ]    Открыть склад",
+    "[ E ]    Open storage"
+  ],
+  "journal_close": [
+    "К инвентарю",
+    "Back to inventory"
+  ],
+  "move_count": [
+    "Перенести, шт.",
+    "Units to move"
+  ],
+  "pc_title": [
+    "Сборка ПК",
+    "PC workshop"
+  ],
+  "pc_open": [
+    "F   Верстак",
+    "F   Workbench"
+  ],
+  "pc_close": [
+    "Q   Выйти",
+    "Q   Close"
+  ],
+  "pc_orders": [
+    "01    Заказ клиента",
+    "01    Customer order"
+  ],
+  "pc_inventory": [
+    "02    Личные детали",
+    "02    Your components"
+  ],
+  "pc_checks": [
+    "03    Диагностика",
+    "03    Diagnostics"
+  ],
+  "pc_kit": [
+    "Купить набор",
+    "Buy kit"
+  ],
+  "pc_parts": [
+    "Детали в корпусе",
+    "Inside the case"
+  ],
+  "pc_accept": [
+    "Взять",
+    "Accept"
+  ],
+  "pc_cancel": [
+    "Отменить",
+    "Cancel"
+  ],
+  "pc_take": [
+    "Занять",
+    "Claim"
+  ],
+  "pc_fit": [
+    "Установить",
+    "Install"
+  ],
+  "pc_unfit": [
+    "Снять",
+    "Remove"
+  ],
+  "pc_pack": [
+    "В сумку",
+    "Pack PC"
+  ],
+  "pc_test": [
+    "POST  /  Тест 10 с",
+    "POST  /  Test 10 s"
+  ],
+  "pc_send": [
+    "Сдать",
+    "Deliver"
+  ],
+  "pc_repair": [
+    "Ремонт • память",
+    "Repair • memory"
+  ],
+  "repair": [
+    "Ремонт ПК",
+    "PC repair"
+  ],
+  "pc_bonus": [
+    "Награда %s   •   +%d RP",
+    "Reward %s   •   +%d RP"
+  ],
+  "pc_margin": [
+    "Набор %s   /   прибыль %s",
+    "Kit %s   /   profit %s"
+  ],
+  "pc_hint": [
+    "Перенесите деталь на метку или выберите её и нажмите «Установить»",
+    "Drag a part onto the marker or select it and press Install"
+  ],
+  "pc_empty": [
+    "Tab → со склада в личные слоты",
+    "Tab → move stock to your bag"
+  ],
+  "pc_advance": [
+    "Аванс • новая память",
+    "Advance • new memory"
+  ],
+  "pc_diagnose": [
+    "E-RAM 01   •   Снимите DIMM 1",
+    "E-RAM 01   •   Remove DIMM 1"
+  ],
+  "pc_replace": [
+    "Поставьте память из аванса",
+    "Install the prepaid memory"
+  ],
+  "pc_rescue": [
+    "ПК клиента и запасная память включены. Вложения $0.",
+    "Customer PC and spare memory included. No upfront cost."
+  ],
+  "pc_good": [
+    "Совместимо   •   Можно тестировать",
+    "Compatible   •   Ready for test"
+  ],
+  "pc_running": [
+    "Бенчмарк",
+    "Benchmark"
+  ],
+  "pc_done": [
+    "Тест пройден",
+    "Passed"
+  ],
+  "pc_ready": [
+    "Сборка",
+    "Assembly"
+  ],
+  "pc_busy": [
+    "Наблюдение • %s",
+    "Viewing • %s"
+  ],
+  "pc_cost": [
+    "Детали %s   •   Итог %s",
+    "Parts %s   •   Net %s"
+  ],
+  "pc_peak": [
+    "Пик %d / %d Вт   •   ввод %.1f Вт",
+    "Peak %d / %d W   •   input %.1f W"
+  ],
+  "pc_drive": [
+    "SSD %d ГБ   •   %d МБ/с",
+    "SSD %d GB   •   %d MB/s"
+  ],
+  "pc_ram": [
+    "RAM %d ГБ   •   %.1f ГБ/с   •   %.1f нс",
+    "RAM %d GB   •   %.1f GB/s   •   %.1f ns"
+  ],
+  "pc_claimed": [
+    "Стол занят вами",
+    "Your bench"
+  ],
+  "pc_post": [
+    "Самопроверка POST",
+    "POST"
+  ],
+  "pc_need": [
+    "Мин. CPU %d  GPU %d\nRAM %d ГБ  /  SSD %d ГБ",
+    "Min. CPU %d  GPU %d\nRAM %d GB  /  SSD %d GB"
+  ],
+  "pc_list": [
+    "Эталон",
+    "Reference"
+  ],
+  "pc_ack": [
+    "Готово",
+    "Done"
+  ],
+  "pc_paid": [
+    "Заказ сдан. Оплата получена",
+    "Delivered. Payment received"
+  ],
+  "pc_bought": [
+    "Набор на складе. Q → Tab → перенесите детали в сумку",
+    "Kit in storage. Q → Tab → move parts to your bag"
+  ],
+  "pc_miss": [
+    "Требуется",
+    "Required"
+  ],
+  "pc_owner": [
+    "Без оператора",
+    "Unoccupied"
+  ],
+  "pc_health": [
+    "Состояние",
+    "Condition"
+  ],
+  "pc_next": [
+    "Выбрано",
+    "Selected"
+  ],
+  "pc_limited": [
+    "Ограничение заказа",
+    "Order limit"
+  ],
+  "case_slot": [
+    "Корпус",
+    "Case"
+  ],
+  "motherboard_slot": [
+    "Плата",
+    "Board"
+  ],
+  "cooler_slot": [
+    "Кулер",
+    "Cooler"
+  ],
+  "cpu_slot": [
+    "CPU",
+    "CPU"
+  ],
+  "gpu_slot": [
+    "GPU",
+    "GPU"
+  ],
+  "psu_slot": [
+    "Блок питания",
+    "Power supply"
+  ],
+  "storage_slot": [
+    "SSD",
+    "SSD"
+  ],
+  "ram_slot": [
+    "DIMM",
+    "DIMM"
+  ],
+  "CASE": [
+    "Корпус",
+    "Case"
+  ],
+  "BOARD": [
+    "Плата",
+    "Board"
+  ],
+  "CPU": [
+    "Процессор",
+    "Processor"
+  ],
+  "COOLER": [
+    "Кулер",
+    "Cooler"
+  ],
+  "RAM": [
+    "Память",
+    "Memory"
+  ],
+  "DISK": [
+    "Накопитель",
+    "Storage"
+  ],
+  "PSU": [
+    "Блок питания",
+    "Power supply"
+  ],
+  "FORM": [
+    "Плата не входит в корпус",
+    "Board does not fit case"
+  ],
+  "SOCKET": [
+    "Сокет CPU не подходит",
+    "CPU socket mismatch"
+  ],
+  "MOUNT": [
+    "Не подходит крепление кулера",
+    "Cooler mount mismatch"
+  ],
+  "COOLING": [
+    "Недостаточно охлаждения",
+    "Insufficient cooling"
+  ],
+  "CAPACITY": [
+    "Превышен объём RAM",
+    "RAM capacity exceeded"
+  ],
+  "DIMMS": [
+    "Нет слота DIMM",
+    "No DIMM slot"
+  ],
+  "GEN": [
+    "Другое поколение RAM",
+    "RAM generation mismatch"
+  ],
+  "BAYS": [
+    "Нет порта или отсека SSD",
+    "No SSD port or bay"
+  ],
+  "CLEARANCE": [
+    "Недостаточно места для GPU",
+    "GPU too long or too wide"
+  ],
+  "DISPLAY": [
+    "Нужна видеокарта",
+    "Display GPU required"
+  ],
+  "PSU_FORM": [
+    "Формат БП несовместим",
+    "PSU form factor mismatch"
+  ],
+  "POWER": [
+    "Недостаточен запас БП 20%",
+    "PSU needs 20% reserve"
+  ],
+  "E_RAM": [
+    "E-RAM 01 • сбой DIMM 1",
+    "E-RAM 01 • DIMM 1 failure"
+  ],
+  "DEPENDENCY": [
+    "Сначала снимите зависимые детали",
+    "Remove dependent parts first"
+  ],
+  "NOT_READY": [
+    "Сначала пройдите тест",
+    "Pass the test first"
+  ],
+  "INCOMPATIBLE": [
+    "Не выполнены условия заказа",
+    "Order requirements unmet"
+  ],
+  "cpu_score": [
+    "CPU",
+    "CPU"
+  ],
+  "gpu_score": [
+    "GPU",
+    "GPU"
+  ],
+  "ram_gb": [
+    "RAM",
+    "RAM"
+  ],
+  "storage_gb": [
+    "SSD",
+    "SSD"
+  ],
+  "dc_title": [
+    "Серверная",
+    "Datacenter"
+  ],
+  "dc_hint": [
+    "N   Стойки и порты     X   Демонтаж",
+    "N   Racks and ports     X   Remove"
+  ],
+  "dc_open": [
+    "Открыть T2",
+    "Unlock T2"
+  ],
+  "dc_t2": [
+    "T2 открыт",
+    "T2 unlocked"
+  ],
+  "dc_supply": [
+    "Сеть + стойка",
+    "Rack + network"
+  ],
+  "dc_kit": [
+    "Набор 2U",
+    "2U kit"
+  ],
+  "dc_guide": [
+    "Для T2 выполните три разных заказа ПК на верстаке F. Нужно 5 RP и $500. Ремонт доступен без вложений.",
+    "Complete three different PC orders at F. T2 requires 5 RP and $500. Repair jobs need no cash."
+  ],
+  "dc_build": [
+    "Наборы → Tab → со склада в сумку. Разместите стойку, коммутатор и шлюз через B. В F соберите шасси 2U.",
+    "Buy kits → Tab → move to bag. Place rack, switch and gateway with B. Assemble the 2U chassis at F."
+  ],
+  "dc_assemble": [
+    "В F без заказа соберите 2U, пройдите тест и нажмите «В сумку». Выберите U и установите сервер.",
+    "At F with no order, install the 2U chassis and parts, test and pack the server. Select a free U."
+  ],
+  "dc_connect": [
+    "Соедините NIC сервера с коммутатором, затем другой порт коммутатора со шлюзом. Запустите сервер.",
+    "Connect server NIC to switch, then a different switch port to the gateway. Start the server."
+  ],
+  "dc_run_hint": [
+    "Назначьте до двух задач. Сначала обслуживается P2. Цена указана за единицу выполненной работы.",
+    "Assign up to two jobs. P2 goes first. Prices are per unit delivered."
+  ],
+  "dc_fixture": [
+    "M3  •  Стендовое питание и охлаждение бесплатно",
+    "M3  •  Test power and cooling are free"
+  ],
+  "dc_rack": [
+    "01    Монтаж  /  12U",
+    "01    Rack  /  12U"
+  ],
+  "dc_ports": [
+    "02    Сетевые порты",
+    "02    Network ports"
+  ],
+  "dc_stats": [
+    "03    Мониторинг",
+    "03    Monitoring"
+  ],
+  "dc_free": [
+    "свободно",
+    "free"
+  ],
+  "dc_insert": [
+    "Установить 2U",
+    "Mount 2U"
+  ],
+  "dc_extract": [
+    "Извлечь",
+    "Remove"
+  ],
+  "dc_start": [
+    "Запуск",
+    "Start"
+  ],
+  "dc_stop": [
+    "Стоп",
+    "Stop"
+  ],
+  "dc_on": [
+    "В работе",
+    "Online"
+  ],
+  "dc_patch": [
+    "Подключить кабель",
+    "Patch cable"
+  ],
+  "dc_cut": [
+    "Отсоединить",
+    "Disconnect"
+  ],
+  "dc_need_switch": [
+    "Подключите через коммутатор",
+    "Connect via a switch"
+  ],
+  "dc_use_panel": [
+    "Выберите порты в меню N",
+    "Select ports with N"
+  ],
+  "dc_locked": [
+    "Нужны три класса заказов и 5 RP",
+    "Three order classes and 5 RP required"
+  ],
+  "dc_cables": [
+    "Кабели и выходы",
+    "Cables and uplinks"
+  ],
+  "dc_no_rack": [
+    "Нет стойки 12U",
+    "No 12U rack"
+  ],
+  "dc_no_shell": [
+    "Нет готового 2U в сумке",
+    "No tested 2U in bag"
+  ],
+  "dc_no_ports": [
+    "Нет свободных портов",
+    "No free ports"
+  ],
+  "dc_no_server": [
+    "Выберите сервер в стойке",
+    "Select a mounted server"
+  ],
+  "dc_no_line": [
+    "Нет кабелей",
+    "No cables"
+  ],
+  "dc_empty": [
+    "Нет данных",
+    "No data"
+  ],
+  "dc_off": [
+    "Выключен",
+    "Off"
+  ],
+  "dc_ready": [
+    "Готов",
+    "Ready"
+  ],
+  "dc_run": [
+    "Работает",
+    "Running"
+  ],
+  "dc_slow": [
+    "Ограничен",
+    "Throttled"
+  ],
+  "dc_block": [
+    "Блокировка",
+    "Blocked"
+  ],
+  "dc_fault": [
+    "Нарушена задержка",
+    "Latency fault"
+  ],
+  "dc_isolated": [
+    "Нет маршрута",
+    "No route"
+  ],
+  "dc_latency": [
+    "Задержка",
+    "Latency"
+  ],
+  "dc_network": [
+    "Канал",
+    "Network"
+  ],
+  "dc_work": [
+    "Аренда  /  до 2 задач",
+    "Rental  /  up to 2 jobs"
+  ],
+  "w_cloud_cpu": [
+    "Облако CPU",
+    "Cloud CPU"
+  ],
+  "w_storage": [
+    "Хранилище",
+    "Storage"
+  ],
+  "w_ai_gpu": [
+    "ИИ GPU · демо",
+    "AI GPU · demo"
+  ],
+  "w_hosting": [
+    "Хостинг · демо",
+    "Hosting · demo"
+  ],
+  "dc_bench": [
+    "Сервер 2U • заказ ПК не нужен. После теста нажмите «В сумку», затем N для монтажа.",
+    "Server 2U • no PC order needed. Test and pack it, then use N to mount."
+  ],
+  "dc_cost": [
+    "Шасси с деталями  %s",
+    "Chassis and parts  %s"
+  ],
+  "dc_earned": [
+    "Аренда %s   /   60 с +%s   /   −$0",
+    "Rent %s   /   60 s +%s   /   −$0"
+  ],
+  "dc_speed": [
+    "%.1f Мбит/с    •    %.1f мс",
+    "%.1f Mbps    •    %.1f ms"
+  ],
+  "dc_data": [
+    "RAM %d/%d ГБ   •   SSD %d/%d ГБ",
+    "RAM %d/%d GB   •   SSD %d/%d GB"
+  ],
+  "dc_load": [
+    "CPU %.1f/%.1f   •   GPU %.0f/%.0f",
+    "CPU %.1f/%.1f   •   GPU %.0f/%.0f"
+  ],
+  "dc_temp": [
+    "Исправен   •   %.1f °C   •   пик %.0f Вт",
+    "Healthy   •   %.1f °C   •   peak %.0f W"
+  ],
+  "dc_rate": [
+    "%.2f ед/с  ·  %.1f Мбит/с",
+    "%.2f u/s  ·  %.1f Mbps"
+  ],
+  "dc_limit": [
+    "Предел",
+    "Limit"
+  ],
+  "dc_idle": [
+    "Ожидание",
+    "Idle"
+  ],
+  "dc_switch": [
+    "Коммутатор",
+    "Switch"
+  ],
+  "dc_gate": [
+    "Шлюз",
+    "Gateway"
+  ],
+  "dc_jobtip": [
+    "CPU %d  GPU %d  RAM %d  VRAM %d  SSD %d ГБ\n%d IOPS  •  %d Мбит/с  •  ≤ %d мс  •  %d ед/с",
+    "CPU %d  GPU %d  RAM %d  VRAM %d  SSD %d GB\n%d IOPS  •  %d Mbps  •  ≤ %d ms  •  %d u/s"
+  ],
+  "dc_ordered": [
+    "Доставка на склад. Q → Tab, перенесите детали в сумку.",
+    "Delivered to storage. Q → Tab, move items into your bag."
+  ],
+  "dc_remove_hint": [
+    "Снимите обе задачи, остановите сервер и отсоедините кабель",
+    "Cancel all jobs, stop and unplug before removal"
+  ],
+  "dc_none": [
+    "Нет",
+    "None"
+  ],
+  "dc_cent": [
+    "ц/с",
+    "¢/s"
+  ],
+  "dc_mbps": [
+    "Мбит/с",
+    "Mbps"
+  ],
+  "dc_cap": [
+    "Общий канал",
+    "Shared link"
+  ],
+  "dc_iops": [
+    "Диск",
+    "Disk"
+  ],
+  "vram_gb": [
+    "VRAM",
+    "VRAM"
+  ],
+  "iops": [
+    "IOPS",
+    "IOPS"
+  ],
+  "route_mode": [
+    "3D прокладка кабеля",
+    "3D Cable Routing"
+  ],
+  "liquid_port": [
+    "Жидкость",
+    "Liquid"
+  ],
+  "logistics_port": [
+    "Логистика",
+    "Logistics"
+  ],
+  "dc_no_power": [
+    "Нет питания",
+    "No power"
+  ],
+  "dc_overheat": [
+    "Перегрев",
+    "Overheat"
+  ],
+  "dc_throttled": [
+    "Троттлинг",
+    "Throttled"
+  ],
+  "w_cloud_gaming": [
+    "Облачный гейминг",
+    "Cloud Gaming"
+  ],
+  "w_enterprise": [
+    "Корпоративный SLA",
+    "Enterprise SLA"
+  ],
+  "corp_title": [
+    "Управление корпорацией",
+    "Company Management"
+  ],
+  "tab_overview": [
+    "Экономика",
+    "Economy"
+  ],
+  "tab_power": [
+    "Электросеть",
+    "Power Grid"
+  ],
+  "tab_cooling": [
+    "Охлаждение",
+    "Cooling"
+  ],
+  "tab_repair": [
+    "Ремонт и мультиметр",
+    "Repair & Multimeter"
+  ],
+  "tab_prod": [
+    "Производство",
+    "Production"
+  ],
+  "tab_circuit": [
+    "Верстак электроники",
+    "Circuit Bench"
+  ],
+  "tab_auto": [
+    "Автоматизация",
+    "Automation"
+  ],
+  "tab_research": [
+    "Исследования и добыча",
+    "Research & Mining"
+  ],
+  "tab_mining": [
+    "Майнинг",
+    "Mining"
+  ],
+  "tab_ai": [
+    "ИИ-платформы",
+    "AI Platforms"
+  ],
+  "tab_products": [
+    "Цифровые продукты",
+    "Digital Products"
+  ],
+  "tab_stats": [
+    "Статистика",
+    "Statistics"
+  ],
+  "breaker_tripped": [
+    "Автомат выбит",
+    "Breaker tripped"
+  ],
+  "fuse_blown": [
+    "Предохранитель сгорел",
+    "Fuse blown"
+  ],
+  "overheated": [
+    "Аварийный перегрев",
+    "Thermal shutdown"
+  ],
+  "needs_repair": [
+    "Требуется ремонт",
+    "Needs repair"
+  ],
+  "no_spare": [
+    "Нет запчасти в сумке",
+    "Spare part missing"
+  ],
+  "repaired": [
+    "Оборудование отремонтировано",
+    "Equipment repaired"
+  ],
+  "research_done": [
+    "Исследование завершено",
+    "Research completed"
+  ],
+  "plot_bought": [
+    "Участок приобретён",
+    "Plot purchased"
+  ],
+  "circuit_ok": [
+    "Схема исправна",
+    "Circuit verified"
+  ],
+  "circuit_fail": [
+    "Ошибка схемы",
+    "Circuit error"
+  ]
 }

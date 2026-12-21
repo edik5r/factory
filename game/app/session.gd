@@ -24,7 +24,7 @@ var avatar: Node3D
 var friend := 0
 var rejected := 0
 var auth := ""
-var protocol := 4
+var protocol := 5
 var stock := {}
 var live := {}
 signal stock_changed
@@ -156,7 +156,7 @@ func invite(id: String) -> void:
 	var secret := ""
 	if FileAccess.file_exists(token_path):
 		secret = FileAccess.get_file_as_string(token_path)
-	hello.rpc_id(1,protocol,"0.1.0-datacenter-1",nickname,secret)
+	hello.rpc_id(1,protocol,"0.5.0-factory-1",nickname,secret)
 
 @rpc("any_peer","call_remote","reliable")
 func hello(version: Variant, build: Variant, display_name: Variant, secret: Variant) -> void:
@@ -168,7 +168,7 @@ func hello(version: Variant, build: Variant, display_name: Variant, secret: Vari
 		return
 	if id!=net.pending or friend:
 		return
-	if not version is int or version!=4 or not build is String or build!="0.1.0-datacenter-1":
+	if not version is int or version!=5 or not build is String or build!="0.5.0-factory-1":
 		reject(id,"VERSION_MISMATCH")
 		return
 	if not WorldState.valid_name(display_name) or not secret is String or secret.length()>32:

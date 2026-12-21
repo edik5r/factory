@@ -139,14 +139,20 @@ func _ready() -> void:
 	rate_label = label(right,"",17,MINT)
 	right.add_child(HSeparator.new())
 	label(right,"dc_work",17,"adc9d9")
+	var work_scroll := ScrollContainer.new()
+	work_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	work_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	right.add_child(work_scroll)
+	var work_list := col(work_scroll,430)
+	work_list.size_flags_horizontal = SIZE_EXPAND_FILL
 	var defs := Cat.profiles()
 	for id: String in defs:
 		var w: Dictionary = defs[id]
 		var r: Dictionary = w.required
-		var btn := button(right,id,toggle_job.bind(id))
+		var btn := button(work_list,id,toggle_job.bind(id))
 		tasks[id] = btn
 		btn.tooltip_text = trk("dc_jobtip")%[r.cpu_score,r.gpu_score,r.ram_gb,r.vram_gb,r.storage_gb,r.iops,r.network_mbps,w.max_latency_ms,w.nominal_units_s]
-		profile_info[id] = label(right,"",15,"abc6d9")
+		profile_info[id] = label(work_list,"",15,"abc6d9")
 	root.add_child(HSeparator.new())
 	message = label(root,"",16,GOLD)
 	session.stock_changed.connect(refresh)

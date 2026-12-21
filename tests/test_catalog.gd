@@ -7,7 +7,7 @@ func run(t: SceneTree) -> bool:
 		return false
 	var api: Script = load(path)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/catalog.json"))
-	t.check(api.valid(data) and data.items.size()==75,"seed plus two T1 definitions")
+	t.check(api.valid(data) and data.items.size()>=100,"expanded factory catalog")
 	for bad: Dictionary in [{"id":"Bad Name"},{"tier":6},{"buy_cents":-1},{"buy_cents":1.1},{"stack_limit":2},{"kind":"bad"},{"stats":null}]:
 		var broken := data.duplicate(true)
 		broken.items[0].merge(bad,true)

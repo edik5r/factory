@@ -4,7 +4,7 @@ extends RefCounted
 const Shop = preload("res://game/domain/workshop.gd")
 var shop := Shop.initial()
 const Codec = preload("res://game/domain/workshop_codec.gd")
-var schema_version := 4
+var schema_version := 5
 var revision := 0
 var tick := 0
 var world_id := ""
@@ -68,11 +68,14 @@ static func from_dto(d: Dictionary) -> Dictionary:
 	var bad := {"ok":false,"code":"CORRUPT"}
 	if not counter(d.get("schema_version")):
 		return bad
-	if d.schema_version!=1 and d.schema_version!=2 and d.schema_version!=3 and d.schema_version!=4:
+	var sv := int(d.schema_version)
+	if sv not in [1,2,3,4,5]:
 		return {"ok":false,"code":"VERSION_MISMATCH"}
-	if d.schema_version>=2 and (not d.get("catalog_version") is String or d.catalog_version!=("workshop-1" if d.schema_version==2 else "workshop-2" if d.schema_version==3 else Shop.Catalog.VERSION)):
-		return {"ok":false,"code":"VERSION_MISMATCH"}
-	if d.size()!=(7 if d.schema_version==1 else 9) or not d.get("world_id") is String or d.world_id.is_empty() or d.world_id.length()>80:
+	if sv>=2:
+		var expected_cat := "workshop-1" if sv==2 else "workshop-2" if sv==3 else "datacenter-1" if sv==4 else Shop.Catalog.VERSION
+		if not d.get("catalog_version") is String or d.catalog_version!=expected_cat:
+			return {"ok":false,"code":"VERSION_MISMATCH"}
+	if d.size()!=(7 if sv==1 else 9) or not d.get("world_id") is String or d.world_id.is_empty() or d.world_id.length()>80:
 		return bad
 	if not counter(d.get("revision")) or not counter(d.get("tick")) or not counter(d.get("next_id")):
 		return bad
@@ -104,6 +107,10 @@ static func from_dto(d: Dictionary) -> Dictionary:
 			if stock.has("dc"):
 				return bad
 			stock["dc"] = Shop.DC.initial()
+		if d.schema_version<5:
+			if stock.has("cables3d"):
+				return bad
+			stock["cables3d"] = Shop.Cabling.initial()
 		w.shop = Codec.decode(stock,w.players.keys(),w.tick)
 		if w.shop.is_empty():
 			return bad

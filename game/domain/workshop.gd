@@ -1,6 +1,7 @@
 extends RefCounted
 
 const DC = preload("res://game/domain/datacenter.gd")
+const Cabling = preload("res://game/sim/cabling.gd")
 const Bench = preload("res://game/domain/bench.gd")
 const Grid = preload("res://game/domain/grid.gd")
 const Catalog = preload("res://game/domain/catalog.gd")
@@ -13,7 +14,7 @@ static func slots(count: int) -> Array:
 	return result
 
 static func initial() -> Dictionary:
-	return {"dc":DC.initial(),"biz":Bench.initial(),"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
+	return {"dc":DC.initial(),"cables3d":Cabling.initial(),"biz":Bench.initial(),"cash":Catalog.setting("starting_cash_cents"),"ledger":[],"next":1,
 		"store":slots(Catalog.setting("crate_slots")),"bags":{},"placed":{},"links":[]}
 
 static func near_store(state: Dictionary, pos: Vector3) -> bool:
@@ -23,9 +24,11 @@ static func near_store(state: Dictionary, pos: Vector3) -> bool:
 	return pos.distance_to(DELIVERY)<=3 or pos.distance_to(TERMINAL)<=3
 
 static func apply(state: Dictionary, kind: String, data: Dictionary, actor: String, pos: Vector3, tick: int, players: Dictionary) -> String:
+	if kind in Cabling.COMMANDS:
+		return Cabling.apply(state,kind,data,pos)
 	if kind in DC.COMMANDS:
 		return DC.apply(state,kind,data,actor,pos,tick)
-	if kind=="remove_entity" and data.get("item") is String and DC.protected(state,data.item):
+	if kind=="remove_entity" and data.get("item") is String and (DC.protected(state,data.item) or Cabling.has_routes(state,data.item)):
 		return "BUSY"
 	if kind in ["connect_ports","disconnect_ports"]:
 		for key: String in ["a","b"]:

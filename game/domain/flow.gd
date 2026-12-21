@@ -98,15 +98,20 @@ static func solve(s: Dictionary) -> Dictionary:
 	var flows := []
 	for id: String in s.placed:
 		var def := Cat.get_def(s.placed[id].def_id)
-		if def.kind!="network":
+		if def.kind!="network" and def.id!="junction_net":
 			continue
-		delays[id] = def.stats.latency_ms
+		delays[id] = float(def.stats.get("latency_ms",0.1))
 		if def.stats.has("uplink_mbps"):
 			gates.append(id)
-			caps[id] = def.stats.uplink_mbps
+			caps[id] = float(def.stats.uplink_mbps)
 		else:
-			caps[id] = def.stats.capacity_mbps
-	for id: String in dc.cables:
+			caps[id] = float(def.stats.get("capacity_mbps",1000.0))
+	var all_cables: Dictionary = dc.cables.duplicate()
+	for key: String in s.get("cables3d",{}).get("routes",{}):
+		var r: Dictionary = s.cables3d.routes[key]
+		if r.kind=="network":
+			all_cables[key] = [r.a,r.ap,r.b,r.bp]
+	for id: String in all_cables:
 		caps[id] = 1000.0
 	for uid: String in dc.servers:
 		delays[uid] = 0.0
@@ -115,7 +120,7 @@ static func solve(s: Dictionary) -> Dictionary:
 	ids.sort()
 	for uid: String in ids:
 		var server: Dictionary = dc.servers[uid]
-		var path := route(uid,delays,dc.cables,gates)
+		var path := route(uid,delays,all_cables,gates)
 		var m := hardware(s.biz.packed[uid])
 		var free := m.duplicate()
 		var node := {"route":path,"hardware":m,"tasks":{},"status":"dc_off","cps":0.0,"mbps":0.0}
@@ -142,8 +147,8 @@ static func solve(s: Dictionary) -> Dictionary:
 				node.status = "dc_block"
 				continue
 			for edge: String in path.path:
-				if dc.cables.has(edge):
-					var c: Array = dc.cables[edge]
+				if all_cables.has(edge):
+					var c: Array = all_cables[edge]
 					for endpoint: String in [c[0],c[2]]:
 						if caps.has(endpoint) and endpoint not in f.path:
 							f.path.append(endpoint)

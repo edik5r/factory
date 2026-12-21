@@ -9,8 +9,9 @@ func run(t: SceneTree) -> bool:
 	old.shop.erase("biz")
 	old.shop.erase("dc")
 	old.catalog_version = "workshop-1"
+	old.shop.erase("cables3d")
 	var migrated := WorldState.from_dto(old)
-	t.check(migrated.ok and migrated.state.schema_version==4 and migrated.state.shop==w.shop,"M1 v2 intact")
+	t.check(migrated.ok and migrated.state.schema_version==5 and migrated.state.shop==w.shop,"M1 v2 intact")
 	act("claim_bench")
 	act("install_part",{"slot":"","item":"e1"})
 	buy("board_arc_a1",1)

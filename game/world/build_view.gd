@@ -2,15 +2,26 @@ extends Node3D
 
 const Grid = preload("res://game/domain/grid.gd")
 const Equipment = preload("res://game/world/equipment.gd")
+const CableView = preload("res://game/world/cable_view.gd")
+const Cabling = preload("res://game/sim/cabling.gd")
 const Parts = preload("res://game/world/parts.gd")
 var session: Node
 var menu: Control
 var hud: Control
 var models := {}
 var wires := {}
+var cables3d := {}
+var last_cables3d := {}
 var servers := {}
 var lines := {}
 var last_layout := []
+var routing := false
+var route_kind := "power"
+var route_gauge := 2.5
+var route_start := ""
+var route_start_port := 1
+var route_points := []
+var route_preview: MeshInstance3D
 var ghost: Node3D
 var shade := StandardMaterial3D.new()
 var tile: MeshInstance3D
@@ -73,7 +84,21 @@ func sync() -> void:
 		cancel()
 		hud.flash(menu.tr_key("placed"))
 	sync_racks(stock)
+	sync_cables3d(stock)
 	update_bar()
+
+func sync_cables3d(stock: Dictionary) -> void:
+	var routes: Dictionary = stock.get("cables3d",{}).get("routes",{})
+	if routes==last_cables3d:
+		return
+	last_cables3d = routes.duplicate(true)
+	for m: Variant in cables3d.values():
+		if is_instance_valid(m):
+			m.free()
+	cables3d.clear()
+	var hot_edges: Dictionary = session.live.get("hot_cables",{})
+	for key: String in routes:
+		cables3d[key] = CableView.render_route(self,routes[key],hot_edges.has(key))
 
 func endpoint(id: String, n: int) -> Vector3:
 	if servers.has(id):
@@ -119,6 +144,12 @@ func update_bar() -> void:
 
 func cancel() -> void:
 	active = false
+	routing = false
+	route_start = ""
+	route_points.clear()
+	if is_instance_valid(route_preview):
+		route_preview.free()
+		route_preview = null
 	first = ""
 	pending = ""
 	ghost.hide()
@@ -166,8 +197,54 @@ func preview(eye: Camera3D) -> void:
 	hud.prompt.text = menu.tr_key("ready" if reason=="OK" else reason)+"   •   %d°\n"%angle+menu.tr_key("mode_build")
 
 func confirm() -> void:
+	if routing:
+		var eye: Camera3D = session.local.get_node("Eye")
+		var from := eye.global_position
+		var ray := PhysicsRayQueryParameters3D.create(from,from-eye.global_basis.z*10,1,[session.local.get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit:
+			var body: Node = hit.collider
+			if body.has_meta("equipment") and body.get_meta("equipment")!=route_start:
+				var end_id: String = body.get_meta("equipment")
+				var bp := first_free_port(end_id,route_kind)
+				if bp>0:
+					var pts := route_points.duplicate(true)
+					var ep := Cabling.endpoint_pos(session.stock,end_id)
+					pts.append([Cabling.quantize(ep.x),Cabling.quantize(ep.y),Cabling.quantize(ep.z)])
+					session.submit_command("route_cable",{"kind":route_kind,"a":route_start,"ap":route_start_port,"b":end_id,"bp":bp,"gauge":route_gauge,"points":pts})
+					cancel()
+					return
+			var p: Vector3 = hit.position + hit.normal * 0.04
+			if route_points.size() < Cabling.MAX_POINTS - 1:
+				route_points.append([Cabling.quantize(p.x),Cabling.quantize(clampf(p.y,0.04,4.9)),Cabling.quantize(p.z)])
+		return
 	if active and reason=="OK" and not request.is_empty():
 		session.submit_command("place_entity",request.duplicate())
+
+func first_free_port(id: String, kind: String) -> int:
+	var count := Cabling.port_count(session.stock,id,kind)
+	for p in range(1,count+1):
+		if Cabling.route_at(session.stock.cables3d,id,p,kind)=="":
+			return p
+	return 0
+
+func preview_route(eye: Camera3D) -> void:
+	if is_instance_valid(route_preview):
+		route_preview.free()
+		route_preview = null
+	var from := eye.global_position
+	var ray := PhysicsRayQueryParameters3D.create(from,from-eye.global_basis.z*10,1,[session.local.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	var pts := route_points.duplicate(true)
+	if hit:
+		var p: Vector3 = hit.position + hit.normal * 0.04
+		pts.append([Cabling.quantize(p.x),Cabling.quantize(clampf(p.y,0.04,4.9)),Cabling.quantize(p.z)])
+	var chk := Cabling.valid_points(pts,Cabling.MAX_LENGTH[route_kind])
+	if pts.size()>=2:
+		route_preview = CableView.tube_mesh(pts,0.028,CableView.COLORS.preview_ok if chk.ok else CableView.COLORS.preview_bad,true)
+		add_child(route_preview)
+	var len_txt := "%.1fm" % chk.get("length_m",0.0)
+	hud.prompt.text = "%s (%s %.1fmm²)  •  %s  •  LMB/K/T/G/Backspace/Q" % [menu.tr_key("route_mode"),route_kind.to_upper(),route_gauge,len_txt]
 
 func linked(id: String) -> Array:
 	for pair: Array in session.stock.links:
@@ -180,6 +257,9 @@ func inspect() -> void:
 	var eye: Camera3D = session.local.get_node("Eye")
 	if active:
 		preview(eye)
+		return
+	if routing:
+		preview_route(eye)
 		return
 	var from := eye.global_position
 	var ray := PhysicsRayQueryParameters3D.create(from,from-eye.global_basis.z*8,1,[session.local.get_rid()])
@@ -230,7 +310,43 @@ func use_key(key: Key) -> void:
 				else:
 					session.submit_command("connect_ports",{"a":first,"b":target})
 					first = ""
+		KEY_K:
+			if not routing and models.has(target):
+				var ap := first_free_port(target,route_kind)
+				if ap==0:
+					for k: String in Cabling.KINDS:
+						ap = first_free_port(target,k)
+						if ap>0:
+							route_kind = k
+							break
+				if ap>0:
+					cancel()
+					routing = true
+					route_start = target
+					route_start_port = ap
+					var sp := Cabling.endpoint_pos(session.stock,target)
+					route_points = [[Cabling.quantize(sp.x),Cabling.quantize(sp.y),Cabling.quantize(sp.z)]]
+		KEY_T:
+			if routing:
+				var idx := (Cabling.KINDS.find(route_kind)+1)%Cabling.KINDS.size()
+				route_kind = Cabling.KINDS[idx]
+		KEY_G:
+			if routing and route_kind=="power":
+				var idx := (Cabling.GAUGES.find(route_gauge)+1)%Cabling.GAUGES.size()
+				route_gauge = Cabling.GAUGES[idx]
+		KEY_BACKSPACE:
+			if routing and route_points.size()>1:
+				route_points.pop_back()
 		KEY_V:
+			if models.has(target):
+				var edge := Cabling.route_at(session.stock.cables3d,target,0,"power")
+				if edge=="":
+					edge = Cabling.route_at(session.stock.cables3d,target,0,"network")
+				if edge=="":
+					edge = Cabling.route_at(session.stock.cables3d,target,0,"liquid")
+				if edge!="":
+					session.submit_command("unroute_cable",{"edge":edge})
+					return
 			var pair := linked(target)
 			if pair:
 				session.submit_command("disconnect_ports",{"a":pair[0],"b":pair[1]})
