@@ -171,10 +171,19 @@ def scenario(g):
     tech.stop()
     clinic.wait("disconnected", rev=16)
     clinic.stop()
+    dc = Probe(g, "host", "dc")
+    dc.wait("ready")
+    tenant = Probe(g, "client", "dc")
+    fee = tenant.wait("rent", mbps=100, rate=10)
+    dc.wait("rent", cash=fee["cash"], earned=fee["earned"], mbps=100, rate=10)
+    cut = tenant.wait("cut", rate=0)
+    dc.wait("cut", rate=0, earned=cut["earned"])
+    tenant.stop()
+    dc.stop()
 
 
 def run(godot):
-    with tempfile.TemporaryDirectory(prefix="sf-m2-") as base:
+    with tempfile.TemporaryDirectory(prefix="sf-m3-") as base:
         g = Group(godot, base)
         try:
             scenario(g)

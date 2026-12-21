@@ -1,7 +1,7 @@
 extends RefCounted
 
 const PATH := "res://game/data/catalog.json"
-const VERSION := "workshop-2"
+const VERSION := "datacenter-1"
 const KINDS := ["case","cooler","cooling","cpu","extractor","fixture","gpu","logistics","machine","material","motherboard","network","power","psu","rack","ram","storage"]
 const DC_ITEMS := ["rack_12u","switch_1g","gateway_100","server_case_2u"]
 static var _profiles := {}

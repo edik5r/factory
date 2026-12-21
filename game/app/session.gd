@@ -24,8 +24,9 @@ var avatar: Node3D
 var friend := 0
 var rejected := 0
 var auth := ""
-var protocol := 3
+var protocol := 4
 var stock := {}
+var live := {}
 signal stock_changed
 var nickname := ""
 var endpoint := ""
@@ -71,9 +72,10 @@ func refresh() -> void:
 	if remote:
 		bodies.p2 = remote
 	view = Rep.snapshot(world,bodies)
+	live = service.live
 	update_stock(Rep.projection(world,my_id))
 	if remote:
-		snapshot.rpc_id(friend,Rep.bundle(world,view))
+		snapshot.rpc_id(friend,Rep.bundle(world,view,service.live))
 	room.set_switch_visual(view.switch_on)
 
 func submit_command(kind: String, payload: Dictionary) -> void:
@@ -150,7 +152,7 @@ func invite(id: String) -> void:
 	var secret := ""
 	if FileAccess.file_exists(token_path):
 		secret = FileAccess.get_file_as_string(token_path)
-	hello.rpc_id(1,protocol,"m2-workshop-2",nickname,secret)
+	hello.rpc_id(1,protocol,"0.1.0-datacenter-1",nickname,secret)
 
 @rpc("any_peer","call_remote","reliable")
 func hello(version: Variant, build: Variant, display_name: Variant, secret: Variant) -> void:
@@ -162,7 +164,7 @@ func hello(version: Variant, build: Variant, display_name: Variant, secret: Vari
 		return
 	if id!=net.pending or friend:
 		return
-	if not version is int or version!=3 or not build is String or build!="m2-workshop-2":
+	if not version is int or version!=4 or not build is String or build!="0.1.0-datacenter-1":
 		reject(id,"VERSION_MISMATCH")
 		return
 	if not WorldState.valid_name(display_name) or not secret is String or secret.length()>32:
@@ -184,7 +186,7 @@ func hello(version: Variant, build: Variant, display_name: Variant, secret: Vari
 	remote.position = Vector3(p.position[0],p.position[1],p.position[2])
 	show_avatar(p.display_name,remote.position)
 	view = Rep.snapshot(world,{"p1":local,"p2":remote})
-	welcome.rpc_id(id,auth,p.token,Rep.bundle(world,view))
+	welcome.rpc_id(id,auth,p.token,Rep.bundle(world,view,service.live))
 
 func reject(id: int, reason: String) -> void:
 	rejected = id
@@ -302,11 +304,14 @@ func update_stock(value: Dictionary) -> void:
 	stock_changed.emit()
 
 func receive_bundle(data: Dictionary) -> bool:
-	if data.size()!=2 or var_to_bytes(data).size()>131072 or not data.get("frame") is Dictionary or not Rep.valid(data.frame,view):
+	if data.size()!=3 or not data.get("live") is Dictionary or var_to_bytes(data).size()>1048576 or not data.get("frame") is Dictionary or not Rep.valid(data.frame,view):
 		return false
 	var decoded := WorldState.Codec.decode(data.get("stock"),[my_id],data.frame.tick,true)
 	if decoded.is_empty():
 		return false
+	if data.live!=WorldState.Shop.DC.Flow.solve(decoded):
+		return false
+	live = data.live
 	view = data.frame
 	update_stock(decoded)
 	room.set_switch_visual(view.switch_on)

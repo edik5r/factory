@@ -50,6 +50,6 @@ static func projection(w: WorldState, owner: String) -> Dictionary:
 	stock.bags = {owner:stock.bags[owner]}
 	return stock
 
-static func bundle(w: WorldState, frame: Dictionary) -> Dictionary:
+static func bundle(w: WorldState, frame: Dictionary, live: Dictionary) -> Dictionary:
 	# Structural state travels reliably; pose packets stay independent of warehouse size.
-	return {"frame":frame,"stock":projection(w,"p2")}
+	return {"live":live,"frame":frame,"stock":projection(w,"p2")}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": "workshop-2",
+  "catalog_version": "datacenter-1",
   "game_constants": {
     "starting_cash_cents": 150000,
     "sale_price_factor": 0.5,

@@ -3,27 +3,30 @@ extends RefCounted
 const Catalog = preload("res://game/domain/catalog.gd")
 const Bench = preload("res://game/domain/bench.gd")
 const H = Bench.H
+const DC = preload("res://game/domain/datacenter.gd")
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
 static func decode(raw: Variant, owners: Array, tick: int, projection: bool=false) -> Dictionary:
-	if not raw is Dictionary or raw.size()!=8 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
+	if not raw is Dictionary or raw.size()!=9 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
 		return {}
 	if not raw.get("bags") is Dictionary or raw.bags.size()!=owners.size() or not raw.get("placed") is Dictionary or raw.placed.size()>256:
 		return {}
 	if not raw.get("links") is Array or raw.links.size()>128 or not raw.get("ledger") is Array or raw.ledger.size()>500:
 		return {}
 	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[]}
+	if not raw.get("dc") is Dictionary or not raw.dc.get("open") is bool:
+		return {}
 	var seen := {}
-	if not read_container(raw.get("store"),48,out.store,seen,out.next):
+	if not read_container(raw.get("store"),48,out.store,seen,out.next,raw.dc.open):
 		return {}
 	for id: String in owners:
 		out.bags[id] = []
-		if not read_container(raw.bags.get(id),24,out.bags[id],seen,out.next):
+		if not read_container(raw.bags.get(id),24,out.bags[id],seen,out.next,raw.dc.open):
 			return {}
 	for uid: Variant in raw.placed:
 		var p: Variant = raw.placed[uid]
-		if not unique(uid,seen,out.next) or not p is Dictionary or p.size()!=4 or not p.get("def_id") is String or not Catalog.available(p.def_id):
+		if not unique(uid,seen,out.next) or not p is Dictionary or p.size()!=4 or not p.get("def_id") is String or not (Catalog.available(p.def_id) or raw.dc.open and Catalog.known(p.def_id)):
 			return {}
 		var obj := {"def_id":p.def_id}
 		for k: String in ["x","z","rotation"]:
@@ -38,16 +41,18 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		if not link is Array or link.size()!=2 or not link[0] is String or not link[1] is String or link[0]>=link[1]:
 			return {}
 		for id: String in link:
-			if not out.placed.has(id) or used.has(id):
+			if not out.placed.has(id) or used.has(id) or out.placed[id].def_id in DC.INFRA:
 				return {}
 			used[id] = true
 		if Catalog.get_def(out.placed[link[0]].def_id).port!=Catalog.get_def(out.placed[link[1]].def_id).port:
 			return {}
 		out.links.append(link.duplicate())
+	if not datacenter(raw.dc,out,seen,tick):
+		return {}
 	if not business(raw.get("biz"),out,seen,tick,projection):
 		return {}
 	var previous := 0
-	var balance := Catalog.setting("starting_cash_cents")
+	var balance: int = Catalog.setting("starting_cash_cents")+out.dc.earned-(Catalog.setting("dc_unlock_cents") if out.dc.open else 0)
 	for row: Variant in raw.ledger:
 		if not row is Array or row.size()!=5 or not Catalog.whole(row[0],previous,tick) or row[1] not in ["p1","p2"] or not row[2] is String:
 			return {}
@@ -56,7 +61,7 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		if row[4]<0:
 			if not out.biz.jobs.has(row[2]) or row[3]!=1 or row[4]!=-Bench.order(row[2]).reward_cents:
 				return {}
-		elif not Catalog.available(row[2]) or int(row[4])!=int(row[3])*Catalog.get_def(row[2]).buy_cents:
+		elif not (Catalog.available(row[2]) or out.dc.open and Catalog.known(row[2])) or int(row[4])!=int(row[3])*Catalog.get_def(row[2]).buy_cents:
 			return {}
 		previous = int(row[0])
 		balance -= int(row[4])
@@ -73,7 +78,7 @@ static func conserved(state: Dictionary, unique_count: int) -> bool:
 		unique_count += n
 	if state.next!=unique_count+1:
 		return false
-	var value: int = state.cash
+	var value: int = state.cash-state.dc.earned+(Catalog.setting("dc_unlock_cents") if state.dc.open else 0)
 	var counts: Dictionary = state.biz.sold.duplicate()
 	var jobs: Dictionary = state.biz.jobs.duplicate()
 	for id: String in jobs:
@@ -91,6 +96,8 @@ static func conserved(state: Dictionary, unique_count: int) -> bool:
 				counts[item.def_id] = counts.get(item.def_id,0)+item.qty
 	for p: Dictionary in state.placed.values():
 		counts[p.def_id] = counts.get(p.def_id,0)+1
+	if state.dc.servers:
+		counts[DC.SHELL] = counts.get(DC.SHELL,0)+state.dc.servers.size()
 	for id: String in counts:
 		value += Catalog.get_def(id).buy_cents*counts[id]
 	if value!=Catalog.setting("starting_cash_cents"):
@@ -108,8 +115,73 @@ static func conserved(state: Dictionary, unique_count: int) -> bool:
 		counts[record[2]] -= record[3]
 	return true
 
+static func datacenter(raw: Variant, out: Dictionary, seen: Dictionary, tick: int) -> bool:
+	if not raw is Dictionary or raw.size()!=8 or not raw.get("servers") is Dictionary or not raw.get("cables") is Dictionary:
+		return false
+	if not Catalog.whole(raw.get("serial"),1,1000000000) or not Catalog.whole(raw.get("earned"),0,9007199254740991):
+		return false
+	var dc := DC.initial()
+	out.dc = dc
+	for k: String in ["started","routed","open"]:
+		if not raw.get(k) is bool:
+			return false
+		dc[k] = raw[k]
+	if not dc.open and raw!=DC.initial():
+		# Numeric types differ between JSON and the live projection.
+		if raw.started or raw.routed or raw.earned!=0 or raw.servers or raw.cables or raw.serial!=1:
+			return false
+	if dc.routed and not dc.started or raw.earned and not dc.routed:
+		return false
+	dc.serial = int(raw.serial)
+	dc.earned = int(raw.earned)
+	if not raw.get("history") is Array or raw.history.size()>60:
+		return false
+	var last := -1
+	var total := 0
+	for entry: Variant in raw.history:
+		if not entry is Array or entry.size()!=2 or not Catalog.whole(entry[0],last+1,floori(tick/10.0)) or not Catalog.whole(entry[1],1,dc.earned):
+			return false
+		last = int(entry[0])
+		total += int(entry[1])
+		dc.history.append([last,int(entry[1])])
+	if total>dc.earned or (dc.earned>0 and not total):
+		return false
+	var paid := 0
+	for id: Variant in raw.servers:
+		var b: Variant = raw.servers[id]
+		if not unique(id,seen,out.next) or not b is Dictionary or b.size()!=4 or not b.get("rack") is String or not b.get("on") is bool:
+			return false
+		if b.on and not dc.started or not Catalog.whole(b.get("u"),1,11) or not DC.fits(out,b.rack,int(b.u)):
+			return false
+		if not b.get("jobs") is Dictionary or b.jobs.size()>2:
+			return false
+		var node := {"rack":b.rack,"on":b.on,"u":int(b.u),"jobs":{}}
+		dc.servers[id] = node
+		for key: Variant in b.jobs:
+			var j: Variant = b.jobs[key]
+			if not key is String or not Catalog.profiles().has(key) or not j is Dictionary or j.size()!=2:
+				return false
+			if not Catalog.whole(j.get("carry"),0,51000000) or not Catalog.whole(j.get("paid"),0,dc.earned):
+				return false
+			node.jobs[key] = {"carry":int(j.carry),"paid":int(j.paid)}
+			paid += int(j.paid)
+	if paid>dc.earned:
+		return false
+	for key: Variant in raw.cables:
+		if not key is String or key.length()>11:
+			return false
+		var n: int = key.substr(1).to_int()
+		var c: Variant = raw.cables[key]
+		if key!="l%d"%n or n<1 or n>=dc.serial or not c is Array or c.size()!=4 or not Catalog.whole(c[1],1,8) or not Catalog.whole(c[3],1,8):
+			return false
+		var line := [c[0],int(c[1]),c[2],int(c[3])]
+		if DC.check_line(out,line)!="OK":
+			return false
+		dc.cables[key] = line
+	return true
+
 static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int, projection: bool) -> bool:
-	if not raw is Dictionary or raw.size()!=5 or not Catalog.whole(raw.get("rp"),0,5):
+	if not raw is Dictionary or raw.size()!=5 or not Catalog.whole(raw.get("rp"),0,15):
 		return false
 	for field: String in ["jobs","sold","tables","packed"]:
 		if not raw.get(field) is Dictionary:
@@ -129,6 +201,9 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 		biz.rp += order.first_rp
 		if key!="repair":
 			completed += biz.jobs[key]
+	if out.dc.open and biz.rp!=5:
+		return false
+	biz.rp += (5 if out.dc.started else 0)+(5 if out.dc.routed else 0)
 	if biz.rp!=raw.rp:
 		return false
 	var kinds := {}
@@ -153,6 +228,10 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 				shells[stack.uid] = stack
 	for uid: String in out.placed:
 		shells[uid] = out.placed[uid]
+	for uid: String in out.dc.servers:
+		if not raw.packed.has(uid):
+			return false
+		shells[uid] = {"def_id":DC.SHELL}
 	for uid: String in raw.packed:
 		if not shells.has(uid) or Catalog.get_def(shells[uid].def_id).kind!="case":
 			return false
@@ -161,7 +240,7 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 			return false
 		var p := H.definitions(items)
 		p.case = Catalog.get_def(shells[uid].def_id)
-		if H.errors(p,false):
+		if H.errors(p,shells[uid].def_id==DC.SHELL):
 			return false
 		biz.packed[uid] = items.duplicate(true)
 	for key: String in raw.tables:
@@ -208,7 +287,7 @@ static func read_parts(items: Dictionary, out: Dictionary, seen: Dictionary) -> 
 		var item: Variant = items[slot]
 		if slot not in H.SLOTS or not item is Dictionary or item.size()!=3 or not Catalog.whole(item.get("qty"),1,1):
 			return false
-		if not item.get("def_id") is String or not Catalog.available(item.def_id) or not unique(item.get("uid"),seen,out.next):
+		if not item.get("def_id") is String or not (Catalog.available(item.def_id) or out.dc.open and item.def_id==DC.SHELL) or not unique(item.get("uid"),seen,out.next):
 			return false
 		item.qty = 1
 		if Catalog.get_def(item.def_id).kind!=slot.rstrip("1234"):
@@ -224,14 +303,14 @@ static func unique(uid: Variant, seen: Dictionary, next: int) -> bool:
 	seen[uid] = true
 	return true
 
-static func read_container(raw: Variant, size: int, dest: Array, seen: Dictionary, next: int) -> bool:
+static func read_container(raw: Variant, size: int, dest: Array, seen: Dictionary, next: int, unlocked: bool) -> bool:
 	if not raw is Array or raw.size()!=size:
 		return false
 	for stack: Variant in raw:
 		if stack==null:
 			dest.append(null)
 			continue
-		if not stack is Dictionary or stack.size()!=3 or not stack.get("def_id") is String or not stack.get("uid") is String or not Catalog.available(stack.def_id):
+		if not stack is Dictionary or stack.size()!=3 or not stack.get("def_id") is String or not stack.get("uid") is String or not (Catalog.available(stack.def_id) or unlocked and Catalog.known(stack.def_id)):
 			return false
 		var limit: int = Catalog.get_def(stack.def_id).stack_limit
 		if not Catalog.whole(stack.get("qty"),1,limit):

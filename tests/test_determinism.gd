@@ -18,7 +18,7 @@ func fixture(t: SceneTree) -> Dictionary:
 	for i in 200:
 		var id := "p%d" % rng.randi_range(1,2)
 		var prev: int = s.world.revision
-		var cmd := {"protocol":3,"kind":kinds[rng.randi_range(0,3)],"payload":{},"command_id":i+1}
+		var cmd := {"protocol":4,"kind":kinds[rng.randi_range(0,3)],"payload":{},"command_id":i+1}
 		var ctx := {"player_id":id,"session_id":id,"authenticated":true,"position":Vector3(0,1,-1)}
 		var reply: Dictionary = service.execute(cmd,ctx)
 		var rev: int = s.world.revision

@@ -51,6 +51,17 @@ func begin() -> void:
 		var saved: WorldState
 		if scenario in ["restore","warehouse","clinic"]:
 			saved = load("res://game/persistence/save_service.gd").new(base).load_world("smoke").state
+		if scenario=="dc":
+			var demo: RefCounted = load("res://tests/test_dc.gd").new()
+			if not demo.setup() or not demo.mount(1) or not demo.link(demo.server,1,demo.hub,1) or not demo.link(demo.hub,2,demo.gate,1):
+				finish(1)
+				return
+			saved = demo.w
+			saved.players.erase("p2")
+			saved.shop.bags.erase("p2")
+			saved.next_id = 2
+			saved.world_id = WorldState.token()
+			demo.service.release_disconnected("p1")
 		var err: Error = s.host(port,"Host",saved,true)
 		if err != OK:
 			event("failed",{"reason":"BIND"})
@@ -71,6 +82,9 @@ func begin() -> void:
 
 func connected() -> void:
 	event("connected",{"id":s.my_id,"rev":s.view.revision,"value":s.view.switch_on})
+	if scenario=="dc":
+		s.submit_command("start_server",{"server":s.stock.dc.servers.keys()[0]})
+		return
 	if scenario=="clinic":
 		s.submit_command("claim_bench",{"bench":"main"})
 		return
@@ -88,7 +102,7 @@ func connected() -> void:
 			finish(1)
 			return
 		stage = 6
-		s.command.rpc_id(1,old,{"protocol":3,"command_id":9,"kind":"toggle_switch","payload":{}})
+		s.command.rpc_id(1,old,{"protocol":4,"command_id":9,"kind":"toggle_switch","payload":{}})
 		return
 	if scenario != "basic":
 		finish(1)
@@ -100,6 +114,13 @@ func connected() -> void:
 
 func reply(r: Dictionary) -> void:
 	event("command_result",{"code":r.code,"rev":r.revision,"value":r.switch_on})
+	if scenario=="dc":
+		if not r.ok:
+			finish(1)
+		elif stage==0:
+			stage = 1
+			s.submit_command("assign_workload",{"server":s.stock.dc.servers.keys()[0],"profile":"w_cloud_cpu"})
+		return
 	if scenario=="clinic":
 		if role=="host":
 			return
@@ -131,7 +152,7 @@ func reply(r: Dictionary) -> void:
 		stage += 1
 		match stage:
 			21:
-				s.command.rpc_id(1,s.session_id,{"protocol":3,"command_id":1,"kind":"buy","payload":{"def_id":"rack_frame","qty":1}})
+				s.command.rpc_id(1,s.session_id,{"protocol":4,"command_id":1,"kind":"buy","payload":{"def_id":"rack_frame","qty":1}})
 			22:
 				s.submit_command("move_item",{"src":"store","from":0,"dst":"bag","to":0,"qty":1,"item":"e1"})
 			23:
@@ -142,7 +163,7 @@ func reply(r: Dictionary) -> void:
 		Input.action_press("move_forward")
 	elif stage == 2 and r.ok:
 		stage = 3
-		s.command.rpc_id(1,s.session_id,{"protocol":3,"command_id":2,"kind":"toggle_switch","payload":{}})
+		s.command.rpc_id(1,s.session_id,{"protocol":4,"command_id":2,"kind":"toggle_switch","payload":{}})
 	elif stage == 3 and r.ok:
 		stage = 4
 		s.submit_command("claim_lease",{})
@@ -151,7 +172,7 @@ func reply(r: Dictionary) -> void:
 		s.submit_command("toggle_switch",{"player_id":"p1"})
 	elif stage == 6 and r.code=="UNAUTHORIZED":
 		stage = 7
-		s.hello.rpc_id(1,3,"m2-workshop-2","Friend","")
+		s.hello.rpc_id(1,4,"0.1.0-datacenter-1","Friend","")
 
 func _process(_dt: float) -> bool:
 	if not s or done:
@@ -165,6 +186,16 @@ func _process(_dt: float) -> bool:
 	if s.view and s.view.revision != previous:
 		previous = s.view.revision
 		event("snapshot",{"rev":previous,"value":s.view.switch_on})
+	if scenario=="dc" and s.stock and s.stock.dc.earned>0:
+		var node: Dictionary = s.live.nodes.values()[0]
+		if stage<2:
+			event("rent",{"cash":s.stock.cash,"mbps":node.mbps,"rate":node.cps,"earned":s.stock.dc.earned})
+			stage = 2
+			if role=="client":
+				s.submit_command("unpatch",{"edge":"l2"})
+		elif node.status=="dc_isolated" and stage==2:
+			stage = 3
+			event("cut",{"rate":node.cps,"earned":s.stock.dc.earned})
 	if scenario=="clinic" and s.stock:
 		var b: Dictionary = s.stock.biz.tables.get("main",{})
 		if role=="host" and stage==0 and b.get("due",0)>0:
@@ -186,7 +217,7 @@ func _process(_dt: float) -> bool:
 		s.submit_command("toggle_switch",{})
 	if FileAccess.file_exists(base+"/"+role+".stop"):
 		if role=="host":
-			if not load("res://game/persistence/save_service.gd").new(base).save_world(s.world,"smoke").ok:
+			if not load("res://game/persistence/save_service.gd").new(base).save_world(s.world,"datacenter" if scenario=="dc" else "smoke").ok:
 				finish(1)
 				return false
 			event("saved",{"tick":s.world.tick})

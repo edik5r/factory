@@ -7,7 +7,7 @@ func run(t: SceneTree) -> bool:
 	legacy.erase("catalog_version")
 	legacy.schema_version = 1
 	var loaded := WorldState.from_dto(legacy)
-	t.check(loaded.ok and loaded.state.schema_version==3 and loaded.state.shop.cash==150000 and loaded.state.players==w.players,"migrate profiles")
+	t.check(loaded.ok and loaded.state.schema_version==4 and loaded.state.shop.cash==150000 and loaded.state.players==w.players,"migrate profiles")
 	buy("rack_frame",1)
 	buy("case_arc_s",1)
 	buy("fasteners",2)
