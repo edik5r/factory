@@ -53,6 +53,7 @@ func _ready() -> void:
 	for i in 12:
 		box(Vector3(0,i*0.34+0.18,7.85),Vector3(4,0.31,0.08),BLUE)
 	bench()
+	supply_station()
 	add_child(preview)
 	preview.position = Vector3(3.9,2.35,0.25)
 	preview.look_at(Vector3(-1.25,1.28,-3.3))
@@ -114,4 +115,18 @@ func set_switch_visual(value: bool) -> void:
 	mat.emission = Color("21ebbd" if value else "efa737")
 	mat.albedo_color = mat.emission
 	sign.text = "I" if value else "O"
+
+
+func supply_station() -> void:
+	var screen := box(Vector3(1.2,1.22,-2.97),Vector3(1.02,0.72,0.32),DARK,true)
+	screen.get_parent().add_to_group("supply")
+	box(Vector3(1.2,1.24,-2.8),Vector3(0.9,0.56,0.02),"174754")
+	for i in 3:
+		box(Vector3(1.02+i*0.095,1.39-i*0.15,-2.78),Vector3(0.32+i*0.19,0.05,0.02),"3abca7",false,true)
+	var crate := box(Vector3(-1.2,1.16,-3.08),Vector3(1.12,0.6,0.66),BLUE,true)
+	crate.get_parent().add_to_group("supply")
+	box(Vector3(-1.2,1.47,-3.08),Vector3(1.16,0.08,0.72),GOLD)
+	for x: float in [-1.6,-0.8]:
+		box(Vector3(x,1.16,-2.74),Vector3(0.09,0.55,0.04),DARK)
+	box(Vector3(-1.2,1.19,-2.73),Vector3(0.4,0.17,0.04),WHITE)
 

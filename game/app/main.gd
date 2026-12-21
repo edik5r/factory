@@ -3,6 +3,10 @@ extends Node
 @onready var room := $Workshop
 @onready var menu := $Menu
 @onready var hud := $HUD
+const Supply = preload("res://game/ui/supply_panel.gd")
+const Builder = preload("res://game/world/build_view.gd")
+var panel: Supply
+var builder: Builder
 var session: Node
 var store_service := preload("res://game/persistence/save_service.gd").new()
 var recovering := ""
@@ -31,6 +35,18 @@ func prepare() -> void:
 	session.name = "Session"
 	session.room = room
 	add_child(session)
+	builder = Builder.new()
+	builder.session = session
+	builder.menu = menu
+	builder.hud = hud
+	session.add_child(builder)
+	panel = Supply.new()
+	panel.menu = menu
+	panel.session = session
+	add_child(panel)
+	panel.closed.connect(close_panel)
+	panel.build_requested.connect(build_selected)
+	session.stock_changed.connect(panel.refresh)
 	session.result.connect(feedback)
 	session.connected.connect(entered)
 	session.failed.connect(failure.bind(session), CONNECT_DEFERRED)
@@ -44,8 +60,25 @@ func entered() -> void:
 	pause(false)
 	hud.flash(menu.tr_key("hint"))
 
+func open_panel() -> void:
+	builder.cancel()
+	session.controls = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.hide()
+	panel.open()
+
+func close_panel() -> void:
+	panel.hide()
+	pause(false)
+
+func build_selected(slot: int) -> void:
+	close_panel()
+	builder.begin(slot)
+
 func feedback(reply: Dictionary) -> void:
-	if not reply.ok:
+	if panel.visible:
+		panel.message.text = menu.tr_key(reply.code)
+	elif not reply.ok:
 		hud.flash(menu.tr_key(reply.code))
 
 func handle(key: String) -> void:
@@ -104,6 +137,8 @@ func handle(key: String) -> void:
 
 func close_game(reason: String = "") -> void:
 	session.shutdown()
+	panel.queue_free()
+	panel = null
 	session.free()
 	session = null
 	room.preview.current = true
@@ -118,6 +153,8 @@ func pause(open: bool) -> void:
 	hud.visible = not open
 	menu.visible = open
 	if open:
+		builder.cancel()
+		panel.hide()
 		menu.show_page("pause")
 	else:
 		session.local.get_node("Eye").fov = menu.fov
@@ -126,6 +163,28 @@ func pause(open: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if not session or not session.local:
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key: Key = event.physical_keycode
+		if panel.visible:
+			if key in [KEY_Q,KEY_ESCAPE,KEY_TAB]:
+				close_panel()
+				get_viewport().set_input_as_handled()
+			return
+		if session.controls:
+			if key==KEY_TAB:
+				open_panel()
+				get_viewport().set_input_as_handled()
+				return
+			if key>=KEY_1 and key<=KEY_6:
+				builder.select(key-KEY_1)
+			elif key==KEY_B:
+				if not builder.begin(builder.slot):
+					open_panel()
+					panel.message.text = menu.tr_key("open_build")
+			else:
+				builder.use_key(key)
+	if session.controls and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		builder.confirm()
 	if event.is_action_pressed("pause"):
 		pause(not menu.visible)
 		get_viewport().set_input_as_handled()
@@ -141,6 +200,7 @@ func _physics_process(_dt: float) -> void:
 	var lease: String = state.lease_owner
 	var action := "release" if lease == session.my_id else "claim"
 	hud.info.text = menu.tr_key(session.mode)+"    /    "+menu.tr_key("switch")+"    "+menu.tr_key("on" if state.switch_on else "off")
+	hud.info.text += "     •     "+Supply.money(session.stock.cash)
 	if session.avatar:
 		var peer: ENetPacketPeer = session.net.peer.get_peer(1 if session.mode=="client" else session.friend)
 		if peer:
@@ -148,7 +208,15 @@ func _physics_process(_dt: float) -> void:
 	if lease != "":
 		hud.info.text += "    /    "+state.players[lease].display_name
 	hud.prompt.text = ""
+	builder.inspect()
+	if builder.active or builder.first!="":
+		return
+	if builder.target=="terminal" or (builder.models.has(builder.target) and session.stock.placed[builder.target].def_id=="storage_crate"):
+		if Input.is_action_just_pressed("interact"):
+			open_panel()
+		return
 	if session.local.interaction_target():
 		hud.prompt.text = menu.tr_key("use")+"       "+menu.tr_key(action)
 		if Input.is_action_just_pressed("interact"):
 			session.submit_command(action+"_lease" if Input.is_action_pressed("sprint") else "toggle_switch",{})
+

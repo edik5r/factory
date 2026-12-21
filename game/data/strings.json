@@ -88,8 +88,8 @@
   "[ Shift + E ]    Release"
  ],
  "controls": [
-  "WASD   Ходьба     Shift   Бег     Пробел   Прыжок     Esc   Меню",
-  "WASD   Move     Shift   Sprint     Space   Jump     Esc   Menu"
+  "Tab  Снабжение     1–6  Слот     B  Строить     Shift  Бег     Пробел  Прыжок     Esc  Меню",
+  "Tab  Supplies     1–6  Slot     B  Build     Shift  Sprint     Space  Jump     Esc  Menu"
  ],
  "settings": [
   "Параметры",
@@ -136,8 +136,8 @@
   "Station busy"
  ],
  "OUT_OF_RANGE": [
-  "Подойдите ближе",
-  "Move closer"
+  "Слишком далеко",
+  "Too far away"
  ],
  "DISCONNECTED": [
   "Связь с хостом потеряна",
@@ -204,8 +204,8 @@
   "Discard unsaved progress"
  ],
  "hint": [
-  "Подойдите к жёлтому тумблеру и наведите прицел",
-  "Approach the yellow switch and aim at it"
+  "Tab — магазин и склад     •     E — переключатель",
+  "Tab — shop and storage     •     E — switch"
  ],
  "new": [
   "Новая игра",
@@ -226,5 +226,201 @@
  "cancel_join": [
   "Отменить",
   "Cancel"
+ ],
+ "supply": [
+  "Снабжение",
+  "Supplies"
+ ],
+ "company": [
+  "Общий счёт",
+  "Shared balance"
+ ],
+ "store": [
+  "Общий склад",
+  "Shared storage"
+ ],
+ "bag": [
+  "Мой инвентарь",
+  "My inventory"
+ ],
+ "qty": [
+  "Кол-во",
+  "Quantity"
+ ],
+ "buy": [
+  "Купить",
+  "Buy"
+ ],
+ "to_store": [
+  "Доставка на общий склад",
+  "Delivered to shared storage"
+ ],
+ "all": [
+  "Все",
+  "All"
+ ],
+ "furniture": [
+  "Оснащение",
+  "Fixtures"
+ ],
+ "components": [
+  "Детали",
+  "Parts"
+ ],
+ "materials": [
+  "Материалы",
+  "Materials"
+ ],
+ "pick": [
+  "Выберите предмет, затем ячейку назначения",
+  "Pick an item, then a destination slot"
+ ],
+ "quick": [
+  "Первые 6 ячеек — быстрый доступ",
+  "First 6 slots are quick access"
+ ],
+ "build": [
+  "Разместить",
+  "Place"
+ ],
+ "close": [
+  "Закрыть   [Q]",
+  "Close   [Q]"
+ ],
+ "ledger": [
+  "История покупок",
+  "Purchase history"
+ ],
+ "empty": [
+  "Покупок пока нет",
+  "No purchases yet"
+ ],
+ "nothing": [
+  "Пустая ячейка",
+  "Empty slot"
+ ],
+ "unit": [
+  "шт.",
+  "pcs"
+ ],
+ "grid": [
+  "м",
+  "m"
+ ],
+ "network_port": [
+  "Сеть",
+  "Network"
+ ],
+ "power_port": [
+  "Питание",
+  "Power"
+ ],
+ "near": [
+  "Подойдите к терминалу на верстаке",
+  "Approach the workbench terminal"
+ ],
+ "remote": [
+  "Подойдите к складу или терминалу",
+  "Approach a crate or terminal"
+ ],
+ "transfer": [
+  "Перетащите или выберите две ячейки",
+  "Drag or select two slots"
+ ],
+ "mode_build": [
+  "ЛКМ  Установить     R  Повернуть     Q  Отмена",
+  "LMB  Place     R  Rotate     Q  Cancel"
+ ],
+ "target": [
+  "C  Кабель     X  Демонтаж",
+  "C  Cable     X  Remove"
+ ],
+ "unlink": [
+  "V  Отсоединить",
+  "V  Disconnect"
+ ],
+ "start_link": [
+  "Наведите на второй порт и нажмите C   •   Q  Отмена",
+  "Aim at another port and press C   •   Q  Cancel"
+ ],
+ "confirm_remove": [
+  "Ещё раз X для демонтажа   •   Q  Отмена",
+  "X again to dismantle   •   Q  Cancel"
+ ],
+ "terminal": [
+  "[ E ]    Снабжение",
+  "[ E ]    Supplies"
+ ],
+ "INSUFFICIENT_FUNDS": [
+  "Недостаточно денег",
+  "Insufficient funds"
+ ],
+ "NO_SPACE": [
+  "Нет места или ячейка занята",
+  "Not enough space or slot occupied"
+ ],
+ "STALE": [
+  "Предмет изменился. Выберите снова",
+  "Item changed. Select again"
+ ],
+ "UNKNOWN_ENTITY": [
+  "Предмет недоступен",
+  "Item unavailable"
+ ],
+ "OCCUPIED": [
+  "Место занято",
+  "Occupied"
+ ],
+ "BOUNDS": [
+  "Вне зоны строительства",
+  "Outside build area"
+ ],
+ "WRONG_TYPE": [
+  "Несовместимый тип",
+  "Incompatible type"
+ ],
+ "BUSY_LINK": [
+  "Сначала отсоедините кабель",
+  "Disconnect the cable first"
+ ],
+ "ready": [
+  "Можно установить",
+  "Ready to place"
+ ],
+ "floor": [
+  "Наведите прицел на пол",
+  "Aim at the floor"
+ ],
+ "placed": [
+  "Оборудование установлено",
+  "Equipment placed"
+ ],
+ "selected": [
+  "Выбрано",
+  "Selected"
+ ],
+ "open_build": [
+  "Выберите оборудование в инвентаре",
+  "Select equipment in your inventory"
+ ],
+ "catalog_error": [
+  "Ошибка каталога",
+  "Catalog error"
+ ],
+ "first": [
+  "В начало",
+  "First"
+ ],
+ "last": [
+  "В конец",
+  "Last"
+ ],
+ "store_hint": [
+  "[ E ]    Открыть склад",
+  "[ E ]    Open storage"
+ ],
+ "journal_close": [
+  "К инвентарю",
+  "Back to inventory"
  ]
 }
