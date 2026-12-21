@@ -1,0 +1,86 @@
+class_name WorldState
+extends RefCounted
+
+var schema_version := 1
+var revision := 0
+var tick := 0
+var world_id := ""
+var switch_on := false
+var lease_owner := ""
+var players := {}
+var next_id := 1
+
+static func create_new(id: String) -> WorldState:
+	var w := WorldState.new()
+	w.world_id = id
+	return w
+
+static func token() -> String:
+	return Crypto.new().generate_random_bytes(16).hex_encode()
+
+static func valid_name(value: Variant) -> bool:
+	if not value is String or value.strip_edges().is_empty() or value.length() > 24:
+		return false
+	for i in value.length():
+		var c: int = value.unicode_at(i)
+		if c < 32 or c in range(127,160) or (c >= 0x2028 and c <= 0x202e):
+			return false
+	return true
+
+static func valid_token(value: Variant) -> bool:
+	if not value is String or value.length() != 32:
+		return false
+	for c: String in value:
+		if not c in "0123456789abcdef":
+			return false
+	return true
+
+func add_player(display_name: String, secret: String) -> String:
+	if next_id > 2 or not valid_name(display_name) or not valid_token(secret):
+		return ""
+	var id := "p%d" % next_id
+	var pos := [0,1,0] if next_id == 1 else [2,1,0]
+	players[id] = {"display_name":display_name,"position":pos,"token":secret}
+	next_id += 1
+	return id
+
+func to_dto() -> Dictionary:
+	return {"schema_version":schema_version,"world_id":world_id,"tick":tick,"revision":revision,
+		"switch_on":switch_on,"players":players.duplicate(true),"next_id":next_id}
+
+static func number(n: Variant) -> bool:
+	return (n is float or n is int) and is_finite(n)
+
+static func counter(n: Variant) -> bool:
+	return number(n) and n >= 0 and n <= 9007199254740991 and int(n) == n
+
+static func valid_position(pos: Variant) -> bool:
+	return pos is Array and pos.size() == 3 and number(pos[0]) and number(pos[1]) and number(pos[2]) and absf(pos[0]) <= 7.7 and absf(pos[2]) <= 7.7 and pos[1] >= 0.9 and pos[1] <= 4.1
+
+static func from_dto(d: Dictionary) -> Dictionary:
+	var bad := {"ok":false,"code":"CORRUPT"}
+	if not counter(d.get("schema_version")):
+		return bad
+	if d.schema_version != 1:
+		return {"ok":false,"code":"VERSION_MISMATCH"}
+	if d.size()!=7 or not d.get("world_id") is String or d.world_id.is_empty() or d.world_id.length()>80:
+		return bad
+	if not counter(d.get("revision")) or not counter(d.get("tick")) or not counter(d.get("next_id")):
+		return bad
+	if not d.get("switch_on") is bool or not d.get("players") is Dictionary or d.players.size()>2 or d.next_id != d.players.size()+1:
+		return bad
+	var w := create_new(d.world_id)
+	for i in d.players.size():
+		var id := "p%d" % (i+1)
+		var p: Variant = d.players.get(id)
+		if not p is Dictionary or p.size()!=3 or not valid_name(p.get("display_name")) or not valid_position(p.get("position")) or not valid_token(p.get("token")):
+			return bad
+		if i == 1 and p.token == w.players.p1.token:
+			return bad
+		w.add_player(p.display_name,p.token)
+		w.players[id].position = p.position.duplicate()
+	w.revision = int(d.revision)
+	w.tick = int(d.tick)
+	w.switch_on = d.switch_on
+	return {"ok":true,"code":"OK","state":w}
+
