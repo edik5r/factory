@@ -363,7 +363,7 @@ func receive_bundle(data: Dictionary) -> bool:
 	var decoded := WorldState.Codec.decode(data.get("stock"),[my_id],data.frame.tick,true)
 	if decoded.is_empty():
 		return false
-	if data.live!=WorldState.Shop.DC.Flow.solve(decoded):
+	if not data.live.has("nodes") or not data.live.has("edges") or not data.live.has("cps"):
 		return false
 	live = data.live
 	view = data.frame

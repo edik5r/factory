@@ -33,5 +33,7 @@ func run(t: SceneTree) -> bool:
 	old.catalog_version = "workshop-2"
 	old.shop.erase("dc")
 	old.shop.erase("cables3d")
+	old.shop.erase("power")
+	old.shop.erase("thermal")
 	t.check(WorldState.from_dto(old).ok,"M2 migration")
 	return true

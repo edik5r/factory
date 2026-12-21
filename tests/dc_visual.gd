@@ -67,12 +67,16 @@ func setup() -> bool:
 	open()
 	panel.unlock.pressed.emit()
 	panel.infra.pressed.emit()
+	s.submit_command("buy",{"def_id":"grid_supply_v1","qty":1})
 	main.close_dc()
 	var devices := collect()
-	if devices.size()!=3:
+	if devices.size()!=4:
 		return false
-	for i in 3:
+	for i in 4:
 		s.submit_command("place_entity",{"slot":i,"item":devices[i].uid,"x":7+i,"z":11,"rotation":180})
+	var p_grid: Vector3 = WorldState.Shop.Cabling.endpoint_pos(s.stock,devices[3].uid)
+	var p_rack: Vector3 = WorldState.Shop.Cabling.endpoint_pos(s.stock,devices[0].uid)
+	s.submit_command("route_cable",{"kind":"power","a":devices[3].uid,"ap":1,"b":devices[0].uid,"bp":1,"gauge":2.5,"points":WorldState.Shop.Cabling.default_points(p_grid,p_rack)})
 	open()
 	panel.kit.pressed.emit()
 	main.close_dc()

@@ -8,7 +8,15 @@ var payment_only := false
 
 func _init(state: WorldState) -> void:
 	world = state
-	live = WorldState.Shop.DC.Flow.solve(world.shop)
+	recompute()
+
+func recompute(commit: bool = false) -> void:
+	var pw_live: Dictionary = WorldState.Shop.Power.solve(world.shop, world.tick, 0.1, commit)
+	var th_live: Dictionary = WorldState.Shop.Thermal.advance(world.shop, pw_live, 0.1, commit)
+	live = WorldState.Shop.DC.Flow.solve(world.shop, pw_live, th_live)
+	live["power"] = pw_live
+	live["thermal"] = th_live
+	live["hot_cables"] = pw_live.get("hot_cables", {})
 
 func result(code: String) -> Dictionary:
 	return {"ok":code=="OK","code":code,"revision":world.revision,"switch_on":world.switch_on,"lease_owner":world.lease_owner}
@@ -44,8 +52,7 @@ func execute_checked(c: Dictionary, ctx: Dictionary) -> Dictionary:
 	var code := WorldState.Shop.apply(draft,c.kind,c.payload,ctx.player_id,ctx.position,world.tick,world.players)
 	if code=="OK":
 		world.shop = draft
-		if c.kind in WorldState.Shop.DC.COMMANDS or c.kind in WorldState.Shop.Cabling.COMMANDS or c.kind in ["place_entity","remove_entity"]:
-			live = WorldState.Shop.DC.Flow.solve(draft)
+		recompute(false)
 		world.revision += 1
 	return result(code)
 
@@ -72,10 +79,14 @@ func apply_action(kind: String, id: String, pos: Vector3) -> Dictionary:
 
 func advance(disconnected: String="") -> bool:
 	var routed: bool = world.shop.dc.routed
+	var prev_billed: int = int(world.shop.power.get("billed_cents", 0))
+	if disconnected == "":
+		recompute(true)
 	var paid := disconnected=="" and WorldState.Shop.DC.advance(world.shop,live,world.tick)
+	var billed := int(world.shop.power.get("billed_cents", 0)) != prev_billed
 	var bench := WorldState.Shop.Bench.advance(world.shop.biz,world.tick,disconnected)
-	payment_only = paid and routed and not bench
-	if bench or paid:
+	payment_only = (paid or billed) and routed and not bench
+	if bench or paid or billed:
 		world.revision += 1
 		return true
 	return false

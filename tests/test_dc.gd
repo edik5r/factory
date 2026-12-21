@@ -4,6 +4,7 @@ var server := ""
 var rack := ""
 var hub := ""
 var gate := ""
+var grid_src := ""
 
 func ticks(n: int) -> void:
 	for i in n:
@@ -36,9 +37,9 @@ func setup() -> bool:
 	for id: String in ["c_office_basic","c_gaming_basic","c_workstation_basic"]:
 		if not assemble(id):
 			return false
-	if not send("unlock_dc",{}).ok or not send("buy_infra",{}).ok:
+	if not send("unlock_dc",{}).ok or not send("buy_infra",{}).ok or not buy("grid_supply_v1",1).ok:
 		return false
-	for i in 3:
+	for i in 4:
 		var uid: String = w.shop.store[i].uid
 		if not take(i,1).ok or not send("place_entity",{"slot":i,"item":uid,"x":7+i,"z":11,"rotation":180}).ok:
 			return false
@@ -46,6 +47,11 @@ func setup() -> bool:
 			0: rack = uid
 			1: hub = uid
 			2: gate = uid
+			3: grid_src = uid
+	var p_grid: Vector3 = WorldState.Shop.Cabling.endpoint_pos(w.shop, grid_src)
+	var p_rack: Vector3 = WorldState.Shop.Cabling.endpoint_pos(w.shop, rack)
+	if not send("route_cable",{"kind":"power","a":grid_src,"ap":1,"b":rack,"bp":1,"gauge":2.5,"points":WorldState.Shop.Cabling.default_points(p_grid,p_rack)}).ok:
+		return false
 	if not assemble(""):
 		return false
 	server = w.shop.bags.p1[0].uid
@@ -63,7 +69,7 @@ func run(t: SceneTree) -> bool:
 	if not setup():
 		t.check(false,"garage to server")
 		return false
-	t.check(w.shop.cash==32500 and not send("unlock_dc",{}).ok,"economic loop")
+	t.check(w.shop.cash==20500 and not send("unlock_dc",{}).ok,"economic loop")
 	t.check(not mount(12) and mount(1) and not mount(2),"U boundary and no reuse")
 	t.check(not send("remove_entity",{"item":rack}).ok,"occupied rack")
 	t.check(not send("start_server",{"server":server}).ok,"no uplink")
@@ -71,7 +77,7 @@ func run(t: SceneTree) -> bool:
 	t.check(send("start_server",{"server":server}).ok,"start")
 	t.check(send("assign_workload",{"server":server,"profile":"w_cloud_cpu"}).ok,"assign")
 	ticks(100)
-	t.check(w.shop.dc.earned==100 and w.shop.cash==32600,"10s settlement")
+	t.check(w.shop.dc.earned==100 and w.shop.cash==20600,"10s settlement")
 	t.check(send("assign_workload",{"server":server,"profile":"w_storage"}).ok,"second")
 	t.check(service.live.nodes[server].tasks.w_storage.mbps==50 and service.live.nodes[server].tasks.w_cloud_cpu.mbps==50,"starter handles both jobs")
 	t.check(not send("assign_workload",{"server":server,"profile":"w_hosting"}).ok,"limit")

@@ -89,7 +89,7 @@ static func reserve(m: Dictionary, req: Dictionary, f: Dictionary) -> void:
 	for key: String in ["cpu_score","gpu_score","iops"]:
 		m[key] = maxf(0,m[key]-req[key]*f.compute)
 
-static func solve(s: Dictionary) -> Dictionary:
+static func solve(s: Dictionary, power_live: Dictionary = {}, thermal_live: Dictionary = {}) -> Dictionary:
 	var dc: Dictionary = s.dc
 	var delays := {}
 	var gates := []
@@ -123,10 +123,20 @@ static func solve(s: Dictionary) -> Dictionary:
 		var path := route(uid,delays,all_cables,gates)
 		var m := hardware(s.biz.packed[uid])
 		var free := m.duplicate()
-		var node := {"route":path,"hardware":m,"tasks":{},"status":"dc_off","cps":0.0,"mbps":0.0}
+		var p_node: Dictionary = power_live.get("nodes",{}).get(uid,{})
+		var p_frac: float = float(p_node.get("fraction", 1.0 if power_live.is_empty() else 0.0))
+		var t_node: Dictionary = thermal_live.get("devices",{}).get(uid,{})
+		var throttle: float = float(t_node.get("throttle", 1.0))
+		var is_ov: bool = bool(t_node.get("overheated", false))
+		var node := {"route":path,"hardware":m,"tasks":{},"status":"dc_off","cps":0.0,"mbps":0.0,"power_fraction":p_frac,"throttle":throttle,"temp_c":float(t_node.get("temp_c",m.temp))}
 		result.nodes[uid] = node
 		if server.on:
-			node.status = "dc_ready" if path.path else "dc_isolated"
+			if is_ov:
+				node.status = "dc_overheat"
+			elif p_frac < 0.5:
+				node.status = "dc_no_power"
+			else:
+				node.status = "dc_ready" if path.path else "dc_isolated"
 		var jobs: Array = server.jobs.keys()
 		jobs.sort_custom(func(a: String,b: String) -> bool:
 			return a<b if profiles[a].priority==profiles[b].priority else profiles[a].priority>profiles[b].priority)
@@ -135,7 +145,7 @@ static func solve(s: Dictionary) -> Dictionary:
 			var f := {"uid":uid,"job":job,"priority":w.priority,"demand":w.required.network_mbps,"compute":1.0,
 				"reason":"","path":path.path.duplicate(),"work":0.0,"mbps":0.0,"cps":0.0}
 			node.tasks[job] = f
-			if not server.on or not path.path:
+			if not server.on or not path.path or p_frac < 0.5 or is_ov:
 				f.reason = node.status
 				continue
 			if path.ms>w.max_latency_ms:
@@ -161,9 +171,12 @@ static func solve(s: Dictionary) -> Dictionary:
 		var node: Dictionary = result.nodes[f.uid]
 		var w: Dictionary = profiles[f.job]
 		var fraction: float = f.mbps/f.demand
-		if fraction<f.compute:
+		var eff_compute: float = f.compute * float(node.throttle)
+		if node.throttle < 1.0 and eff_compute < fraction:
+			f.reason = "dc_throttled"
+		elif fraction < eff_compute:
 			f.reason = "dc_network"
-		f.work = rate(w.nominal_units_s,f.compute,fraction,1.0)
+		f.work = rate(w.nominal_units_s,eff_compute,fraction,float(node.power_fraction))
 		f.cps = f.work*w.rate_cents_unit
 		node.mbps += f.mbps
 		node.cps += f.cps

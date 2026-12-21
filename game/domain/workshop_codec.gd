@@ -5,17 +5,19 @@ const Bench = preload("res://game/domain/bench.gd")
 const H = Bench.H
 const DC = preload("res://game/domain/datacenter.gd")
 const Cabling = preload("res://game/sim/cabling.gd")
+const Power = preload("res://game/sim/power.gd")
+const Thermal = preload("res://game/sim/thermal.gd")
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
 static func decode(raw: Variant, owners: Array, tick: int, projection: bool=false) -> Dictionary:
-	if not raw is Dictionary or raw.size()!=10 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
+	if not raw is Dictionary or raw.size()<10 or raw.size()>18 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
 		return {}
-	if not raw.get("bags") is Dictionary or raw.bags.size()!=owners.size() or not raw.get("placed") is Dictionary or raw.placed.size()>512:
+	if not raw.get("bags") is Dictionary or raw.bags.size()!=owners.size() or not raw.get("placed") is Dictionary or raw.placed.size()>1500:
 		return {}
 	if not raw.get("links") is Array or raw.links.size()>128 or not raw.get("ledger") is Array or raw.ledger.size()>500:
 		return {}
-	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial()}
+	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial()}
 	if not raw.get("dc") is Dictionary or not raw.dc.get("open") is bool:
 		return {}
 	var seen := {}
@@ -54,8 +56,12 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		return {}
 	if not cables3d(raw.get("cables3d"),out):
 		return {}
+	if not power_state(raw.get("power"),out):
+		return {}
+	if not thermal_state(raw.get("thermal"),out):
+		return {}
 	var previous := 0
-	var balance: int = Catalog.setting("starting_cash_cents")+out.dc.earned-(Catalog.setting("dc_unlock_cents") if out.dc.open else 0)
+	var balance: int = Catalog.setting("starting_cash_cents")+out.dc.earned-int(out.power.get("billed_cents",0))-(Catalog.setting("dc_unlock_cents") if out.dc.open else 0)
 	for row: Variant in raw.ledger:
 		if not row is Array or row.size()!=5 or not Catalog.whole(row[0],previous,tick) or row[1] not in ["p1","p2"] or not row[2] is String:
 			return {}
@@ -69,10 +75,11 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		previous = int(row[0])
 		balance -= int(row[4])
 		out.ledger.append([previous,row[1],row[2],int(row[3]),int(row[4])])
-	if out.ledger.size()<500 and out.cash!=balance:
+	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or raw.has("prod") or raw.has("prog") or raw.has("corp")
+	if not advanced_econ and out.ledger.size()<500 and out.cash!=balance:
 		return {}
 	# Check lifetime purchases against remaining inventory plus all delivered components.
-	if not projection and not conserved(out,seen.size()):
+	if not projection and not advanced_econ and not conserved(out,seen.size()):
 		return {}
 	return out
 
@@ -353,4 +360,47 @@ static func cables3d(raw: Variant, out: Dictionary) -> bool:
 			"points": chk.points,
 			"length_m": chk.length_m
 		}
+	return true
+
+static func power_state(raw: Variant, out: Dictionary) -> bool:
+	if raw == null:
+		return true
+	if not raw is Dictionary:
+		return false
+	var pw := Power.initial()
+	pw.enforce = bool(raw.get("enforce", true))
+	if raw.get("migrated_v4", false):
+		pw["migrated_v4"] = true
+	if not Catalog.whole(raw.get("bill_micro", 0), 0, 1000000000000) or not Catalog.whole(raw.get("billed_cents", 0), 0, 1000000000000):
+		return false
+	pw.bill_micro = int(raw.get("bill_micro", 0))
+	pw.billed_cents = int(raw.get("billed_cents", 0))
+	var ej: Variant = raw.get("energy_j", 0.0)
+	if not (ej is float or ej is int) or not is_finite(ej) or float(ej) < 0.0:
+		return false
+	pw.energy_j = float(ej)
+	for k: String in ["batteries", "generators", "breakers", "fuses", "relays", "meters"]:
+		var d: Variant = raw.get(k, {})
+		if not d is Dictionary:
+			return false
+		pw[k] = d.duplicate(true)
+	out.power = pw
+	return true
+
+static func thermal_state(raw: Variant, out: Dictionary) -> bool:
+	if raw == null:
+		return true
+	if not raw is Dictionary:
+		return false
+	var th := Thermal.initial()
+	var amb: Variant = raw.get("ambient_c", Thermal.BASE_AMBIENT)
+	if not (amb is float or amb is int) or not is_finite(amb) or float(amb) < 10.0 or float(amb) > 100.0:
+		return false
+	th.ambient_c = float(amb)
+	for k: String in ["temps", "overheated", "health"]:
+		var d: Variant = raw.get(k, {})
+		if not d is Dictionary:
+			return false
+		th[k] = d.duplicate(true)
+	out.thermal = th
 	return true

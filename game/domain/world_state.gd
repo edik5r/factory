@@ -108,9 +108,37 @@ static func from_dto(d: Dictionary) -> Dictionary:
 				return bad
 			stock["dc"] = Shop.DC.initial()
 		if d.schema_version<5:
-			if stock.has("cables3d"):
+			if stock.has("cables3d") or stock.has("power") or stock.has("thermal"):
 				return bad
 			stock["cables3d"] = Shop.Cabling.initial()
+			stock["power"] = Shop.Power.initial()
+			stock["thermal"] = Shop.Thermal.initial()
+			# M4.4 migration: v4 worlds with an active datacenter receive starter power & AC so they remain playable
+			if stock.dc.get("open", false) and not stock.dc.get("servers", {}).is_empty():
+				stock.power["migrated_v4"] = true
+				var gid := "e%d" % int(stock.next)
+				stock.next = int(stock.next) + 1
+				stock.placed[gid] = {"def_id": "grid_supply_v1", "x": 1, "z": 13, "rotation": 0}
+				var aid := "e%d" % int(stock.next)
+				stock.next = int(stock.next) + 1
+				stock.placed[aid] = {"def_id": "ac_basic", "x": 2, "z": 13, "rotation": 0}
+				var p_grid := Shop.Grid.center(stock.placed[gid])
+				var p_ac := Shop.Grid.center(stock.placed[aid])
+				var c3: Dictionary = stock.cables3d
+				var port_idx := 1
+				var ac_pts := Shop.Cabling.default_points(p_grid, p_ac)
+				var ac_chk := Shop.Cabling.valid_points(ac_pts, 60.0)
+				c3.routes["c%d" % c3.serial] = {"kind": "power", "a": gid, "ap": port_idx, "b": aid, "bp": 1, "gauge": 2.5, "points": ac_chk.points, "length_m": ac_chk.length_m}
+				c3.serial += 1
+				port_idx += 1
+				for uid: String in stock.placed:
+					if stock.placed[uid].def_id == "rack_12u" and port_idx <= 4:
+						var p_rack := Shop.Grid.center(stock.placed[uid])
+						var r_pts := Shop.Cabling.default_points(p_grid, p_rack)
+						var r_chk := Shop.Cabling.valid_points(r_pts, 60.0)
+						c3.routes["c%d" % c3.serial] = {"kind": "power", "a": gid, "ap": port_idx, "b": uid, "bp": 1, "gauge": 2.5, "points": r_chk.points, "length_m": r_chk.length_m}
+						c3.serial += 1
+						port_idx += 1
 		w.shop = Codec.decode(stock,w.players.keys(),w.tick)
 		if w.shop.is_empty():
 			return bad
