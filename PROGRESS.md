@@ -1,3 +1,7 @@
+# M2 — в работе, M1 принят пользователем 21.12.2026
+
+[План](docs/superpowers/plans/2026-12-21-m2-pc.md). Godot 4.7.2. Ниже архив M1.
+
 # M1 — REVIEW · 21.12.2026
 
 M0 принят пользователем. M1 реализован и собран для Windows x64, ожидает ручной приёмки. M2 не начат. Ветка m1-workshop, база 203c4c6, план d89a9ab, экспорт с кодом 4169be2, последняя проверенная редакция с тестом мыши 95e230e. Последний коммит с отчётом покажет git log -1 --oneline.
@@ -56,7 +60,7 @@ Windows x64, Godot 4.7.2.stable.official.ed1daf0bf, шаблоны 4.7.2.stable,
 | Этап | Статус | Артефакт / отчёт |
 |---|---|---|
 | M0 | ACCEPTED | docs/m0 |
-| M1 | REVIEW | docs/m1 · docs/RUN_GAME.md |
+| M1 | ACCEPTED | docs/m1 · docs/RUN_GAME.md |
 | M2 | NOT STARTED | — |
 | M3 | NOT STARTED | — |
 | M4 | NOT STARTED | — |
