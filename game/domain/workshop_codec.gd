@@ -9,6 +9,7 @@ const Power = preload("res://game/sim/power.gd")
 const Thermal = preload("res://game/sim/thermal.gd")
 const Production = preload("res://game/sim/production.gd")
 const Logistics = preload("res://game/sim/logistics.gd")
+const Research = preload("res://game/domain/research.gd")
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
@@ -19,7 +20,7 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		return {}
 	if not raw.get("links") is Array or raw.links.size()>128 or not raw.get("ledger") is Array or raw.ledger.size()>500:
 		return {}
-	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial(),"auto":Logistics.initial()}
+	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial(),"auto":Logistics.initial(),"prog":Research.initial()}
 	if not raw.get("dc") is Dictionary or not raw.dc.get("open") is bool:
 		return {}
 	var seen := {}
@@ -54,6 +55,12 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		out.links.append(link.duplicate())
 	if not datacenter(raw.dc,out,seen,tick):
 		return {}
+	if not prod_state(raw.get("prod"),out):
+		return {}
+	if not auto_state(raw.get("auto"),out):
+		return {}
+	if not prog_state(raw.get("prog"),out):
+		return {}
 	if not business(raw.get("biz"),out,seen,tick,projection):
 		return {}
 	if not cables3d(raw.get("cables3d"),out):
@@ -61,10 +68,6 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 	if not power_state(raw.get("power"),out):
 		return {}
 	if not thermal_state(raw.get("thermal"),out):
-		return {}
-	if not prod_state(raw.get("prod"),out):
-		return {}
-	if not auto_state(raw.get("auto"),out):
 		return {}
 	var previous := 0
 	var balance: int = Catalog.setting("starting_cash_cents")+out.dc.earned-int(out.power.get("billed_cents",0))-(Catalog.setting("dc_unlock_cents") if out.dc.open else 0)
@@ -83,7 +86,8 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		out.ledger.append([previous,row[1],row[2],int(row[3]),int(row[4])])
 	var prod_active: bool = not out.prod.machines.is_empty() or not out.prod.produced_types.is_empty() or not out.prod.circuits.is_empty()
 	var auto_active: bool = not out.auto.edges.is_empty() or not out.auto.buffers.is_empty() or not out.auto.rules.is_empty()
-	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or prod_active or auto_active or raw.has("prog") or raw.has("corp")
+	var prog_active: bool = int(out.prog.tier) > 1 or out.prog.plots.size() > 1 or bool(out.prog.rescue_used) or int(out.prog.surplus_sold_cents) > 0 or not out.prog.deposits.is_empty()
+	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or prod_active or auto_active or prog_active or raw.has("corp")
 	if not advanced_econ and out.ledger.size()<500 and out.cash!=balance:
 		return {}
 	# Check lifetime purchases against remaining inventory plus all delivered components.
@@ -222,6 +226,12 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 	if out.dc.open and biz.rp!=5:
 		return false
 	biz.rp += (5 if out.dc.started else 0)+(5 if out.dc.routed else 0)+(10 if out.prod.get("milestone_5prod",false) else 0)+(40 if out.auto.get("milestone_auto",false) else 0)
+	if out.prog.milestones.get("four_servers_sla_1800s", false):
+		biz.rp += 35
+	if out.prog.milestones.get("advanced_contract", false):
+		biz.rp += 50
+	if out.prog.milestones.get("first_extraction", false):
+		biz.rp += 25
 	if biz.rp!=int(raw.rp):
 		return false
 	var kinds := {}
@@ -461,4 +471,35 @@ static func auto_state(raw: Variant, out: Dictionary) -> bool:
 			clean[ik] = int(au.buffers[uid][ik])
 		au.buffers[uid] = clean
 	out.auto = au
+	return true
+
+static func prog_state(raw: Variant, out: Dictionary) -> bool:
+	if raw == null:
+		return true
+	if not raw is Dictionary:
+		return false
+	var pr := Research.initial()
+	pr.tier = int(raw.get("tier", 1))
+	if pr.tier < 1 or pr.tier > 5:
+		return false
+	pr.sla_streak_s = snappedf(float(raw.get("sla_streak_s", 0.0)), 0.1)
+	pr.adv_streak_s = snappedf(float(raw.get("adv_streak_s", 0.0)), 0.1)
+	pr.rescue_used = bool(raw.get("rescue_used", false))
+	pr.surplus_sold_cents = int(raw.get("surplus_sold_cents", 0))
+	var pl: Variant = raw.get("plots", ["garage"])
+	if not pl is Array or pl.is_empty():
+		return false
+	pr.plots = pl.duplicate()
+	for k: String in ["milestones", "final_contract", "deposits"]:
+		var d: Variant = raw.get(k, pr[k])
+		if not d is Dictionary:
+			return false
+		pr[k] = d.duplicate(true)
+	pr.final_contract.reward_cents = int(pr.final_contract.get("reward_cents", 2500000))
+	pr.final_contract.streak_s = snappedf(float(pr.final_contract.get("streak_s", 0.0)), 0.1)
+	pr.final_contract.target_s = snappedf(float(pr.final_contract.get("target_s", 900.0)), 0.1)
+	for did: String in pr.deposits:
+		pr.deposits[did].reserve = int(pr.deposits[did].get("reserve", 0))
+		pr.deposits[did].progress = snappedf(float(pr.deposits[did].get("progress", 0.0)), 0.001)
+	out.prog = pr
 	return true

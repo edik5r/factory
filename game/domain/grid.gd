@@ -13,11 +13,11 @@ static func center(p: Dictionary) -> Vector3:
 static func rect(p: Dictionary) -> Rect2i:
 	return Rect2i(Vector2i(p.x,p.z),footprint(p))
 
-static func reserved(area: Rect2i) -> bool:
+static func reserved(area: Rect2i, bounds: Rect2i = Rect2i(1,1,14,14)) -> bool:
 	# Leave the frame, existing shelves, fixed bench and its access aisle clear.
-	return not Rect2i(1,1,14,14).encloses(area) or area.intersects(Rect2i(5,3,6,6)) or area.intersects(Rect2i(1,1,3,1)) or area.intersects(Rect2i(12,1,3,1))
+	return not bounds.encloses(area) or area.intersects(Rect2i(5,3,6,6)) or area.intersects(Rect2i(1,1,3,1)) or area.intersects(Rect2i(12,1,3,1))
 
-static func check(placed: Dictionary, p: Dictionary, pos: Vector3, players: Dictionary) -> String:
+static func check(placed: Dictionary, p: Dictionary, pos: Vector3, players: Dictionary, bounds: Rect2i = Rect2i(1,1,14,14)) -> String:
 	if not p.get("def_id") is String or not Catalog.get_def(p.def_id).has("port"):
 		return "WRONG_TYPE"
 	for k: String in ["x","z","rotation"]:
@@ -26,7 +26,7 @@ static func check(placed: Dictionary, p: Dictionary, pos: Vector3, players: Dict
 	if p.rotation not in [0,90,180,270]:
 		return "INVALID"
 	var area := rect(p)
-	if reserved(area):
+	if reserved(area, bounds):
 		return "BOUNDS"
 	if center(p).distance_to(pos)>8:
 		return "OUT_OF_RANGE"
@@ -51,7 +51,8 @@ static func apply(s: Dictionary, kind: String, d: Dictionary, actor: String, pos
 			if not stack or stack.uid!=d.item:
 				return "STALE"
 			var p := {"def_id":stack.def_id,"x":d.get("x"),"z":d.get("z"),"rotation":d.get("rotation")}
-			var code := check(s.placed,p,pos,players)
+			var bounds: Rect2i = preload("res://game/domain/research.gd").max_bounds(s)
+			var code := check(s.placed,p,pos,players,bounds)
 			if code!="OK":
 				return code
 			s.placed[stack.uid] = p

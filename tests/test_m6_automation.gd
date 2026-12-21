@@ -4,7 +4,7 @@ func run(t: SceneTree) -> bool:
 	if not setup():
 		return false
 	# Unlock T4 temporarily in test fixture to test all M6 automation devices (conveyors T3, controllers/robots T4)
-	w.shop["prog"] = {"tier": 4}
+	w.shop.prog.tier = 4
 	w.shop.cash = 500000
 	var bus := place_item("bus_v1", 5, 11)
 	var conv_a := place_item("conveyor_basic", 2, 10)
@@ -78,5 +78,4 @@ func run(t: SceneTree) -> bool:
 	t.check(claimed_by == 1, "only 1 robot claims a degraded device")
 	ticks(150)
 	t.check(float(w.shop.thermal.health[relay].health) >= 0.99, "maintenance robot restored health")
-	w.shop.erase("prog")
 	return true
