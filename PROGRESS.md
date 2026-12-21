@@ -1,4 +1,27 @@
-# M3 — REVIEW · 21.12.2026 · v0.1.0
+# M3.5–M7.5 — DONE (HANDOFF TO ASTRA) · 21.12.2026 · v0.7.5
+
+Этапы **M0–M7.5** функционально завершены и проверены. Проект подготовлен к передаче **Astra** для M8 и M9.
+[Передача Astra](ASTRA_HANDOFF.md) · [Сборка v0.7.5](dist/SiliconFactory_v0.7.5_Windows_x64.zip) · [План M3.5–M7.5](docs/superpowers/plans/2026-12-21-m35-m75-full.md) · [Команды](README.md)
+
+## Журнал разработки M3.5–M7.5 (ветка `m35-m75-full`, база `cad30d4`)
+
+- `a3188cf`. План M3.5–M7.5 и обновление `docs/ROADMAP.md`.
+- `68d5a8b` (M3.5). Расширение серверного железа (`cpu_server_c16`, `gpu_compute_16`, `nic_10g`, `router_core`), кабельной инфраструктуры (`cable_tray`, `cable_clip`, `junction_power`, `junction_net`, `pipe_manifold`), 3D-прокладка кабелей/труб (`game/sim/cabling.gd`, `game/world/cable_view.gd`, `build_view.gd`: клавиши `K/T/G/Backspace/Q/V`, плавные изгибы `SurfaceTool`, проверка длины/совместимости/занятости портов), `schema_version = 5`, `protocol = 5`, `catalog_version = "factory-1"`.
+- `1de0f87` (M4 — Этап 1 завершён). Расширенная электротехника (`game/sim/power.gd`: V/A/Ohm/W/J/kWh, сопротивление проводников по длине и сечению, $\Delta U = IR$, $P_{\text{потерь}} = I^2R$, нагрев кабелей, автоматы, плавкие предохранители, реле/контакторы, счётчики, трансформаторы/преобразователи, батареи/ИБП, солнце, генераторы, точный кВт·ч биллинг); охлаждение (`game/sim/thermal.gd`: температура устройств и помещения, кондиционеры, замкнутые жидкостные контуры, троттлинг 80–100 °C, аварийное отключение ≥100 °C); физический ремонт и мультиметр (`game/domain/repair.gd`: износ, диагностика, замена деталей из реального инвентаря); миграция активных миров v4 с выдачей стартового ввода питания и кондиционера.
+- `3e7930d` (M5). Промышленное производство (`game/sim/production.gd`: 22 рецепта, дробление/плавка/формовка/кабели/платы/компоненты/сборка/чип-фабрика, атомарное резервирование, качество, отмена без дублей, рубеж 5 уникальных продуктов +10 RP); верстак электроники (`game/sim/circuit.gd`: 13 типов компонентов, узловой решатель Кирхгофа/Ома + RC/RL, мультиметр + осциллограф, крафт реальных устройств из проверенных схем).
+- `2f6e289` (M6). Логистика (`game/sim/logistics.gd`: двухфазный перенос целых предметов, конвейеры, автосклады, сортировщики, разветвители round-robin, защита от циклов и блокировок, +40 RP за автоматизацию); автоматизация (`game/sim/automation.gd`: программируемые контроллеры с безопасными правилами hold/hysteresis/cooldown без произвольного кода, роботы обслуживания без двойного захвата цели).
+- `c1ad668` (M7). Дерево технологий T1–T5 (`game/domain/research.gd`: накопительные RP, проверяемые вехи без тупиков, расширение участков до 32×32, продажа за 50% без арбитража, одноразовая помощь $200, финальный контракт 900 с); добыча (`game/sim/extraction.gd`: 6 конечных месторождений, привязка добытчиков, точное истощение без отрицательных остатков, +25 RP).
+- `5835874` (M7.5). Технологическая корпорация (`game/sim/corporation.gd`: облачные сервисы + вымышленный майнинг 3 игровых монет + симуляция ИИ-платформ 3 поколений + цифровые продукты с жёсткой зависимостью от серверов); единая панель управления компанией (`game/ui/corp_panel.gd`, клавиша `M`).
+
+## Проверки v0.7.5 (21.12.2026, Godot 4.7.2.stable, Windows x64)
+
+- **PASS** `tools/test_all.py`: `import`, `unit` (**1294 checks, 0 failures**, 0 утечек RID/ObjectDB), `ui`, `workshop`, `pc`, `datacenter`, `network` (ENet 2 отдельных процесса на `127.0.0.1`).
+- **PASS** Windows x64 Debug Export: `dist/SiliconFactory_v0.7.5_Windows_x64.zip` (SHA256 `249AE533ADDA49EE04035B7FAB193C26D1CEB320FB2B3AC0CFECA04128CFBED8`), `SiliconFactory.exe` (SHA256 `51498B72B3A237F882EBD7D1787F06A4BC1EAF0572DAAB93837ADCFD3CFDC107`), `SiliconFactory.pck` (SHA256 `296FAB4BFD62721A4EBD3002CBCFA37F079367FAE836D7F7E6F3A331A1ADF98A`), два чистых запуска EXE с кодом 0.
+- **NOT RUN**: ручное прохождение всей кампании T1–T5 с физической клавиатурой/мышью, тест на двух физических ПК (LAN/WAN), замеры FPS на 500+ объектах (передано в M8/M9 Astra).
+
+---
+
+# Архив M3 — REVIEW · 21.12.2026 · v0.1.0
 
 M2 принят пользователем. Следующая задача — ручная приёмка M3 по [маршруту игрока](docs/RUN_GAME.md). M4 не начат. [Сборка](dist/SiliconFactory_v0.1.0_Windows_x64.zip) · [Команды](README.md) · [План](docs/superpowers/plans/2026-12-21-m3-datacenter.md) · [Материалы QA](docs/m3/)
 
@@ -119,12 +142,15 @@ Windows x64, Godot 4.7.2.stable.official.ed1daf0bf, шаблоны 4.7.2.stable,
 | M0 | ACCEPTED | docs/m0 |
 | M1 | ACCEPTED | docs/m1 · docs/RUN_GAME.md |
 | M2 | ACCEPTED | docs/m2 · docs/RUN_GAME.md |
-| M3 | REVIEW | docs/m3 · docs/RUN_GAME.md |
-| M4 | NOT STARTED | — |
-| M5 | NOT STARTED | — |
-| M6 | NOT STARTED | — |
-| M7 | NOT STARTED | — |
-| M8 | NOT STARTED | — |
+| M3 | DONE | docs/m3 · docs/RUN_GAME.md |
+| M3.5 | DONE | `68d5a8b` · ASTRA_HANDOFF.md |
+| M4 | DONE | `1de0f87` · ASTRA_HANDOFF.md |
+| M5 | DONE | `3e7930d` · ASTRA_HANDOFF.md |
+| M6 | DONE | `2f6e289` · ASTRA_HANDOFF.md |
+| M7 | DONE | `c1ad668` · ASTRA_HANDOFF.md |
+| M7.5 | DONE | `5835874` · ASTRA_HANDOFF.md |
+| M8 | PENDING (Astra) | ASTRA_HANDOFF.md |
+| M9 | PENDING (Astra) | ASTRA_HANDOFF.md |
 
 ## Решения и отклонения
 - D001: гибрид, комбинированная добыча, хардкор — решения игрока.
