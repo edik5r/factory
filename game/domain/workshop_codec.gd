@@ -10,6 +10,7 @@ const Thermal = preload("res://game/sim/thermal.gd")
 const Production = preload("res://game/sim/production.gd")
 const Logistics = preload("res://game/sim/logistics.gd")
 const Research = preload("res://game/domain/research.gd")
+const Corp = preload("res://game/sim/corporation.gd")
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
@@ -20,7 +21,7 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		return {}
 	if not raw.get("links") is Array or raw.links.size()>128 or not raw.get("ledger") is Array or raw.ledger.size()>500:
 		return {}
-	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial(),"auto":Logistics.initial(),"prog":Research.initial()}
+	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial(),"auto":Logistics.initial(),"prog":Research.initial(),"corp":Corp.initial()}
 	if not raw.get("dc") is Dictionary or not raw.dc.get("open") is bool:
 		return {}
 	var seen := {}
@@ -61,6 +62,8 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		return {}
 	if not prog_state(raw.get("prog"),out):
 		return {}
+	if not corp_state(raw.get("corp"),out):
+		return {}
 	if not business(raw.get("biz"),out,seen,tick,projection):
 		return {}
 	if not cables3d(raw.get("cables3d"),out):
@@ -87,7 +90,8 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 	var prod_active: bool = not out.prod.machines.is_empty() or not out.prod.produced_types.is_empty() or not out.prod.circuits.is_empty()
 	var auto_active: bool = not out.auto.edges.is_empty() or not out.auto.buffers.is_empty() or not out.auto.rules.is_empty()
 	var prog_active: bool = int(out.prog.tier) > 1 or out.prog.plots.size() > 1 or bool(out.prog.rescue_used) or int(out.prog.surplus_sold_cents) > 0 or not out.prog.deposits.is_empty()
-	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or prod_active or auto_active or prog_active or raw.has("corp")
+	var corp_active: bool = not out.corp.miners.is_empty() or not out.corp.ai_models.is_empty() or not out.corp.products.is_empty() or int(out.corp.earned_mining) > 0 or int(out.corp.earned_ai) > 0 or int(out.corp.earned_products) > 0
+	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or prod_active or auto_active or prog_active or corp_active
 	if not advanced_econ and out.ledger.size()<500 and out.cash!=balance:
 		return {}
 	# Check lifetime purchases against remaining inventory plus all delivered components.
@@ -502,4 +506,33 @@ static func prog_state(raw: Variant, out: Dictionary) -> bool:
 		pr.deposits[did].reserve = int(pr.deposits[did].get("reserve", 0))
 		pr.deposits[did].progress = snappedf(float(pr.deposits[did].get("progress", 0.0)), 0.001)
 	out.prog = pr
+	return true
+
+static func corp_state(raw: Variant, out: Dictionary) -> bool:
+	if raw == null:
+		return true
+	if not raw is Dictionary:
+		return false
+	var cp := Corp.initial()
+	for ik: String in ["ai_serial", "prod_serial", "earned_mining", "earned_ai", "earned_products", "carry_ai", "carry_prod"]:
+		cp[ik] = int(raw.get(ik, cp[ik]))
+	if cp.ai_serial < 1 or cp.prod_serial < 1:
+		return false
+	for dk: String in ["coins", "miners", "ai_models", "products"]:
+		var d: Variant = raw.get(dk, cp[dk])
+		if not d is Dictionary:
+			return false
+		cp[dk] = d.duplicate(true)
+	for ck: String in cp.coins:
+		cp.coins[ck] = snappedf(float(cp.coins[ck]), 0.0001)
+	for mid: String in cp.ai_models:
+		cp.ai_models[mid].users = int(cp.ai_models[mid].get("users", 0))
+		cp.ai_models[mid].progress = snappedf(float(cp.ai_models[mid].get("progress", 0.0)), 0.001)
+		cp.ai_models[mid].quality = snappedf(float(cp.ai_models[mid].get("quality", 0.7)), 0.01)
+		cp.ai_models[mid].tokens_s = snappedf(float(cp.ai_models[mid].get("tokens_s", 0.0)), 0.1)
+	for pid: String in cp.products:
+		cp.products[pid].progress = snappedf(float(cp.products[pid].get("progress", 0.0)), 0.001)
+		cp.products[pid].qa = snappedf(float(cp.products[pid].get("qa", 0.0)), 0.001)
+		cp.products[pid].interest = snappedf(float(cp.products[pid].get("interest", 0.5)), 0.001)
+	out.corp = cp
 	return true

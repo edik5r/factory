@@ -116,6 +116,7 @@ static func from_dto(d: Dictionary) -> Dictionary:
 			stock["prod"] = Shop.Production.initial()
 			stock["auto"] = Shop.Logistics.initial()
 			stock["prog"] = Shop.Research.initial()
+			stock["corp"] = Shop.Corp.initial()
 			# M4.4 migration: v4 worlds with an active datacenter receive starter power & AC so they remain playable
 			if stock.dc.get("open", false) and not stock.dc.get("servers", {}).is_empty():
 				stock.power["migrated_v4"] = true

@@ -7,6 +7,8 @@ const Supply = preload("res://game/ui/supply_panel.gd")
 const Builder = preload("res://game/world/build_view.gd")
 const Desk = preload("res://game/ui/pc_panel.gd")
 const Monitor = preload("res://game/ui/dc_panel.gd")
+const CorpPanel = preload("res://game/ui/corp_panel.gd")
+var corp_ui: CorpPanel
 var monitor: Monitor
 var desk: Desk
 var panel: Supply
@@ -49,6 +51,11 @@ func prepare() -> void:
 	monitor.session = session
 	add_child(monitor)
 	monitor.closed.connect(close_dc)
+	corp_ui = CorpPanel.new()
+	corp_ui.menu = menu
+	corp_ui.session = session
+	add_child(corp_ui)
+	corp_ui.closed.connect(close_corp)
 	desk = Desk.new()
 	desk.menu = menu
 	desk.session = session
@@ -89,6 +96,17 @@ func close_dc() -> void:
 	monitor.hide()
 	pause(false)
 
+func open_corp() -> void:
+	builder.cancel()
+	session.controls = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.hide()
+	corp_ui.open()
+
+func close_corp() -> void:
+	corp_ui.hide()
+	pause(false)
+
 func open_bench(id: String) -> void:
 	builder.cancel()
 	session.controls = false
@@ -118,7 +136,9 @@ func build_selected(slot: int) -> void:
 	builder.begin(slot)
 
 func feedback(reply: Dictionary) -> void:
-	if monitor.visible:
+	if corp_ui and corp_ui.visible:
+		corp_ui.feedback(reply)
+	elif monitor.visible:
 		monitor.feedback(reply)
 	elif desk.visible:
 		desk.feedback(reply)
@@ -186,6 +206,9 @@ func handle(key: String) -> void:
 
 func close_game(reason: String = "") -> void:
 	session.shutdown()
+	if corp_ui:
+		corp_ui.queue_free()
+		corp_ui = null
 	monitor.queue_free()
 	monitor = null
 	desk.queue_free()
@@ -218,6 +241,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: Key = event.physical_keycode
+		if corp_ui and corp_ui.visible:
+			if key in [KEY_Q,KEY_ESCAPE,KEY_M]:
+				close_corp()
+				get_viewport().set_input_as_handled()
+			return
 		if monitor.visible:
 			if key in [KEY_Q,KEY_ESCAPE,KEY_N]:
 				close_dc()
@@ -234,6 +262,10 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			return
 		if session.controls:
+			if key==KEY_M:
+				open_corp()
+				get_viewport().set_input_as_handled()
+				return
 			if key==KEY_N or (key in [KEY_C,KEY_V] and session.stock.placed.get(builder.target,{}).get("def_id") in WorldState.Shop.DC.INFRA):
 				open_dc()
 				get_viewport().set_input_as_handled()
