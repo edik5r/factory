@@ -3,6 +3,11 @@ extends RefCounted
 const PATH := "res://game/data/catalog.json"
 const VERSION := "workshop-1"
 const KINDS := ["case","cooler","cooling","cpu","extractor","fixture","gpu","logistics","machine","material","motherboard","network","power","psu","rack","ram","storage"]
+static var _orders := {}
+
+static func orders() -> Dictionary:
+	return _orders.duplicate(true) if ready() else {}
+
 static var _items := {}
 static var _constants := {}
 
@@ -42,6 +47,11 @@ static func valid(data: Dictionary) -> bool:
 					if not valid_recipe(row,index):
 						return false
 				"pc_contracts":
+					if not whole(row.get("reward_cents"),1,100000000) or not whole(row.get("first_rp"),0,2) or not row.get("requirements") is Dictionary:
+						return false
+					for key: String in ["cpu_score_min","gpu_score_min","ram_gb_min","storage_gb_min"]:
+						if not whole(row.requirements.get(key),0,1000000):
+							return false
 					if not row.get("reference_build") is Array or row.reference_build.is_empty():
 						return false
 					for id: Variant in row.reference_build:
@@ -99,6 +109,10 @@ static func ready() -> bool:
 	if not data is Dictionary or not valid(data):
 		return false
 	_constants = data.game_constants
+	for row: Dictionary in data.pc_contracts:
+		row.reward_cents = int(row.reward_cents)
+		row.first_rp = int(row.first_rp)
+		_orders[row.id] = row
 	for row: Dictionary in data.items:
 		for key: String in ["tier","stack_limit","buy_cents"]:
 			row[key] = int(row[key])
@@ -119,4 +133,3 @@ static func sale_ids() -> Array:
 
 static func title(id: String, lang: int) -> String:
 	return get_def(id).get("name_ru" if lang==0 else "name_en",id)
-
