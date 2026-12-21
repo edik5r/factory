@@ -7,6 +7,7 @@ const DC = preload("res://game/domain/datacenter.gd")
 const Cabling = preload("res://game/sim/cabling.gd")
 const Power = preload("res://game/sim/power.gd")
 const Thermal = preload("res://game/sim/thermal.gd")
+const Production = preload("res://game/sim/production.gd")
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
@@ -17,7 +18,7 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		return {}
 	if not raw.get("links") is Array or raw.links.size()>128 or not raw.get("ledger") is Array or raw.ledger.size()>500:
 		return {}
-	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial()}
+	var out := {"cash":int(raw.cash),"next":int(raw.next),"store":[],"bags":{},"placed":{},"links":[],"ledger":[],"cables3d":Cabling.initial(),"power":Power.initial(),"thermal":Thermal.initial(),"prod":Production.initial()}
 	if not raw.get("dc") is Dictionary or not raw.dc.get("open") is bool:
 		return {}
 	var seen := {}
@@ -60,6 +61,8 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		return {}
 	if not thermal_state(raw.get("thermal"),out):
 		return {}
+	if not prod_state(raw.get("prod"),out):
+		return {}
 	var previous := 0
 	var balance: int = Catalog.setting("starting_cash_cents")+out.dc.earned-int(out.power.get("billed_cents",0))-(Catalog.setting("dc_unlock_cents") if out.dc.open else 0)
 	for row: Variant in raw.ledger:
@@ -75,7 +78,8 @@ static func decode(raw: Variant, owners: Array, tick: int, projection: bool=fals
 		previous = int(row[0])
 		balance -= int(row[4])
 		out.ledger.append([previous,row[1],row[2],int(row[3]),int(row[4])])
-	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or raw.has("prod") or raw.has("prog") or raw.has("corp")
+	var prod_active: bool = not out.prod.machines.is_empty() or not out.prod.produced_types.is_empty() or not out.prod.circuits.is_empty()
+	var advanced_econ: bool = int(out.power.get("billed_cents",0)) > 0 or bool(out.power.get("migrated_v4", false)) or prod_active or raw.has("prog") or raw.has("corp")
 	if not advanced_econ and out.ledger.size()<500 and out.cash!=balance:
 		return {}
 	# Check lifetime purchases against remaining inventory plus all delivered components.
@@ -191,7 +195,7 @@ static func datacenter(raw: Variant, out: Dictionary, seen: Dictionary, tick: in
 	return true
 
 static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int, projection: bool) -> bool:
-	if not raw is Dictionary or raw.size()!=5 or not Catalog.whole(raw.get("rp"),0,15):
+	if not raw is Dictionary or raw.size()!=5 or not Catalog.whole(raw.get("rp"),0,1000):
 		return false
 	for field: String in ["jobs","sold","tables","packed"]:
 		if not raw.get(field) is Dictionary:
@@ -213,8 +217,8 @@ static func business(raw: Variant, out: Dictionary, seen: Dictionary, tick: int,
 			completed += biz.jobs[key]
 	if out.dc.open and biz.rp!=5:
 		return false
-	biz.rp += (5 if out.dc.started else 0)+(5 if out.dc.routed else 0)
-	if biz.rp!=raw.rp:
+	biz.rp += (5 if out.dc.started else 0)+(5 if out.dc.routed else 0)+(10 if out.prod.get("milestone_5prod",false) else 0)
+	if biz.rp!=int(raw.rp):
 		return false
 	var kinds := {}
 	for id: String in raw.sold:
@@ -403,4 +407,30 @@ static func thermal_state(raw: Variant, out: Dictionary) -> bool:
 			return false
 		th[k] = d.duplicate(true)
 	out.thermal = th
+	return true
+
+static func prod_state(raw: Variant, out: Dictionary) -> bool:
+	if raw == null:
+		return true
+	if not raw is Dictionary:
+		return false
+	var pr := Production.initial()
+	pr.milestone_5prod = bool(raw.get("milestone_5prod", false))
+	pr.circuit_serial = int(raw.get("circuit_serial", 1))
+	if pr.circuit_serial < 1:
+		return false
+	for k: String in ["machines", "produced_types", "circuits"]:
+		var d: Variant = raw.get(k, {})
+		if not d is Dictionary:
+			return false
+		pr[k] = d.duplicate(true)
+	for uid: String in pr.machines:
+		var m: Dictionary = pr.machines[uid]
+		m.progress_s = snappedf(float(m.get("progress_s", 0.0)), 0.001)
+		for bk: String in ["inputs", "reserved", "outputs"]:
+			var clean := {}
+			for ik: String in m.get(bk, {}):
+				clean[ik] = int(m[bk][ik])
+			m[bk] = clean
+	out.prod = pr
 	return true

@@ -48,6 +48,7 @@ func run(t: SceneTree) -> bool:
 	v4.shop.erase("cables3d")
 	v4.shop.erase("power")
 	v4.shop.erase("thermal")
+	v4.shop.erase("prod")
 	var mig := WorldState.from_dto(v4)
 	t.check(mig.ok and mig.state.schema_version == 5 and mig.state.shop.cables3d.routes.size() >= 2, "v4 to v5 migration with starter power")
 	return true
