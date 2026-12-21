@@ -1,0 +1,1731 @@
+{
+  "schema_version": 1,
+  "catalog_version": "seed-1.0",
+  "game_constants": {
+    "starting_cash_cents": 150000,
+    "sale_price_factor": 0.5,
+    "sim_tick_hz": 10,
+    "player_inventory_slots": 24,
+    "crate_slots": 48,
+    "bench_test_duration_s": 10,
+    "grid_tariff_cents_kwh": 20,
+    "psu_headroom_factor": 1.2,
+    "rescue_grant_cents": 20000
+  },
+  "items": [
+    {
+      "id": "case_arc_s",
+      "kind": "case",
+      "tier": 1,
+      "title_key": "item.case_arc_s",
+      "name_ru": "Корпус Arc S",
+      "name_en": "Arc S case",
+      "buy_cents": 5000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "form_factors": [
+          "matx"
+        ],
+        "gpu_clearance_mm": 280,
+        "storage_bays": 2,
+        "cooler_types": [
+          "air"
+        ],
+        "psu_form_factors": [
+          "atx"
+        ],
+        "peak_w": 0
+      }
+    },
+    {
+      "id": "board_arc_a1",
+      "kind": "motherboard",
+      "tier": 1,
+      "title_key": "item.board_arc_a1",
+      "name_ru": "Плата Arc A1",
+      "name_en": "Arc A1 board",
+      "buy_cents": 8000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "socket": "s1",
+        "form_factor": "matx",
+        "ram_generation": "g4",
+        "ram_slots": 2,
+        "channels": 2,
+        "max_memory_gb": 32,
+        "max_mtps": 3200,
+        "gpu_slots": 1,
+        "storage_ports": 2,
+        "peak_w": 25
+      }
+    },
+    {
+      "id": "cpu_arc_c4",
+      "kind": "cpu",
+      "tier": 1,
+      "title_key": "item.cpu_arc_c4",
+      "name_ru": "Arc C4",
+      "name_en": "Arc C4 CPU",
+      "buy_cents": 11000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "socket": "s1",
+        "cores": 4,
+        "threads": 8,
+        "ghz": 3.0,
+        "ipc": 1.0,
+        "igpu": true,
+        "max_mtps": 3200,
+        "idle_w": 8,
+        "peak_w": 65,
+        "max_temp_c": 100
+      }
+    },
+    {
+      "id": "cooler_arc_b",
+      "kind": "cooler",
+      "tier": 1,
+      "title_key": "item.cooler_arc_b",
+      "name_ru": "Кулер Arc Basic",
+      "name_en": "Arc Basic cooler",
+      "buy_cents": 2500,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "sockets": [
+          "s1"
+        ],
+        "cooler_type": "air",
+        "k_w_per_c": 4,
+        "removal_cap_w": 90,
+        "peak_w": 5
+      }
+    },
+    {
+      "id": "ram_cirrus_16",
+      "kind": "ram",
+      "tier": 1,
+      "title_key": "item.ram_cirrus_16",
+      "name_ru": "Cirrus 16 ГБ",
+      "name_en": "Cirrus 16 GB",
+      "buy_cents": 6000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "generation": "g4",
+        "capacity_gb": 16,
+        "speed_mtps": 3200,
+        "cas": 16,
+        "peak_w": 8
+      }
+    },
+    {
+      "id": "ssd_flux_512",
+      "kind": "storage",
+      "tier": 1,
+      "title_key": "item.ssd_flux_512",
+      "name_ru": "Flux 512",
+      "name_en": "Flux 512 SSD",
+      "buy_cents": 5000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "capacity_gb": 512,
+        "iops": 120000,
+        "endurance_tb": 150,
+        "peak_w": 5,
+        "throughput_mb_s": 500
+      }
+    },
+    {
+      "id": "psu_forge_350",
+      "kind": "psu",
+      "tier": 1,
+      "title_key": "item.psu_forge_350",
+      "name_ru": "Forge 350",
+      "name_en": "Forge 350 PSU",
+      "buy_cents": 8000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "form_factor": "atx",
+        "rated_w": 350,
+        "efficiency": 0.86
+      }
+    },
+    {
+      "id": "cpu_arc_c6",
+      "kind": "cpu",
+      "tier": 1,
+      "title_key": "item.cpu_arc_c6",
+      "name_ru": "Arc C6",
+      "name_en": "Arc C6 CPU",
+      "buy_cents": 17000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "socket": "s1",
+        "cores": 6,
+        "threads": 12,
+        "ghz": 3.4,
+        "ipc": 1.1,
+        "igpu": true,
+        "max_mtps": 3200,
+        "idle_w": 10,
+        "peak_w": 95,
+        "max_temp_c": 100
+      }
+    },
+    {
+      "id": "gpu_flux_6",
+      "kind": "gpu",
+      "tier": 1,
+      "title_key": "item.gpu_flux_6",
+      "name_ru": "Flux V6",
+      "name_en": "Flux V6 GPU",
+      "buy_cents": 28000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "gpu_score": 60,
+        "vram_gb": 6,
+        "length_mm": 245,
+        "slots": 1,
+        "interface": "g4",
+        "peak_w": 140,
+        "idle_w": 15
+      }
+    },
+    {
+      "id": "cooler_arc_p",
+      "kind": "cooler",
+      "tier": 1,
+      "title_key": "item.cooler_arc_p",
+      "name_ru": "Кулер Arc Plus",
+      "name_en": "Arc Plus cooler",
+      "buy_cents": 4000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "sockets": [
+          "s1"
+        ],
+        "cooler_type": "air",
+        "k_w_per_c": 6,
+        "removal_cap_w": 145,
+        "peak_w": 7
+      }
+    },
+    {
+      "id": "psu_forge_550",
+      "kind": "psu",
+      "tier": 1,
+      "title_key": "item.psu_forge_550",
+      "name_ru": "Forge 550",
+      "name_en": "Forge 550 PSU",
+      "buy_cents": 10500,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "form_factor": "atx",
+        "rated_w": 550,
+        "efficiency": 0.9
+      }
+    },
+    {
+      "id": "case_forge_m",
+      "kind": "case",
+      "tier": 1,
+      "title_key": "item.case_forge_m",
+      "name_ru": "Корпус Forge M",
+      "name_en": "Forge M case",
+      "buy_cents": 8500,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "form_factors": [
+          "matx",
+          "atx"
+        ],
+        "gpu_clearance_mm": 340,
+        "storage_bays": 4,
+        "cooler_types": [
+          "air",
+          "liquid"
+        ],
+        "psu_form_factors": [
+          "atx"
+        ],
+        "peak_w": 0
+      }
+    },
+    {
+      "id": "board_forge_a2",
+      "kind": "motherboard",
+      "tier": 1,
+      "title_key": "item.board_forge_a2",
+      "name_ru": "Плата Forge A2",
+      "name_en": "Forge A2 board",
+      "buy_cents": 13000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "socket": "s2",
+        "form_factor": "atx",
+        "ram_generation": "g4",
+        "ram_slots": 4,
+        "channels": 2,
+        "max_memory_gb": 64,
+        "max_mtps": 3600,
+        "gpu_slots": 2,
+        "storage_ports": 4,
+        "peak_w": 35
+      }
+    },
+    {
+      "id": "cpu_forge_c8",
+      "kind": "cpu",
+      "tier": 1,
+      "title_key": "item.cpu_forge_c8",
+      "name_ru": "Forge C8",
+      "name_en": "Forge C8 CPU",
+      "buy_cents": 25000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "socket": "s2",
+        "cores": 8,
+        "threads": 16,
+        "ghz": 3.6,
+        "ipc": 1.2,
+        "igpu": false,
+        "max_mtps": 3600,
+        "idle_w": 14,
+        "peak_w": 125,
+        "max_temp_c": 100
+      }
+    },
+    {
+      "id": "cooler_forge_x",
+      "kind": "cooler",
+      "tier": 1,
+      "title_key": "item.cooler_forge_x",
+      "name_ru": "Кулер Forge X",
+      "name_en": "Forge X cooler",
+      "buy_cents": 6000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "sockets": [
+          "s2"
+        ],
+        "cooler_type": "air",
+        "k_w_per_c": 8,
+        "removal_cap_w": 185,
+        "peak_w": 8
+      }
+    },
+    {
+      "id": "gpu_flux_12",
+      "kind": "gpu",
+      "tier": 1,
+      "title_key": "item.gpu_flux_12",
+      "name_ru": "Flux V12",
+      "name_en": "Flux V12 GPU",
+      "buy_cents": 42000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "gpu_score": 125,
+        "vram_gb": 12,
+        "length_mm": 310,
+        "slots": 2,
+        "interface": "g4",
+        "peak_w": 240,
+        "idle_w": 20
+      }
+    },
+    {
+      "id": "ssd_flux_1024",
+      "kind": "storage",
+      "tier": 1,
+      "title_key": "item.ssd_flux_1024",
+      "name_ru": "Flux 1024",
+      "name_en": "Flux 1024 SSD",
+      "buy_cents": 9000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "capacity_gb": 1024,
+        "iops": 240000,
+        "endurance_tb": 300,
+        "peak_w": 7,
+        "throughput_mb_s": 1000
+      }
+    },
+    {
+      "id": "psu_forge_750",
+      "kind": "psu",
+      "tier": 1,
+      "title_key": "item.psu_forge_750",
+      "name_ru": "Forge 750",
+      "name_en": "Forge 750 PSU",
+      "buy_cents": 13000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "form_factor": "atx",
+        "rated_w": 750,
+        "efficiency": 0.92
+      }
+    },
+    {
+      "id": "ram_cirrus_32",
+      "kind": "ram",
+      "tier": 3,
+      "title_key": "item.ram_cirrus_32",
+      "name_ru": "Cirrus 32 ГБ",
+      "name_en": "Cirrus 32 GB",
+      "buy_cents": 10500,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "generation": "g4",
+        "capacity_gb": 32,
+        "speed_mtps": 3600,
+        "cas": 18,
+        "peak_w": 12
+      }
+    },
+    {
+      "id": "gpu_flux_24",
+      "kind": "gpu",
+      "tier": 5,
+      "title_key": "item.gpu_flux_24",
+      "name_ru": "Flux V24",
+      "name_en": "Flux V24 GPU",
+      "buy_cents": 94000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "gpu_score": 280,
+        "vram_gb": 24,
+        "length_mm": 325,
+        "slots": 2,
+        "interface": "g4",
+        "peak_w": 355,
+        "idle_w": 30
+      }
+    },
+    {
+      "id": "workbench_basic",
+      "kind": "fixture",
+      "tier": 1,
+      "title_key": "item.workbench_basic",
+      "name_ru": "Верстак",
+      "name_en": "Workbench",
+      "buy_cents": 9000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "interact_m": 3
+      }
+    },
+    {
+      "id": "storage_crate",
+      "kind": "fixture",
+      "tier": 1,
+      "title_key": "item.storage_crate",
+      "name_ru": "Контейнер",
+      "name_en": "Storage crate",
+      "buy_cents": 4000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "slots": 48
+      }
+    },
+    {
+      "id": "rack_12u",
+      "kind": "rack",
+      "tier": 2,
+      "title_key": "item.rack_12u",
+      "name_ru": "Стойка 12U",
+      "name_en": "12U rack",
+      "buy_cents": 30000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "capacity_u": 12
+      }
+    },
+    {
+      "id": "rack_24u",
+      "kind": "rack",
+      "tier": 4,
+      "title_key": "item.rack_24u",
+      "name_ru": "Стойка 24U",
+      "name_en": "24U rack",
+      "buy_cents": 55000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          2
+        ],
+        "capacity_u": 24
+      }
+    },
+    {
+      "id": "server_case_2u",
+      "kind": "case",
+      "tier": 2,
+      "title_key": "item.server_case_2u",
+      "name_ru": "Серверное шасси 2U",
+      "name_en": "2U chassis",
+      "buy_cents": 12500,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "rack_u": 2,
+        "form_factors": [
+          "matx",
+          "atx"
+        ],
+        "gpu_clearance_mm": 310,
+        "storage_bays": 4,
+        "cooler_types": [
+          "air",
+          "liquid"
+        ],
+        "psu_form_factors": [
+          "atx"
+        ],
+        "peak_w": 0,
+        "headless": true
+      }
+    },
+    {
+      "id": "switch_1g",
+      "kind": "network",
+      "tier": 2,
+      "title_key": "item.switch_1g",
+      "name_ru": "Коммутатор 1G",
+      "name_en": "1G switch",
+      "buy_cents": 11500,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "ports": 8,
+        "capacity_mbps": 1000,
+        "latency_ms": 0.3,
+        "peak_w": 15
+      }
+    },
+    {
+      "id": "gateway_100",
+      "kind": "network",
+      "tier": 2,
+      "title_key": "item.gateway_100",
+      "name_ru": "Шлюз 100M",
+      "name_en": "100M gateway",
+      "buy_cents": 9000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "ports": 4,
+        "uplink_mbps": 100,
+        "latency_ms": 3,
+        "peak_w": 12
+      }
+    },
+    {
+      "id": "gateway_1g",
+      "kind": "network",
+      "tier": 4,
+      "title_key": "item.gateway_1g",
+      "name_ru": "Шлюз 1G",
+      "name_en": "1G gateway",
+      "buy_cents": 28000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "ports": 8,
+        "uplink_mbps": 1000,
+        "latency_ms": 2,
+        "peak_w": 25
+      }
+    },
+    {
+      "id": "grid_supply_v1",
+      "kind": "power",
+      "tier": 2,
+      "title_key": "item.grid_supply_v1",
+      "name_ru": "Сетевой ввод V1",
+      "name_en": "V1 grid supply",
+      "buy_cents": 12000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V1",
+        "max_output_w": 4000,
+        "tariff_cents_kwh": 20
+      }
+    },
+    {
+      "id": "bus_v1",
+      "kind": "power",
+      "tier": 2,
+      "title_key": "item.bus_v1",
+      "name_ru": "Шина V1",
+      "name_en": "V1 bus",
+      "buy_cents": 5000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V1",
+        "max_output_w": 4000,
+        "ports": 8
+      }
+    },
+    {
+      "id": "battery_v1",
+      "kind": "power",
+      "tier": 3,
+      "title_key": "item.battery_v1",
+      "name_ru": "Аккумулятор V1",
+      "name_en": "V1 battery",
+      "buy_cents": 20000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "tier": "V1",
+        "capacity_j": 3600000,
+        "max_charge_w": 800,
+        "max_discharge_w": 1200,
+        "eff_c": 0.9,
+        "eff_d": 0.9
+      }
+    },
+    {
+      "id": "solar_v1",
+      "kind": "power",
+      "tier": 3,
+      "title_key": "item.solar_v1",
+      "name_ru": "Солнечный модуль",
+      "name_en": "Solar module",
+      "buy_cents": 40000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          2
+        ],
+        "tier": "V1",
+        "max_output_w": 500
+      }
+    },
+    {
+      "id": "generator_v2",
+      "kind": "power",
+      "tier": 4,
+      "title_key": "item.generator_v2",
+      "name_ru": "Генератор V2",
+      "name_en": "V2 generator",
+      "buy_cents": 75000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          2
+        ],
+        "tier": "V2",
+        "max_output_w": 10000,
+        "fuel_id": "fuel_cell",
+        "joules_per_unit": 7200000
+      }
+    },
+    {
+      "id": "transformer_v2_v1",
+      "kind": "power",
+      "tier": 4,
+      "title_key": "item.transformer_v2_v1",
+      "name_ru": "Преобразователь V2–V1",
+      "name_en": "V2–V1 converter",
+      "buy_cents": 28000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "input_tier": "V2",
+        "output_tier": "V1",
+        "max_output_w": 6000,
+        "efficiency": 0.92
+      }
+    },
+    {
+      "id": "ac_basic",
+      "kind": "cooling",
+      "tier": 2,
+      "title_key": "item.ac_basic",
+      "name_ru": "Кондиционер",
+      "name_en": "Air conditioner",
+      "buy_cents": 25000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "peak_w": 500,
+        "removal_cap_w": 1800
+      }
+    },
+    {
+      "id": "pump_loop",
+      "kind": "cooling",
+      "tier": 4,
+      "title_key": "item.pump_loop",
+      "name_ru": "Насос контура",
+      "name_en": "Loop pump",
+      "buy_cents": 15000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "peak_w": 80,
+        "flow_l_s": 0.5
+      }
+    },
+    {
+      "id": "radiator_loop",
+      "kind": "cooling",
+      "tier": 4,
+      "title_key": "item.radiator_loop",
+      "name_ru": "Радиатор контура",
+      "name_en": "Loop radiator",
+      "buy_cents": 28000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          2
+        ],
+        "peak_w": 120,
+        "removal_cap_w": 3000
+      }
+    },
+    {
+      "id": "reservoir_loop",
+      "kind": "cooling",
+      "tier": 4,
+      "title_key": "item.reservoir_loop",
+      "name_ru": "Резервуар",
+      "name_en": "Loop reservoir",
+      "buy_cents": 11000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "capacity_l": 20
+      }
+    },
+    {
+      "id": "coldplate_loop",
+      "kind": "cooler",
+      "tier": 4,
+      "title_key": "item.coldplate_loop",
+      "name_ru": "Cold plate",
+      "name_en": "Cold plate",
+      "buy_cents": 11000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "sockets": [
+          "s2"
+        ],
+        "cooler_type": "liquid",
+        "removal_cap_w": 350,
+        "peak_w": 0
+      }
+    },
+    {
+      "id": "conveyor_basic",
+      "kind": "logistics",
+      "tier": 3,
+      "title_key": "item.conveyor_basic",
+      "name_ru": "Конвейер",
+      "name_en": "Conveyor",
+      "buy_cents": 1200,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "rate_items_s": 2,
+        "buffer_units": 4,
+        "peak_w": 15
+      }
+    },
+    {
+      "id": "splitter_basic",
+      "kind": "logistics",
+      "tier": 3,
+      "title_key": "item.splitter_basic",
+      "name_ru": "Разветвитель",
+      "name_en": "Splitter",
+      "buy_cents": 3000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "rate_items_s": 2,
+        "peak_w": 20
+      }
+    },
+    {
+      "id": "controller_basic",
+      "kind": "logistics",
+      "tier": 4,
+      "title_key": "item.controller_basic",
+      "name_ru": "Контроллер",
+      "name_en": "Controller",
+      "buy_cents": 18000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          1,
+          1
+        ],
+        "max_rules": 8,
+        "peak_w": 20
+      }
+    },
+    {
+      "id": "extractor_basic",
+      "kind": "extractor",
+      "tier": 5,
+      "title_key": "item.extractor_basic",
+      "name_ru": "Добывающая установка",
+      "name_en": "Extractor",
+      "buy_cents": 180000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          2
+        ],
+        "rate_items_s": 0.5,
+        "peak_w": 1600
+      }
+    },
+    {
+      "id": "ore_copper",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.ore_copper",
+      "name_ru": "Медная руда",
+      "name_en": "Copper ore",
+      "buy_cents": 300,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "concentrate_copper",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.concentrate_copper",
+      "name_ru": "Медный концентрат",
+      "name_en": "Copper concentrate",
+      "buy_cents": 500,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "ingot_copper",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.ingot_copper",
+      "name_ru": "Медный слиток",
+      "name_en": "Copper ingot",
+      "buy_cents": 800,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "wire_copper",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.wire_copper",
+      "name_ru": "Медный провод",
+      "name_en": "Copper wire",
+      "buy_cents": 500,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "ore_iron",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.ore_iron",
+      "name_ru": "Железная руда",
+      "name_en": "Iron ore",
+      "buy_cents": 280,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "ingot_iron",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.ingot_iron",
+      "name_ru": "Железный слиток",
+      "name_en": "Iron ingot",
+      "buy_cents": 700,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "plate_iron",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.plate_iron",
+      "name_ru": "Железная пластина",
+      "name_en": "Iron plate",
+      "buy_cents": 500,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "polymer",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.polymer",
+      "name_ru": "Полимер",
+      "name_en": "Polymer",
+      "buy_cents": 450,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "pcb_basic",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.pcb_basic",
+      "name_ru": "Печатная плата",
+      "name_en": "Circuit board",
+      "buy_cents": 1800,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "coal",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.coal",
+      "name_ru": "Уголь",
+      "name_en": "Coal",
+      "buy_cents": 250,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "ore_silicon",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.ore_silicon",
+      "name_ru": "Кремниевая руда",
+      "name_en": "Silicon ore",
+      "buy_cents": 350,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "silicon_pure",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.silicon_pure",
+      "name_ru": "Чистый кремний",
+      "name_en": "Pure silicon",
+      "buy_cents": 1400,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "ore_gold",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.ore_gold",
+      "name_ru": "Золотая руда",
+      "name_en": "Gold ore",
+      "buy_cents": 1200,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "contact_gold",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.contact_gold",
+      "name_ru": "Золотые контакты",
+      "name_en": "Gold contacts",
+      "buy_cents": 1500,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "ore_lithium",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.ore_lithium",
+      "name_ru": "Литиевая руда",
+      "name_en": "Lithium ore",
+      "buy_cents": 700,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "cell_lithium",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.cell_lithium",
+      "name_ru": "Литиевый элемент",
+      "name_en": "Lithium cell",
+      "buy_cents": 2000,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "module_basic",
+      "kind": "material",
+      "tier": 3,
+      "title_key": "item.module_basic",
+      "name_ru": "Электронный узел",
+      "name_en": "Electronic module",
+      "buy_cents": 2900,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "chip_die",
+      "kind": "material",
+      "tier": 5,
+      "title_key": "item.chip_die",
+      "name_ru": "Кристалл чипа",
+      "name_en": "Chip die",
+      "buy_cents": 6500,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "fuel_cell",
+      "kind": "material",
+      "tier": 4,
+      "title_key": "item.fuel_cell",
+      "name_ru": "Топливный блок",
+      "name_en": "Fuel cell",
+      "buy_cents": 1500,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "cable_power_v1",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.cable_power_v1",
+      "name_ru": "Кабель V1",
+      "name_en": "V1 power cable",
+      "buy_cents": 350,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "cable_network",
+      "kind": "material",
+      "tier": 2,
+      "title_key": "item.cable_network",
+      "name_ru": "Сетевой кабель",
+      "name_en": "Network cable",
+      "buy_cents": 350,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "cable_liquid",
+      "kind": "material",
+      "tier": 4,
+      "title_key": "item.cable_liquid",
+      "name_ru": "Трубка контура",
+      "name_en": "Coolant pipe",
+      "buy_cents": 500,
+      "sellable": true,
+      "stack_limit": 99,
+      "stats": {}
+    },
+    {
+      "id": "crusher_basic",
+      "kind": "machine",
+      "tier": 2,
+      "title_key": "item.crusher_basic",
+      "name_ru": "Дробитель",
+      "name_en": "Crusher",
+      "buy_cents": 12500,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 250,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "smelter_basic",
+      "kind": "machine",
+      "tier": 2,
+      "title_key": "item.smelter_basic",
+      "name_ru": "Печь",
+      "name_en": "Smelter",
+      "buy_cents": 17000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 450,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "former_basic",
+      "kind": "machine",
+      "tier": 2,
+      "title_key": "item.former_basic",
+      "name_ru": "Формователь",
+      "name_en": "Former",
+      "buy_cents": 14000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 300,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "pcb_station",
+      "kind": "machine",
+      "tier": 2,
+      "title_key": "item.pcb_station",
+      "name_ru": "Станок плат",
+      "name_en": "PCB station",
+      "buy_cents": 22000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 350,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "assembler_basic",
+      "kind": "machine",
+      "tier": 3,
+      "title_key": "item.assembler_basic",
+      "name_ru": "Сборщик",
+      "name_en": "Assembler",
+      "buy_cents": 45000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 550,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "separator_basic",
+      "kind": "machine",
+      "tier": 3,
+      "title_key": "item.separator_basic",
+      "name_ru": "Сепаратор",
+      "name_en": "Separator",
+      "buy_cents": 35000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 600,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "refiner_basic",
+      "kind": "machine",
+      "tier": 3,
+      "title_key": "item.refiner_basic",
+      "name_ru": "Очиститель",
+      "name_en": "Refiner",
+      "buy_cents": 65000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 850,
+        "min_power_fraction": 0.5
+      }
+    },
+    {
+      "id": "chipfab_basic",
+      "kind": "machine",
+      "tier": 5,
+      "title_key": "item.chipfab_basic",
+      "name_ru": "Чип-фабрика",
+      "name_en": "Chip fab",
+      "buy_cents": 500000,
+      "sellable": true,
+      "stack_limit": 1,
+      "stats": {
+        "footprint": [
+          2,
+          1
+        ],
+        "input_slots": 4,
+        "output_slots": 4,
+        "peak_w": 2400,
+        "min_power_fraction": 0.5
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "crush_copper",
+      "machine_id": "crusher_basic",
+      "tier": 2,
+      "duration_s": 5,
+      "power_w": 250,
+      "inputs": {
+        "ore_copper": 2
+      },
+      "outputs": {
+        "concentrate_copper": 2
+      }
+    },
+    {
+      "id": "smelt_copper",
+      "machine_id": "smelter_basic",
+      "tier": 2,
+      "duration_s": 8,
+      "power_w": 450,
+      "inputs": {
+        "concentrate_copper": 2
+      },
+      "outputs": {
+        "ingot_copper": 2
+      }
+    },
+    {
+      "id": "form_wire",
+      "machine_id": "former_basic",
+      "tier": 2,
+      "duration_s": 6,
+      "power_w": 300,
+      "inputs": {
+        "ingot_copper": 2
+      },
+      "outputs": {
+        "wire_copper": 4
+      }
+    },
+    {
+      "id": "form_plate",
+      "machine_id": "former_basic",
+      "tier": 2,
+      "duration_s": 6,
+      "power_w": 300,
+      "inputs": {
+        "ingot_iron": 1
+      },
+      "outputs": {
+        "plate_iron": 2
+      }
+    },
+    {
+      "id": "make_pcb",
+      "machine_id": "pcb_station",
+      "tier": 2,
+      "duration_s": 12,
+      "power_w": 350,
+      "inputs": {
+        "wire_copper": 2,
+        "polymer": 1
+      },
+      "outputs": {
+        "pcb_basic": 1
+      }
+    },
+    {
+      "id": "smelt_iron",
+      "machine_id": "smelter_basic",
+      "tier": 2,
+      "duration_s": 8,
+      "power_w": 450,
+      "inputs": {
+        "ore_iron": 2,
+        "coal": 1
+      },
+      "outputs": {
+        "ingot_iron": 2
+      }
+    },
+    {
+      "id": "make_module",
+      "machine_id": "assembler_basic",
+      "tier": 3,
+      "duration_s": 15,
+      "power_w": 550,
+      "inputs": {
+        "pcb_basic": 1,
+        "contact_gold": 1
+      },
+      "outputs": {
+        "module_basic": 1
+      }
+    },
+    {
+      "id": "refine_silicon",
+      "machine_id": "refiner_basic",
+      "tier": 3,
+      "duration_s": 20,
+      "power_w": 850,
+      "inputs": {
+        "ore_silicon": 2
+      },
+      "outputs": {
+        "silicon_pure": 1
+      }
+    },
+    {
+      "id": "separate_gold",
+      "machine_id": "separator_basic",
+      "tier": 3,
+      "duration_s": 15,
+      "power_w": 600,
+      "inputs": {
+        "ore_gold": 1
+      },
+      "outputs": {
+        "contact_gold": 2
+      }
+    },
+    {
+      "id": "make_lithium",
+      "machine_id": "refiner_basic",
+      "tier": 3,
+      "duration_s": 18,
+      "power_w": 850,
+      "inputs": {
+        "ore_lithium": 2
+      },
+      "outputs": {
+        "cell_lithium": 1
+      }
+    },
+    {
+      "id": "assemble_ram",
+      "machine_id": "assembler_basic",
+      "tier": 3,
+      "duration_s": 30,
+      "power_w": 550,
+      "inputs": {
+        "pcb_basic": 1,
+        "silicon_pure": 2,
+        "module_basic": 1
+      },
+      "outputs": {
+        "ram_cirrus_16": 1
+      }
+    },
+    {
+      "id": "assemble_psu",
+      "machine_id": "assembler_basic",
+      "tier": 3,
+      "duration_s": 35,
+      "power_w": 550,
+      "inputs": {
+        "plate_iron": 4,
+        "wire_copper": 6,
+        "module_basic": 2
+      },
+      "outputs": {
+        "psu_forge_350": 1
+      }
+    },
+    {
+      "id": "fab_chip",
+      "machine_id": "chipfab_basic",
+      "tier": 5,
+      "duration_s": 60,
+      "power_w": 2400,
+      "inputs": {
+        "silicon_pure": 4,
+        "contact_gold": 2
+      },
+      "outputs": {
+        "chip_die": 2
+      }
+    },
+    {
+      "id": "assemble_gpu",
+      "machine_id": "assembler_basic",
+      "tier": 5,
+      "duration_s": 90,
+      "power_w": 550,
+      "inputs": {
+        "chip_die": 2,
+        "pcb_basic": 4,
+        "ram_cirrus_32": 1,
+        "plate_iron": 4,
+        "module_basic": 4
+      },
+      "outputs": {
+        "gpu_flux_24": 1
+      }
+    }
+  ],
+  "pc_contracts": [
+    {
+      "id": "c_office_basic",
+      "kind": "pc_order",
+      "tier": 1,
+      "title_ru": "Офисный ПК",
+      "title_en": "Office PC",
+      "requirements": {
+        "cpu_score_min": 12,
+        "ram_gb_min": 16,
+        "storage_gb_min": 256,
+        "gpu_score_min": 0,
+        "requires_display": true
+      },
+      "reward_cents": 58500,
+      "first_rp": 2,
+      "reference_build": [
+        "case_arc_s",
+        "board_arc_a1",
+        "cpu_arc_c4",
+        "cooler_arc_b",
+        "ram_cirrus_16",
+        "ssd_flux_512",
+        "psu_forge_350"
+      ]
+    },
+    {
+      "id": "c_gaming_basic",
+      "kind": "pc_order",
+      "tier": 1,
+      "title_ru": "Игровой ПК",
+      "title_en": "Gaming PC",
+      "requirements": {
+        "cpu_score_min": 23,
+        "ram_gb_min": 16,
+        "storage_gb_min": 512,
+        "gpu_score_min": 60,
+        "requires_display": true
+      },
+      "reward_cents": 109000,
+      "first_rp": 2,
+      "reference_build": [
+        "case_arc_s",
+        "board_arc_a1",
+        "cpu_arc_c6",
+        "cooler_arc_p",
+        "ram_cirrus_16",
+        "ssd_flux_512",
+        "psu_forge_550",
+        "gpu_flux_6"
+      ]
+    },
+    {
+      "id": "c_workstation_basic",
+      "kind": "pc_order",
+      "tier": 1,
+      "title_ru": "Рабочая станция",
+      "title_en": "Workstation",
+      "requirements": {
+        "cpu_score_min": 35,
+        "ram_gb_min": 32,
+        "storage_gb_min": 1024,
+        "gpu_score_min": 120,
+        "requires_display": true
+      },
+      "reward_cents": 168000,
+      "first_rp": 1,
+      "reference_build": [
+        "case_forge_m",
+        "board_forge_a2",
+        "cpu_forge_c8",
+        "cooler_forge_x",
+        "ram_cirrus_16",
+        "ram_cirrus_16",
+        "ssd_flux_1024",
+        "psu_forge_750",
+        "gpu_flux_12"
+      ]
+    }
+  ],
+  "workloads": [
+    {
+      "id": "w_cloud_cpu",
+      "tier": 2,
+      "nominal_units_s": 10,
+      "required": {
+        "cpu_score": 12,
+        "gpu_score": 0,
+        "ram_gb": 8,
+        "vram_gb": 0,
+        "storage_gb": 64,
+        "iops": 1000,
+        "network_mbps": 100
+      },
+      "rate_cents_unit": 1,
+      "priority": 1
+    },
+    {
+      "id": "w_storage",
+      "tier": 2,
+      "nominal_units_s": 6,
+      "required": {
+        "cpu_score": 4,
+        "gpu_score": 0,
+        "ram_gb": 4,
+        "vram_gb": 0,
+        "storage_gb": 512,
+        "iops": 80000,
+        "network_mbps": 100
+      },
+      "rate_cents_unit": 1,
+      "priority": 1
+    },
+    {
+      "id": "w_ai_gpu",
+      "tier": 4,
+      "nominal_units_s": 10,
+      "required": {
+        "cpu_score": 14,
+        "gpu_score": 100,
+        "ram_gb": 16,
+        "vram_gb": 12,
+        "storage_gb": 512,
+        "iops": 2000,
+        "network_mbps": 200
+      },
+      "rate_cents_unit": 5,
+      "priority": 2
+    },
+    {
+      "id": "w_hosting",
+      "tier": 3,
+      "nominal_units_s": 8,
+      "required": {
+        "cpu_score": 20,
+        "gpu_score": 0,
+        "ram_gb": 16,
+        "vram_gb": 0,
+        "storage_gb": 128,
+        "iops": 5000,
+        "network_mbps": 80
+      },
+      "rate_cents_unit": 2,
+      "priority": 1
+    }
+  ],
+  "research_tiers": [
+    {
+      "tier": 1,
+      "cash_cost_cents": 0,
+      "rp_threshold": 0,
+      "milestones": []
+    },
+    {
+      "tier": 2,
+      "cash_cost_cents": 50000,
+      "rp_threshold": 5,
+      "milestones": [
+        "three_unique_pc_orders"
+      ]
+    },
+    {
+      "tier": 3,
+      "cash_cost_cents": 250000,
+      "rp_threshold": 20,
+      "milestones": [
+        "first_server",
+        "five_t2_products"
+      ]
+    },
+    {
+      "tier": 4,
+      "cash_cost_cents": 1000000,
+      "rp_threshold": 60,
+      "milestones": [
+        "four_servers_sla_1800s"
+      ]
+    },
+    {
+      "tier": 5,
+      "cash_cost_cents": 5000000,
+      "rp_threshold": 150,
+      "milestones": [
+        "stable_automation",
+        "advanced_contract"
+      ]
+    }
+  ],
+  "unique_rp_awards": {
+    "first_server": 5,
+    "first_network": 5,
+    "five_t2_products": 10,
+    "four_servers_sla_1800s": 35,
+    "stable_automation": 40,
+    "advanced_contract": 50,
+    "first_extraction": 25
+  },
+  "deposits": [
+    {
+      "id": "deposit_copper_01",
+      "tier": 5,
+      "resource_id": "ore_copper",
+      "reserve_units": 40000,
+      "plot_cost_cents": 180000
+    },
+    {
+      "id": "deposit_iron_01",
+      "tier": 5,
+      "resource_id": "ore_iron",
+      "reserve_units": 50000,
+      "plot_cost_cents": 160000
+    },
+    {
+      "id": "deposit_silicon_01",
+      "tier": 5,
+      "resource_id": "ore_silicon",
+      "reserve_units": 30000,
+      "plot_cost_cents": 220000
+    }
+  ]
+}
