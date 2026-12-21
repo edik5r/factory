@@ -1,11 +1,12 @@
-# Silicon Factory — M0 / сетевой 3D-прототип
+# Silicon Factory — M1 · Мастерская
 
-Windows x64 · Godot 4.7.2 stable · Compatibility · один хост и один клиент. Тестируется мастерская с общим переключателем и сохранением. M1 не начат.
+Windows x64 · Godot 4.7.2 stable · Compatibility · соло или хост и один клиент. M0 принят, M1 готов к ручной проверке.
 
-## Запуск
-- Локальная сборка — [SiliconFactory.exe](dist/SiliconFactory_M0_Windows_x64/SiliconFactory.exe). Для второго компьютера распакуйте [весь ZIP](dist/SiliconFactory_M0_Windows_x64.zip). Артефакты dist не хранятся в Git.
-- [Инструкция для игроков](docs/RUN_GAME.md) · [Результаты и ограничения](PROGRESS.md) · [Кадры 720p и 1080p](docs/m0/screens.png).
-- Быстрый старт — «Играть одному», подойти к жёлтому переключателю, навести прицел и нажать E. Для двоих выберите «Создать сервер», на втором ПК «Подключиться» с IP хоста и таким же UDP-портом (24567).
+[Запустить](dist/SiliconFactory_M1_Windows_x64/SiliconFactory.exe) · [ZIP для переноса](dist/SiliconFactory_M1_Windows_x64.zip) · [Первые пять минут](docs/RUN_GAME.md) · [План](docs/superpowers/plans/2026-12-21-m1-workshop.md) · [Отчёт](PROGRESS.md) · [Кадры](docs/m1/screens.png)
+
+Распакуйте ZIP полностью. Локальные сборки dist не входят в Git. Оба игрока используют M1 и один UDP-порт (по умолчанию 24567). Перед переносом мира M0 скопируйте папку слота. После записи в v2 мир открывается в M1.
+
+В новом мире нажмите Tab, купите монтажную стойку, перенесите её со склада в первый личный слот. Закройте панель клавишей Q. Развернитесь к свободному полу, нажмите 1 и B, поверните модель клавишей R и установите левой кнопкой мыши.
 
 ## PowerShell из корня проекта
 ```powershell
@@ -17,14 +18,17 @@ $py = "$HOME\AppData\Local\Programs\Python\Python312\python.exe"
 & $py tools/test_all.py --godot $g
 & $g --headless --path . -s res://tests/run_tests.gd -- --filter world
 & $py tools/run_network_smoke.py --godot $g
-New-Item -ItemType Directory -Force logs,dist/SiliconFactory_M0_Windows_x64 | Out-Null
+New-Item -ItemType Directory -Force logs,dist/SiliconFactory_M1_Windows_x64 | Out-Null
 & $py tools/window_pair.py $g
 & $g --resolution 1280x720 --max-fps 60 -s res://tests/visual.gd
 & $g --resolution 1920x1080 --max-fps 60 -s res://tests/visual.gd
-& $g --headless --log-file logs/soak.log -s res://tests/visual.gd -- soak
-& $g --headless --path . --export-debug "Windows Desktop" dist/SiliconFactory_M0_Windows_x64/SiliconFactory.exe
-Copy-Item docs/RUN_GAME.md dist/SiliconFactory_M0_Windows_x64/README.txt
-Compress-Archive -Path dist/SiliconFactory_M0_Windows_x64/* -DestinationPath dist/SiliconFactory_M0_Windows_x64.zip -Force
+& $g --resolution 1280x720 --max-fps 60 -s res://tests/workshop_visual.gd
+& $g --resolution 1920x1080 --max-fps 60 -s res://tests/workshop_visual.gd -- en
+& $g --headless --log-file logs/m1_soak.log -s res://tests/workshop_visual.gd -- soak
+& $g --headless --path . --export-debug "Windows Desktop" dist/SiliconFactory_M1_Windows_x64/SiliconFactory.exe
+& $g --headless --main-pack "$pwd/dist/SiliconFactory_M1_Windows_x64/SiliconFactory.pck" --script "$pwd/tests/workshop_visual.gd" --quit-after 600
+Copy-Item docs/RUN_GAME.md dist/SiliconFactory_M1_Windows_x64/README.txt
+Compress-Archive -Path dist/SiliconFactory_M1_Windows_x64/* -DestinationPath dist/SiliconFactory_M1_Windows_x64.zip -Force
 ```
 
 Используйте фактический путь к Python 3 и Godot console. Импорт обязателен для нового клона. Для экспорта нужны шаблоны 4.7.2.stable. Сводные логи в logs/test_runs. Проверка данных отдельно — `& $py design_data/validate_seed.py`.
@@ -73,4 +77,3 @@ Compress-Archive -Path dist/SiliconFactory_M0_Windows_x64/* -DestinationPath dis
 
 ## Критерий успеха
 Два игрока запускают одну компанию, собирают и тестируют ПК, выполняют заказы, строят серверную, ведут электричество/сеть/охлаждение, расширяют производство и автоматизируют его. Сохранение устойчиво к перезапуску; нельзя удвоить ресурсы или деньги через гонку действий, а поздняя игра остаётся задачей на инженерную оптимизацию.
-
