@@ -1,0 +1,123 @@
+import argparse
+import json
+import os
+from pathlib import Path
+import queue
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def port():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+class Probe:
+    def __init__(self, group, role, scenario="basic"):
+        self.role = role
+        self.q = queue.Queue()
+        self.events = []
+        self.errors = []
+        self.base = group.base
+        self.until = time.monotonic() + 45
+        self.stop_file = self.base / (role + ".stop")
+        self.stop_file.unlink(missing_ok=True)
+        args = [group.godot, "--headless", "--log-file", str(self.base / f"{len(group.jobs)}.log"),
+                "-s", "res://tests/net_probe.gd", "--", "--role", role, "--port", str(group.port),
+                "--scenario", scenario, "--run-id", self.base.as_posix()]
+        self.proc = subprocess.Popen(args, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                     encoding="utf8", errors="replace", env=dict(os.environ, APPDATA=str(self.base)))
+        group.jobs.append(self)
+        self.thread = threading.Thread(target=self.read, daemon=True)
+        self.thread.start()
+
+    def read(self):
+        for line in self.proc.stdout:
+            if "SF_EVENT " in line:
+                item = json.loads(line.split("SF_EVENT ", 1)[1])
+                print(self.role, item, flush=True)
+                self.q.put(item)
+            elif "ERROR" in line or "WARNING" in line:
+                self.errors.append(line.strip())
+                print(line, flush=True)
+        self.q.put(None)
+
+    def wait(self, name, **wanted):
+        end = min(self.until, time.monotonic()+12)
+        while True:
+            try:
+                item = self.q.get(timeout=max(0, end-time.monotonic()))
+            except queue.Empty:
+                raise RuntimeError((self.role, name, wanted, self.events, self.errors))
+            if item is None:
+                raise RuntimeError(("premature exit", self.role, self.events, self.errors))
+            self.events.append(item)
+            if item["event"] == name and wanted.items() <= item.items():
+                return item
+
+    def stop(self):
+        self.stop_file.touch()
+        if self.proc.wait(timeout=5):
+            raise RuntimeError(self.errors)
+        self.thread.join(2)
+        if self.errors:
+            raise RuntimeError(self.errors)
+
+
+class Group:
+    def __init__(self, godot, base):
+        self.godot = godot
+        self.base = Path(base)
+        self.port = port()
+        self.jobs = []
+
+    def clean(self):
+        for job in self.jobs:
+            if job.proc.poll() is None:
+                job.proc.kill()
+            job.proc.wait(timeout=5)
+            job.thread.join(2)
+            job.proc.stdout.close()
+
+
+def scenario(g):
+    h = Probe(g, "host")
+    h.wait("ready")
+    bad = Probe(g, "client", "wrong")
+    bad.wait("failed", reason="VERSION_MISMATCH")
+    bad.stop()
+    c = Probe(g, "client")
+    c.wait("connected", rev=0, value=False)
+    c.wait("command_result", code="OUT_OF_RANGE", rev=0)
+    c.wait("command_result", code="OK", rev=1, value=True)
+    c.wait("snapshot", rev=1, value=True)
+    h.wait("snapshot", rev=1, value=True)
+    extra = Probe(g, "client", "extra")
+    extra.wait("failed")
+    extra.proc.wait(3)
+    c.stop()
+    h.wait("disconnected")
+    h.stop()
+
+
+def run(godot):
+    with tempfile.TemporaryDirectory(prefix="sf-m0-") as base:
+        g = Group(godot, base)
+        try:
+            scenario(g)
+        finally:
+            g.clean()
+    print("PASS ENet")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--godot", default="godot")
+    run(parser.parse_args().godot)
+

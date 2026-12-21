@@ -7,7 +7,7 @@ var session: Node
 
 func _ready() -> void:
 	hud.hide()
-	menu.enabled.append_array(["solo","resume","leave"])
+	menu.enabled.append_array(["solo","resume","leave","host","join","cancel_join"])
 	menu.show_page("main")
 	menu.action.connect(handle)
 
@@ -17,6 +17,17 @@ func prepare() -> void:
 	session.room = room
 	add_child(session)
 	session.result.connect(feedback)
+	session.connected.connect(entered)
+	session.failed.connect(failure.bind(session), CONNECT_DEFERRED)
+
+func failure(reason: String, source: Node) -> void:
+	if is_instance_valid(source) and session == source:
+		close_game(reason)
+
+func entered() -> void:
+	menu.writable = session.mode != "client"
+	pause(false)
+	hud.flash(menu.tr_key("hint"))
 
 func feedback(reply: Dictionary) -> void:
 	if not reply.ok:
@@ -25,20 +36,33 @@ func feedback(reply: Dictionary) -> void:
 func handle(key: String) -> void:
 	if key == "exit":
 		get_tree().quit()
-	elif key == "solo":
+	elif key in ["solo","host","join"]:
 		if not WorldState.valid_name(menu.fields.name):
 			menu.status.text = menu.tr_key("INVALID")
 			return
+		var port := int(menu.fields.port)
+		if key != "solo" and (not menu.fields.port.is_valid_int() or port<1024 or port>65535):
+			menu.status.text = menu.tr_key("INVALID")
+			return
 		prepare()
-		session.start(menu.fields.name)
-		pause(false)
-		hud.flash(menu.tr_key("hint"))
+		if key == "join":
+			menu.show_page("connecting")
+			session.join(menu.fields.address.strip_edges(),port,menu.fields.name)
+			return
+		if key == "host":
+			if session.host(port,menu.fields.name)!=OK:
+				close_game("BIND")
+				return
+		else:
+			session.start(menu.fields.name)
+		entered()
 	elif key == "resume":
 		pause(false)
-	elif key == "leave":
+	elif key in ["leave","cancel_join"]:
 		close_game()
 
 func close_game(reason: String = "") -> void:
+	session.shutdown()
 	session.free()
 	session = null
 	room.preview.current = true
@@ -76,6 +100,10 @@ func _physics_process(_dt: float) -> void:
 	var lease: String = state.lease_owner
 	var action := "release" if lease == session.my_id else "claim"
 	hud.info.text = menu.tr_key(session.mode)+"    /    "+menu.tr_key("switch")+"    "+menu.tr_key("on" if state.switch_on else "off")
+	if session.avatar:
+		var peer: ENetPacketPeer = session.net.peer.get_peer(1 if session.mode=="client" else session.friend)
+		if peer:
+			hud.info.text += "    /    %d %s" % [peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME),menu.tr_key("ms")]
 	if lease != "":
 		hud.info.text += "    /    "+state.players[lease].display_name
 	hud.prompt.text = ""

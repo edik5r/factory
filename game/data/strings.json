@@ -222,5 +222,9 @@
  "TOKEN": [
   "Не удалось сохранить ключ входа",
   "Could not store reconnect key"
+ ],
+ "cancel_join": [
+  "Отменить",
+  "Cancel"
  ]
 }
