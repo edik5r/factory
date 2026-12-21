@@ -49,7 +49,7 @@ func begin() -> void:
 	s.departed.connect(func() -> void: event("disconnected",{"lease":s.world.lease_owner,"rev":s.world.revision}))
 	if role == "host":
 		var saved: WorldState
-		if scenario=="restore":
+		if scenario in ["restore","warehouse"]:
 			saved = load("res://game/persistence/save_service.gd").new(base).load_world("smoke").state
 		var err: Error = s.host(port,"Host",saved,true)
 		if err != OK:
@@ -71,6 +71,10 @@ func begin() -> void:
 
 func connected() -> void:
 	event("connected",{"id":s.my_id,"rev":s.view.revision,"value":s.view.switch_on})
+	if scenario=="warehouse":
+		event("warehouse",{"cash":s.stock.cash,"private":s.stock.bags.keys()==["p2"],"rack":s.stock.placed.has("e1")})
+		s.submit_command("buy",{"def_id":"workbench_basic","qty":1})
+		return
 	if scenario=="restore":
 		stage = 20
 		s.submit_command("buy",{"def_id":"rack_frame","qty":1})
@@ -93,6 +97,17 @@ func connected() -> void:
 
 func reply(r: Dictionary) -> void:
 	event("command_result",{"code":r.code,"rev":r.revision,"value":r.switch_on})
+	if scenario=="warehouse":
+		if stage==0 and r.ok:
+			stage = 1
+			s.submit_command("move_item",{"src":"store","from":0,"dst":"bag","to":0,"qty":1,"item":"e2"})
+		elif stage==1 and r.ok:
+			stage = 2
+			s.submit_command("place_entity",{"slot":0,"item":"e2","x":11,"z":9,"rotation":90})
+		elif stage==2 and r.code=="OCCUPIED":
+			stage = 3
+			event("retained",{"uid":s.stock.bags.p2[0].uid})
+		return
 	if scenario=="restore":
 		if not r.ok:
 			finish(1)
@@ -137,7 +152,7 @@ func _process(_dt: float) -> bool:
 	if scenario=="restore" and previous==6 and "stock" in s and s.stock.placed.has("e1"):
 		event("built",{"cash":s.stock.cash,"private":s.stock.bags.size()==1,"yaw":s.stock.placed.e1.rotation})
 		scenario = "verified"
-	if role == "client" and stage == 1 and s.local.position.z < -1.32:
+	if scenario=="basic" and role == "client" and stage == 1 and s.local.position.z < -1.32:
 		Input.action_release("move_forward")
 		stage = 2
 		s.submit_command("toggle_switch",{})

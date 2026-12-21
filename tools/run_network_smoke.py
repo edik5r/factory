@@ -152,10 +152,19 @@ def scenario(g):
     restored.stop()
     peer.wait("failed", reason="DISCONNECTED")
     peer.stop()
+    warehouse = Probe(g, "host", "warehouse")
+    warehouse.wait("ready")
+    returning = Probe(g, "client", "warehouse")
+    returning.wait("warehouse", cash=132000,private=True,rack=True)
+    returning.wait("command_result",code="OCCUPIED",rev=8)
+    returning.wait("retained",uid="e2")
+    returning.stop()
+    warehouse.wait("disconnected",rev=8)
+    warehouse.stop()
 
 
 def run(godot):
-    with tempfile.TemporaryDirectory(prefix="sf-m0-") as base:
+    with tempfile.TemporaryDirectory(prefix="sf-m1-") as base:
         g = Group(godot, base)
         try:
             scenario(g)

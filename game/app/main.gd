@@ -219,4 +219,3 @@ func _physics_process(_dt: float) -> void:
 		hud.prompt.text = menu.tr_key("use")+"       "+menu.tr_key(action)
 		if Input.is_action_just_pressed("interact"):
 			session.submit_command(action+"_lease" if Input.is_action_pressed("sprint") else "toggle_switch",{})
-
