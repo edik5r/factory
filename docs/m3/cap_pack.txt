@@ -1,0 +1,54 @@
+ZIP 9b0986847cfcb925dcceee140c44ae76ac650051e6b147d78e03fb3ed8dd1c6f PCK 2a097dab7530a1f4d59c108350ecfff99bde5d20cf89d9ed6494a967c1136bb6
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+M3 cash 32524 earned 24 cents/s 8.0
+PASS datacenter
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS created v1
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS migrated v1 to v4 and preserved v1 backup
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS created v2
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS migrated v2 to v4 and preserved v2 backup
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+U 1 active 2 cps 20.0 tick 39580
+U 5 active 3 cps 20.0 tick 87100
+U 7 active 4 cps 20.0 tick 134600
+U 9 active 5 cps 20.0 tick 182100
+U 11 active 6 cps 20.0 tick 229600
+CAPACITY 6 x 80 Mbps = 100.0 allocated, 60s paid 1197 cents
+CAPACITY incl. pending cents 1199.9988
+PASS datacenter
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+M2 staged 182500 RP 5
+PASS legacy
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.01 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Ti
+
+M3 restored and sold saved PC 241000
+HOST_READY
+LIVE host 8.0 cash 45517 earned 17
+PASS host
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 621.01 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060 Ti
+
+LIVE client 8.0 cash 45517 earned 17
+PASS client
+
+PASS M2 migration and two M3 windows
+PASS M3 package

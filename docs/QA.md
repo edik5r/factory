@@ -63,3 +63,13 @@ Test tolerances: integer comparisons exact; floating comparisons abs <=1e-6 for 
 - S3 disconnect mid-buy/place/test/recipe, reconnect and inspect authoritative state. Kill during save and recover last good primary/backup without inventing state. Max snapshot/save size rejects cleanly. Test profile reconnect, no auto replay.
 - S4 actual two Windows PCs (different LAN and optionally WAN/private VPN), host+join, 30 min co-op, save and reopen. Network limitations clearly documented. If accessible only one device, NOT RUN WAN/physical.
 - S5 release zip integrity, fresh extract and run without Godot, save/continue; scan licenses, original meshes and visual QA, changelog, no secrets. No automatic publishing.
+
+## M3 · Windows v0.1.0
+
+See [commands](../README.md), [player walkthrough](RUN_GAME.md) and [evidence](m3/). Use independent profiles and copies of legacy worlds.
+
+- Rack. Install a tested 2U chassis at U11. Reject overlap and U12 as a starting position. Inspect the 3D rack, port markers and cable ends. Confirm a connected or occupied rack cannot be dismantled. Remove the stopped, disconnected server after releasing its jobs and check the same assembly returns.
+- Metering. Verify a cloud job earns 10 cents/s at 80 Mbps. Add storage and check 50 + 50 Mbps, 5 + 3 cents/s, 3.5 ms through switch and gateway. Disconnect the uplink, let the last payment settle and check that earnings stop. Reconnect and verify recovery. Check the actual route, bottleneck and totals on both peers.
+- Migration. Run --legacy and --pair against the archived versions. Resume the partially assembled PC, complete the sale and assign jobs from the client. Verify both windows agree. Record localhost and physical LAN separately.
+- Capacity. Run --capacity and verify six mounted servers with 480 Mbps demand share 100 Mbps. Include pending payments when comparing revenue. Each contribution rounds to the nearest millionth of a cent, so 3600 contributions allow 0.0018 cents total rounding error.
+- Endurance. Run --soak against the final ZIP. Require 600 real seconds, at least 5900 ticks, ten cuts and ten reloads. Read output through process exit, including the last frame with an open monitor. Any script error after the PASS marker fails the run. Verify package hashes before and after.

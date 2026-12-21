@@ -1,12 +1,12 @@
-# Silicon Factory — M2 · Сборка ПК и заказы
+# Silicon Factory — v0.1.0 · Серверная
 
-Windows x64 · Godot 4.7.2 stable · Compatibility · соло или хост и один клиент. M1 принят. M2 готов к ручной проверке.
+Windows x64 · Godot 4.7.2 stable · Compatibility · соло или хост и один клиент. M2 принят. M3 готов к ручной проверке.
 
-[Запустить](dist/SiliconFactory_M2_Windows_x64/SiliconFactory.exe) · [ZIP для переноса](dist/SiliconFactory_M2_Windows_x64.zip) · [Первый заказ](docs/RUN_GAME.md) · [План](docs/superpowers/plans/2026-12-21-m2-pc.md) · [Отчёт](PROGRESS.md) · [Верстак](docs/m2/station1280.png)
+[Запустить](dist/SiliconFactory_v0.1.0_Windows_x64/SiliconFactory.exe) · [ZIP для переноса](dist/SiliconFactory_v0.1.0_Windows_x64.zip) · [От гаража до серверной](docs/RUN_GAME.md) · [План](docs/superpowers/plans/2026-12-21-m3-datacenter.md) · [Отчёт](PROGRESS.md) · [Монитор](docs/m3/monitor1280.png) · [Полная стойка](docs/m3/full1280.png)
 
-Распакуйте ZIP полностью. Локальные сборки dist не входят в Git. У обоих игроков должна быть M2 с одинаковым портом UDP (по умолчанию 24567). Перед загрузкой прежнего мира сохраните копию папки слота. После записи v3 старые сборки этот мир не откроют.
+Распакуйте ZIP полностью. Локальные сборки dist не входят в Git. У обоих игроков должна быть v0.1.0 с одинаковым портом UDP (по умолчанию 24567). Перед загрузкой прежнего мира сохраните копию папки слота. После записи v4 старые сборки этот мир не откроют.
 
-В новом мире нажмите F, возьмите заказ офисного ПК и купите набор. Нажмите Q, затем Tab, перенесите семь деталей со склада в личные слоты. Вернитесь через Q и F. Перетащите компоненты на метки, запустите тест и сдайте заказ.
+Начните с трёх разных заказов ПК на верстаке F. После получения 5 RP откройте серверную через N. Закажите инфраструктуру и шасси с деталями, перенесите поставки со склада через Tab. Поставьте стойку 12U, коммутатор и шлюз через B. В F соберите и протестируйте сервер, упакуйте его и вернитесь в N. Там доступны монтаж по U, подключение сетевых портов, управление арендой, диагностика и ставки. Питание и охлаждение стендовые.
 
 ## PowerShell из корня проекта
 ```powershell
@@ -18,7 +18,7 @@ $py = "$HOME\AppData\Local\Programs\Python\Python312\python.exe"
 & $py tools/test_all.py --godot $g
 & $g --headless --path . -s res://tests/run_tests.gd -- --filter world
 & $py tools/run_network_smoke.py --godot $g
-New-Item -ItemType Directory -Force logs,dist/SiliconFactory_M2_Windows_x64 | Out-Null
+New-Item -ItemType Directory -Force logs,dist/SiliconFactory_v0.1.0_Windows_x64 | Out-Null
 & $py tools/window_pair.py $g
 & $g --resolution 1280x720 --max-fps 60 -s res://tests/visual.gd
 & $g --resolution 1920x1080 --max-fps 60 -s res://tests/visual.gd
@@ -26,15 +26,20 @@ New-Item -ItemType Directory -Force logs,dist/SiliconFactory_M2_Windows_x64 | Ou
 & $g --resolution 1920x1080 --max-fps 60 -s res://tests/workshop_visual.gd -- en
 & $g --resolution 1280x720 --max-fps 60 -s res://tests/pc_visual.gd
 & $g --resolution 1920x1080 --max-fps 60 -s res://tests/pc_visual.gd -- en
-& $g --headless --max-fps 30 --log-file logs/m2_soak.log -s res://tests/pc_soak.gd
-& $g --headless --path . --export-debug "Windows Desktop" dist/SiliconFactory_M2_Windows_x64/SiliconFactory.exe
-& $g --headless --main-pack "$pwd/dist/SiliconFactory_M2_Windows_x64/SiliconFactory.pck" --script "$pwd/tests/workshop_visual.gd" --quit-after 600
-Copy-Item docs/RUN_GAME.md dist/SiliconFactory_M2_Windows_x64/README.txt
-Compress-Archive -Path dist/SiliconFactory_M2_Windows_x64/* -DestinationPath dist/SiliconFactory_M2_Windows_x64.zip -Force
-& $py tools/test_m2_pack.py --godot $g
+& $g --resolution 1280x720 --max-fps 60 -s res://tests/dc_visual.gd
+& $g --resolution 1920x1080 --max-fps 60 -s res://tests/dc_visual.gd -- en
+& $g --resolution 1280x720 --max-fps 60 -s res://tests/dc_capacity.gd
+& $g --headless --path . --export-debug "Windows Desktop" dist/SiliconFactory_v0.1.0_Windows_x64/SiliconFactory.exe
+& $g --headless --main-pack "$pwd/dist/SiliconFactory_v0.1.0_Windows_x64/SiliconFactory.pck" --script "$pwd/tests/workshop_visual.gd" --quit-after 600
+Copy-Item docs/RUN_GAME.md dist/SiliconFactory_v0.1.0_Windows_x64/README.txt
+Compress-Archive -Path dist/SiliconFactory_v0.1.0_Windows_x64/* -DestinationPath dist/SiliconFactory_v0.1.0_Windows_x64.zip -Force
+& $py tools/test_m3_pack.py --godot $g --capacity
+& $py tools/test_m3_pack.py --godot $g --soak
+# Для проверки миграций нужны сохранённые локальные пакеты M0, M1 и M2
+& $py tools/test_m3_pack.py --godot $g --legacy --pair
 ```
 
-Используйте фактический путь к Python 3 и Godot console. Импорт обязателен для нового клона. Для экспорта нужны шаблоны 4.7.2.stable. Сводные логи в logs/test_runs. Проверка данных отдельно — `& $py design_data/validate_seed.py`.
+Для тестов пакета используйте Python 3.11+ и фактический путь к Godot console. --soak запускает не менее десяти минут на распакованном PCK и сверяет хеши. --capacity ускоренно финансирует пять дополнительных серверов реальным доходом от аренды. --pair требует оконного режима и использует два процесса на 127.0.0.1. Импорт обязателен для нового клона. Для экспорта нужны шаблоны 4.7.2.stable. Сводные логи в logs/test_runs. Проверка данных отдельно — `& $py design_data/validate_seed.py`.
 
 ## Исходный пакет разработки от 21.12.2026
 Ниже сохранён исходный контекст спецификации до начала разработки M0.
@@ -72,7 +77,7 @@ Compress-Archive -Path dist/SiliconFactory_M2_Windows_x64/* -DestinationPath dis
 
 ## Проектные предположения (можно изменить до реализации)
 - Рабочее название Silicon Factory; оригинальные мир, интерфейс, бренды и модели.
-- Windows x64, Godot 4.8 stable (верифицировать на ПК), GDScript; без сторонних обязательных SDK.
+- Windows x64, Godot 4.7.2 stable (проверен для v0.1.0), GDScript; без сторонних обязательных SDK.
 - Один хост и один клиент, общий мир и деньги, LAN/direct IP, VPN или UDP port forwarding при необходимости. Без публичного матчмейкинга, облачной инфраструктуры и Steam API на первом релизе.
 - Дискретное строительство на сетке, расширяемая территория, без воксельной добычи и полноценного открытого мира.
 - Нет обязательного AFK-фарма: время симуляции течёт только при активном хосте. Без микротранзакций и реальных финансовых операций.

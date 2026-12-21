@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+M3 cash 32524 earned 24 cents/s 8.0
+M3 elapsed 30 tick 430 earned 24 cuts 0 restored 0
+M3 elapsed 60006 tick 1030 earned 464 cuts 1 restored 1
+M3 elapsed 120017 tick 1630 earned 904 cuts 2 restored 2
+M3 elapsed 180013 tick 2230 earned 1344 cuts 3 restored 3
+M3 elapsed 240004 tick 2829 earned 1776 cuts 4 restored 4
+M3 elapsed 300019 tick 3429 earned 2216 cuts 5 restored 5
+M3 elapsed 360003 tick 4029 earned 2656 cuts 6 restored 6
+M3 elapsed 420004 tick 4629 earned 3096 cuts 7 restored 7
+M3 elapsed 480008 tick 5229 earned 3536 cuts 8 restored 8
+M3 elapsed 540000 tick 5828 earned 3976 cuts 9 restored 9
+M3 elapsed 600007 tick 6428 earned 4416 cuts 10 restored 10
+PASS datacenter
