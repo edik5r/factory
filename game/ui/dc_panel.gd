@@ -282,7 +282,7 @@ func network(s: Dictionary) -> void:
 	disconnect_line.disabled = not value(cables)
 
 func refresh() -> void:
-	if not visible or not session.stock:
+	if not visible or not is_instance_valid(session) or not session.stock:
 		return
 	var s: Dictionary = session.stock
 	var dc: Dictionary = s.dc
@@ -358,7 +358,7 @@ func monitor(uid: String) -> void:
 			detail.text += "    +%.2f %s"%[f.cps,trk("dc_cent")]
 
 func _process(_delta: float) -> void:
-	if not visible or not session.stock:
+	if not visible or not is_instance_valid(session) or not session.stock:
 		return
 	var tick: int = session.world.tick if session.world else session.view.tick
 	var sec := floori(tick/10.0)
