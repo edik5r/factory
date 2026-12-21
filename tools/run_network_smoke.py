@@ -126,6 +126,14 @@ def scenario(g):
     again.stop()
     h.wait("disconnected", rev=3)
     h.stop()
+    tick = h.wait("saved")["tick"]
+    restored = Probe(g, "host", "restore")
+    restored.wait("ready", tick=tick)
+    peer = Probe(g, "client", "restore")
+    peer.wait("connected", rev=3, id="p2", value=True)
+    restored.stop()
+    peer.wait("failed", reason="DISCONNECTED")
+    peer.stop()
 
 
 def run(godot):

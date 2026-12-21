@@ -4,10 +4,25 @@ extends Node
 @onready var menu := $Menu
 @onready var hud := $HUD
 var session: Node
+var store_service := preload("res://game/persistence/save_service.gd").new()
+var recovering := ""
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if session and session.world and not session.save().ok:
+			pause(true)
+			menu.show_page("pause","IO")
+			return
+		if session:
+			session.shutdown()
+		get_tree().quit()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and session and session.controls:
+		pause(true)
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	hud.hide()
-	menu.enabled.append_array(["solo","resume","leave","host","join","cancel_join"])
+	menu.enabled.append_array(["solo","resume","leave","host","join","cancel_join","save","continue","online","recover","lost"])
 	menu.show_page("main")
 	menu.action.connect(handle)
 
@@ -36,29 +51,55 @@ func feedback(reply: Dictionary) -> void:
 func handle(key: String) -> void:
 	if key == "exit":
 		get_tree().quit()
-	elif key in ["solo","host","join"]:
+	elif key=="save":
+		var reply: Dictionary = session.save()
+		menu.show_page("pause","SAVED" if reply.ok else "IO")
+	elif key=="leave":
+		if session.world and not session.save().ok:
+			menu.show_page("pause","IO")
+			return
+		close_game()
+	elif key in ["solo","host","join","continue","online","recover"]:
+		var backup := key=="recover"
+		if backup:
+			key = recovering
 		if not WorldState.valid_name(menu.fields.name):
 			menu.status.text = menu.tr_key("INVALID")
 			return
 		var port := int(menu.fields.port)
-		if key != "solo" and (not menu.fields.port.is_valid_int() or port<1024 or port>65535):
+		if key in ["join","host","online"] and (not menu.fields.port.is_valid_int() or port<1024 or port>65535):
 			menu.status.text = menu.tr_key("INVALID")
 			return
+		var saved: WorldState
+		var slot: String = menu.fields.slot
+		if key!="join":
+			var check := store_service.load_world(slot,backup)
+			if key in ["continue","online"]:
+				if not check.ok:
+					recovering = key
+					menu.show_page("recover" if check.backup_available else "main",check.code)
+					return
+				saved = check.state
+			elif check.code!="NO_SAVE":
+				menu.status.text = menu.tr_key("EXISTS" if check.ok else check.code)
+				return
 		prepare()
 		if key == "join":
 			menu.show_page("connecting")
 			session.join(menu.fields.address.strip_edges(),port,menu.fields.name)
 			return
-		if key == "host":
-			if session.host(port,menu.fields.name)!=OK:
+		session.store_service = store_service
+		session.slot = slot
+		if key in ["host","online"]:
+			if session.host(port,menu.fields.name,saved)!=OK:
 				close_game("BIND")
 				return
 		else:
-			session.start(menu.fields.name)
+			session.start(menu.fields.name,saved)
 		entered()
 	elif key == "resume":
 		pause(false)
-	elif key in ["leave","cancel_join"]:
+	elif key in ["lost","cancel_join"]:
 		close_game()
 
 func close_game(reason: String = "") -> void:

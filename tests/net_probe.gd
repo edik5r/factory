@@ -48,12 +48,15 @@ func begin() -> void:
 	s.result.connect(reply)
 	s.departed.connect(func() -> void: event("disconnected",{"lease":s.world.lease_owner,"rev":s.world.revision}))
 	if role == "host":
-		var err: Error = s.host(port,"Host",null,true)
+		var saved: WorldState
+		if scenario=="restore":
+			saved = load("res://game/persistence/save_service.gd").new(base).load_world("smoke").state
+		var err: Error = s.host(port,"Host",saved,true)
 		if err != OK:
 			event("failed",{"reason":"BIND"})
 			finish()
 			return
-		event("ready")
+		event("ready",{"tick":s.world.tick})
 	else:
 		if scenario == "wrong":
 			s.protocol = 2
@@ -68,6 +71,8 @@ func begin() -> void:
 
 func connected() -> void:
 	event("connected",{"id":s.my_id,"rev":s.view.revision,"value":s.view.switch_on})
+	if scenario=="restore":
+		return
 	if scenario == "reconnect":
 		var old := FileAccess.get_file_as_string(base+"/prior")
 		if old == s.session_id or s.view.lease_owner != "":
@@ -119,6 +124,11 @@ func _process(_dt: float) -> bool:
 		stage = 2
 		s.submit_command("toggle_switch",{})
 	if FileAccess.file_exists(base+"/"+role+".stop"):
+		if role=="host":
+			if not load("res://game/persistence/save_service.gd").new(base).save_world(s.world,"smoke").ok:
+				finish(1)
+				return false
+			event("saved",{"tick":s.world.tick})
 		s.shutdown()
 		finish()
 	return false

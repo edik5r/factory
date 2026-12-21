@@ -3,6 +3,7 @@ extends RefCounted
 func run(t: SceneTree) -> bool:
 	var main: Node = load("res://game/app/main.tscn").instantiate()
 	t.root.add_child(main)
+	main.menu.fields.slot = "test_"+WorldState.token()
 	main.handle("solo")
 	if not main.hud.visible:
 		t.check(false,"solo active")
@@ -27,4 +28,5 @@ func run(t: SceneTree) -> bool:
 	t.check(s.world.tick > tick and absf(s.local.position.z-z)<0.01,"pause local only")
 	main.free()
 	return true
+
 

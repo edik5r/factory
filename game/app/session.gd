@@ -34,6 +34,18 @@ var seq := 0
 var pending_jump := false
 var frames := 0
 var buckets := {}
+var store_service: RefCounted
+var slot := ""
+var last_saved := 0
+
+func save() -> Dictionary:
+	if not world or mode=="client" or not store_service:
+		return {"ok":false,"code":"UNAUTHORIZED"}
+	var reply: Dictionary = store_service.save_world(world,slot)
+	if reply.ok:
+		last_saved = world.tick
+	return reply
+
 var elapsed := 0.0
 
 func start(display_name: String, saved: WorldState = null) -> void:
@@ -41,6 +53,7 @@ func start(display_name: String, saved: WorldState = null) -> void:
 	if not saved:
 		world.add_player(display_name,WorldState.token())
 	service = Commands.new(world)
+	last_saved = world.tick
 	session_id = WorldState.token()
 	spawn(world.players.p1.position)
 	refresh()
@@ -80,6 +93,11 @@ func step(dt: float) -> void:
 	while elapsed >= 0.1-0.000001:
 		elapsed -= 0.1
 		world.tick += 1
+		if store_service and world.tick-last_saved>=600:
+			var reply := save()
+			if not reply.ok:
+				last_saved = world.tick
+				result.emit(reply)
 
 func motion(body: CharacterBody3D, data: Dictionary, dt: float, id: String) -> void:
 	body.set_input_intent(Vector2(data.move[0],data.move[1]),data.jump,data.sprint,data.yaw,data.pitch)
@@ -218,7 +236,7 @@ func drop(id: int) -> void:
 		departed.emit()
 
 func shutdown() -> void:
-	if net and net.peer and net.peer.host:
+	if net and net.peer and net.peer.get_connection_status()==MultiplayerPeer.CONNECTION_CONNECTED:
 		if friend:
 			denied.rpc_id(friend,"DISCONNECTED")
 		net.peer.host.flush()
