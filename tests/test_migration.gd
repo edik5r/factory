@@ -27,6 +27,9 @@ func run(t: SceneTree) -> bool:
 		var broken := d.duplicate(true)
 		broken.shop.merge(field,true)
 		t.check(not WorldState.from_dto(broken).ok,"invalid workshop")
+	d.shop.store[2].qty += 1
+	t.check(not WorldState.from_dto(d).ok,"material created without purchase")
+	d = w.to_dto()
 	d.shop.store[0] = {"def_id":"rack_frame","uid":"e1","qty":1}
 	t.check(not WorldState.from_dto(d).ok,"duplicate instance")
 	d = w.to_dto()
@@ -36,4 +39,5 @@ func run(t: SceneTree) -> bool:
 	d.catalog_version = "future"
 	t.check(WorldState.from_dto(d).code=="VERSION_MISMATCH","future catalog")
 	return true
+
 

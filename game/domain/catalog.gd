@@ -15,6 +15,12 @@ static func valid(data: Dictionary) -> bool:
 	var constants: Variant = data.get("game_constants")
 	if not constants is Dictionary or not whole(constants.get("starting_cash_cents"),1,1000000000) or not whole(constants.get("crate_slots"),48,48) or not whole(constants.get("player_inventory_slots"),24,24):
 		return false
+	if not data.get("research_tiers") is Array or data.research_tiers.size()!=5:
+		return false
+	for i in 5:
+		var tier: Variant = data.research_tiers[i]
+		if not tier is Dictionary or not whole(tier.get("tier"),i+1,i+1) or not whole(tier.get("cash_cost_cents"),0,1000000000) or not whole(tier.get("rp_threshold"),0,1000000):
+			return false
 	var index := {}
 	var pattern := RegEx.create_from_string("^[a-z][a-z0-9_]{0,79}$")
 	for group: String in ["items","recipes","pc_contracts","deposits","workloads"]:
@@ -22,7 +28,9 @@ static func valid(data: Dictionary) -> bool:
 			return false
 		var seen := {}
 		for row: Variant in data[group]:
-			if not row is Dictionary or not row.get("id") is String or not pattern.search(row.id) or seen.has(row.id):
+			if not row is Dictionary or not row.get("id") is String or row.id.length()>80 or row.id.strip_edges()!=row.id or not pattern.search(row.id) or seen.has(row.id):
+				return false
+			if not whole(row.get("tier"),1,5):
 				return false
 			seen[row.id] = true
 			match group:
@@ -37,12 +45,15 @@ static func valid(data: Dictionary) -> bool:
 					if not row.get("reference_build") is Array or row.reference_build.is_empty():
 						return false
 					for id: Variant in row.reference_build:
-						if not index.has(id):
+						if not index.has(id) or index[id].tier>row.tier:
 							return false
-				"deposits":
-					if not index.has(row.get("resource_id")) or not whole(row.get("reserve_units"),1,1000000000):
+				"workloads":
+					if not row.get("required") is Dictionary or not whole(row.get("rate_cents_unit"),0,1000000000):
 						return false
-	return true
+				"deposits":
+					if not index.has(row.get("resource_id")) or index[row.resource_id].kind!="material" or not whole(row.get("reserve_units"),1,1000000000):
+						return false
+	return index.has_all(["fasteners","rack_frame","case_arc_s","workbench_basic","storage_crate"])
 
 static func valid_item(row: Dictionary) -> bool:
 	for field: String in ["name_ru","name_en","kind","title_key"]:
@@ -55,6 +66,8 @@ static func valid_item(row: Dictionary) -> bool:
 	for value: Variant in row.stats.values():
 		if (value is float or value is int) and (not is_finite(value) or value<0):
 			return false
+	if row.tier==1 and row.kind in ["fixture","rack","case"] and not row.has("port"):
+		return false
 	if row.has("port"):
 		var size: Variant = row.stats.get("footprint")
 		if not size is Array or size.size()!=2 or not whole(size[0],1,16) or not whole(size[1],1,16) or row.port not in ["power","network"]:

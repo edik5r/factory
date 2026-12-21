@@ -20,7 +20,12 @@ func execute(c: Dictionary, ctx: Dictionary) -> Dictionary:
 	if not c.get("kind") is String or c.kind.length()>80 or not c.get("payload") is Dictionary:
 		return result("INVALID")
 	var prior: Dictionary = last.get(ctx.player_id, {})
-	var fingerprint := var_to_bytes(c.payload)
+	var normalized: Dictionary = c.payload.duplicate()
+	for key: Variant in normalized:
+		if not key is String:
+			return result("INVALID")
+	normalized.sort()
+	var fingerprint := var_to_bytes(normalized)
 	if prior.get("session") == ctx.session_id and c.command_id <= prior.id:
 		if fingerprint==prior.payload and c.command_id == prior.id and c.kind == prior.kind:
 			return prior.reply.duplicate()
@@ -65,6 +70,7 @@ func release_disconnected(id: String) -> void:
 	if id != "" and world.lease_owner == id:
 		world.lease_owner = ""
 		world.revision += 1
+
 
 
 

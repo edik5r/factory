@@ -93,6 +93,9 @@ func handle(key: String) -> void:
 			return
 		close_game()
 	elif key in ["solo","host","join","continue","online","recover"]:
+		if not WorldState.Shop.Catalog.ready():
+			menu.status.text = menu.tr_key("catalog_error")
+			return
 		var backup := key=="recover"
 		if backup:
 			key = recovering
@@ -219,3 +222,4 @@ func _physics_process(_dt: float) -> void:
 		hud.prompt.text = menu.tr_key("use")+"       "+menu.tr_key(action)
 		if Input.is_action_just_pressed("interact"):
 			session.submit_command(action+"_lease" if Input.is_action_pressed("sprint") else "toggle_switch",{})
+

@@ -10,7 +10,7 @@ func run(t: SceneTree) -> bool:
 	t.check(w.shop.ledger.size()==500 and w.shop.ledger[0][0]==11 and w.shop.cash==99000,"bounded ledger")
 	var rep: Script = load("res://game/net/replication.gd")
 	var project: Dictionary = rep.projection(w,"p2")
-	t.check(var_to_bytes(project).size()<125000 and not project.bags.has("p1") and WorldState.Codec.decode(project,["p2"],w.tick)==project,"large projection")
+	t.check(var_to_bytes(project).size()<125000 and not project.bags.has("p1") and WorldState.Codec.decode(project,["p2"],w.tick,true)==project,"large projection")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 24567
 	for step in 150:
@@ -46,4 +46,5 @@ func run(t: SceneTree) -> bool:
 	DirAccess.remove_absolute(dir+"/old")
 	DirAccess.remove_absolute(dir)
 	return true
+
 

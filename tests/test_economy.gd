@@ -33,6 +33,7 @@ func run(t: SceneTree) -> bool:
 	w.shop.cash = 500
 	var first := buy("fasteners",2)
 	t.check(first.ok and w.shop.cash==300 and w.shop.store[0].qty==2 and w.shop.ledger.size()==1,"I01")
+	t.check(send("buy",{"qty":2,"def_id":"fasteners"},"p1",true)==first,"unordered payload")
 	t.check(send("buy",{"def_id":"fasteners","qty":2},"p1",true)==first,"cached purchase")
 	t.check(not send("buy",{"def_id":"fasteners","qty":1},"p1",true).ok,"changed replay")
 	var old: Dictionary = w.shop.duplicate(true)
@@ -56,5 +57,6 @@ func run(t: SceneTree) -> bool:
 	old = w.shop.duplicate(true)
 	t.check(not buy("fasteners",2).ok and w.shop==old,"partial capacity rollback")
 	return true
+
 
 

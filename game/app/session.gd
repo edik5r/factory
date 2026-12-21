@@ -302,7 +302,7 @@ func update_stock(value: Dictionary) -> void:
 func receive_bundle(data: Dictionary) -> bool:
 	if data.size()!=2 or var_to_bytes(data).size()>131072 or not data.get("frame") is Dictionary or not Rep.valid(data.frame,view):
 		return false
-	var decoded := WorldState.Codec.decode(data.get("stock"),[my_id],data.frame.tick)
+	var decoded := WorldState.Codec.decode(data.get("stock"),[my_id],data.frame.tick,true)
 	if decoded.is_empty():
 		return false
 	view = data.frame
@@ -352,4 +352,5 @@ func _physics_process(dt: float) -> void:
 	if friend and world.tick!=tick:
 		view = Rep.snapshot(world,{"p1":local,"p2":remote})
 		poses.rpc_id(friend,view)
+
 

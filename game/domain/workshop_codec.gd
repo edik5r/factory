@@ -4,7 +4,7 @@ const Catalog = preload("res://game/domain/catalog.gd")
 const Grid = preload("res://game/domain/grid.gd")
 
 # Rebuild a typed copy from JSON or a peer projection; never trust a saved occupancy map.
-static func decode(raw: Variant, owners: Array, tick: int) -> Dictionary:
+static func decode(raw: Variant, owners: Array, tick: int, projection: bool=false) -> Dictionary:
 	if not raw is Dictionary or raw.size()!=7 or not Catalog.whole(raw.get("cash"),0,1000000000000) or not Catalog.whole(raw.get("next"),1,1000000000):
 		return {}
 	if not raw.get("bags") is Dictionary or raw.bags.size()!=owners.size() or not raw.get("placed") is Dictionary or raw.placed.size()>256:
@@ -54,7 +54,34 @@ static func decode(raw: Variant, owners: Array, tick: int) -> Dictionary:
 		out.ledger.append([previous,row[1],row[2],int(row[3]),int(row[4])])
 	if out.cash>balance or (out.ledger.size()<500 and out.cash!=balance):
 		return {}
+	# Only a full host DTO contains every personal bag. In M1 each purchase is
+	# still owned somewhere, even when older receipts have rolled off.
+	if not projection and not conserved(out,seen.size()):
+		return {}
 	return out
+
+static func conserved(state: Dictionary, unique_count: int) -> bool:
+	if state.next!=unique_count+1:
+		return false
+	var value: int = state.cash
+	var counts := {}
+	var locations: Array = state.bags.values()
+	locations.append(state.store)
+	for container: Array in locations:
+		for item: Variant in container:
+			if item:
+				counts[item.def_id] = counts.get(item.def_id,0)+item.qty
+	for p: Dictionary in state.placed.values():
+		counts[p.def_id] = counts.get(p.def_id,0)+1
+	for id: String in counts:
+		value += Catalog.get_def(id).buy_cents*counts[id]
+	if value!=Catalog.setting("starting_cash_cents"):
+		return false
+	for record: Array in state.ledger:
+		if not state.bags.has(record[1]) or counts.get(record[2],0)<record[3]:
+			return false
+		counts[record[2]] -= record[3]
+	return true
 
 static func unique(uid: Variant, seen: Dictionary, next: int) -> bool:
 	if not uid is String or uid.length()>11 or not uid.begins_with("e") or seen.has(uid):
